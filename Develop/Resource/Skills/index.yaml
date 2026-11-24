@@ -1,0 +1,40 @@
+# Skills 索引 · Tool Skill
+version: 1.1
+updated: "2026-11-19"
+entry:
+  agent: index.yaml
+  cheatsheet: 口语指令.md   # 用户口语指令速查（新增技能时补一行）
+
+docs:
+  - id: colloquial-commands
+    name: 口语指令速查
+    path: 口语指令.md
+    notes: 用户视角的自然语言触发手册——说这些话即触发对应技能/命令
+
+flows:
+  - id: resource-ops
+    name: 资源工作台（调研·入库·管理）
+    status: ready
+    path: Flows/resource-ops/
+    usage: agent 装载 Flows/resource-ops/SKILL.md 按流程执行；刷库复用 Tools/resource-sync
+    notes: 两次拍板缺一不可；结论进 Source/Core+台账；管理台页面开着时改文件走 8930 API
+  - id: asset-carding
+    name: 资源素材化整理·素材库更新
+    status: ready
+    path: Flows/asset-carding/
+    usage: agent 装载 Flows/asset-carding/SKILL.md；卡索引/体检 node Flows/asset-carding/scripts/cards.mjs [--lint|--by 类型]
+    notes: v3 卡随实体（游戏项目 Cards/<主类型>/；工具技能卡随库 Cards/ 平铺）；唯一语法书=游戏素材化专项 00 标准；verified 只能由真实产线 Run 触发；UI布局卡强制 SVG；旧货架已退役（2026-11-20：28 卡迁回各项目、11 张外卡归 网站记录/gamedev-nav）
+
+tools:
+  - id: resource-sync
+    name: 黄页→项目库刷新
+    status: ready
+    path: Tools/resource-sync/
+    usage: node Develop/Resource/Skills/Tools/resource-sync/scripts/sync.mjs [--yes]
+    notes: 替换语义（Resource=黄页勾选集）；先 dry 后 --yes；⚠️仅存实体包移除前需用户确认
+  - id: resource-linkage
+    name: 资源使用登记扫描·升级联动
+    status: ready
+    path: Tools/resource-linkage/
+    usage: node Develop/Resource/Skills/Tools/resource-linkage/scripts/linkage.mjs [--who <id>|--unused]
+    notes: 只读扫描各消费方 uses.yaml（登记制见 Flows/resource-ops）；全景/反查/未用清单+版本差异🔵待联动

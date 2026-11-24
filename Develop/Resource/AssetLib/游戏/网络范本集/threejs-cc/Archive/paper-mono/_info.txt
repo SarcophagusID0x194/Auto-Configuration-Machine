@@ -1,0 +1,5 @@
+source: github.com/paper-design/paper-mono
+mode: clone
+date: 2026-11-18
+sizeKB: 6392
+license: Paper Mono Copyright (c) 2025 Lost Coast Labs, Inc. (Paper Design)  Based on Geist Mono Copyright (c) 2023 Vercel, in co

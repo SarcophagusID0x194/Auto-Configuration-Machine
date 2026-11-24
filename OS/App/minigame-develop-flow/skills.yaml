@@ -1,0 +1,76 @@
+# 技能装备表 · 小游戏开发流（v1.2.1 · 2026-11-23 厂长定调）
+# 「每个岗位的技能提前选定；运行期选的技能只限与具体游戏内容相关联的——角色、专家都是提前升级好的。」
+# 两层：
+#   standing = 岗位常备技能：项目本身的装备，随角色走，每单都带，不在运行期挑。
+#   runtime  = 运行期技能池：只放与游戏内容对口的（玩法类型/引擎与三维/画风/工具链/内容性学科），
+#              由素材卡管理员在配料时按本单契约挑（线索词 kw 命中契约才算；gate=先决词，如三维类要先出现 3D/three.js）。
+# 约束：技能写 SKILL.md 的 name；roles 写岗位 bot id；多值用 | 分隔（值内不用英文逗号）；
+#       名字找不到时任务书里如实标「缺」，不阻塞产线。别的引擎（Godot/Unity/Unreal…）与通用办公技能不进本表。
+standing:
+  analyst: [game-docs, router]
+  planner: [game-docs, level-design, game-ui-ux, game-feel]
+  coder: [input-systems, save-systems, performance-optimization, camera-systems]
+  modular1: [input-systems, save-systems, performance-optimization]
+  modular2: [input-systems, save-systems, performance-optimization]
+  modular3: [input-systems, save-systems, performance-optimization]
+  artist: [create-game-assets]
+  fx: [game-feel]
+  audio: [audio-design]
+  toolman: [asset-gen, blender-core, create-game-assets]
+  replanner: [game-docs, game-feel, diagnosing-bugs]
+runtime:
+  # ── 玩法类型（策划/程序）──
+  - { name: card-game, roles: planner|coder, kw: 卡牌 | 卡组 | 抽卡 | 构筑 | deck }
+  - { name: fps-shooter, roles: planner|coder, kw: 第一人称射击 | FPS 射击 | 枪械 | 后坐力 | 射击游戏}
+  - { name: platformer, roles: planner|coder, kw: 平台跳跃 | 横版 | 跳跃 | 跑酷 | platformer }
+  - { name: puzzle, roles: planner|coder, kw: 消除 | 三消 | 解谜 | 拼图 | 益智 | 连连看 | puzzle }
+  - { name: roguelike, roles: planner|coder, kw: 肉鸽 | roguelike | 局内成长 | 随机三选一 | 无尽刷分 }
+  - { name: rpg, roles: planner|coder, kw: RPG | 角色扮演 | 装备 | 技能树 | 经验值 | 角色等级 }
+  - { name: survival-crafting, roles: planner|coder, kw: 合成配方 | 采集 | 建造 | 种田 | 工作台 | 生存游戏}
+  - { name: tower-defense, roles: planner|coder, kw: 塔防 | 造塔 | 防御塔 | tower defense }
+  - { name: visual-novel, roles: planner|coder, kw: 视觉小说 | 对话选项 | 剧情分支 | 剧本 | 叙事 }
+  # ── 引擎与三维（程序/美术）──
+  - { name: threejs-scene-setup, roles: coder, kw: three.js | three | WebGL | 场景搭建, gate: 3D }
+  - { name: threejs-materials-lighting, roles: coder|artist, kw: 材质 | 光照 | PBR | 灯光 | 法线 | roughness, gate: 3D }
+  - { name: threejs-gltf-loading, roles: coder, kw: glTF | GLB | 模型加载 | 骨骼动画 | .glb, gate: 3D }
+  - { name: phaser-core, roles: coder, kw: Phaser }
+  - { name: phaser-arcade-physics, roles: coder, kw: Phaser }
+  - { name: pixijs-rendering, roles: coder, kw: PixiJS | Pixi }
+  # ── 内容性学科（按本单内容才用得上）──
+  - { name: game-ai, roles: coder, kw: 敌人 | NPC | 追踪 | 巡逻 | 敌群 | AI 行为 | 寻路 }
+  - { name: ai-behavior-trees-utility-ai, roles: coder, kw: 行为树 | 敌人 AI | 状态机 AI | utility }
+  - { name: shader-programming, roles: coder|fx, kw: shader | 着色器 | GLSL | 后处理 | 水面 | 扭曲 | 溶解, gate: 3D }
+  - { name: procedural-gen, roles: coder, kw: 程序化生成 | 无尽世界 | 随机地图 | 地形生成 | 波形坍缩 | 程序化地形}
+  - { name: dialogue-systems, roles: coder, kw: 对话系统 | 分支对话 | 对话树 }
+  - { name: physics-tuning, roles: coder, kw: 物理 | 弹簧 | 重力 | 载具 | 布娃娃 | 物理手感 }
+  # ── 画风与资产（美术/特效/工具师）──
+  - { name: papercraft, roles: artist|coder|fx, kw: 纸艺 | 立体书 | 折页 | 纸雕 | 卡纸 | pop-up | paper }
+  - { name: asset-gen, roles: artist|toolman, kw: 生成图片 | 立绘 | 文生图 | 原画 | 生成贴图 | 出图 }
+  - { name: effekseer-vfx, roles: fx|toolman, kw: Effekseer | 技能特效 | Boss 特效 | 翻书帧 | 复杂特效 }
+  - { name: vfx-review, roles: fx, kw: Effekseer | 特效盲评 | 特效评审 }
+  # ── Blender 工具链（工具师；先决：本单是三维/要建模）──
+  - { name: blender-character-rigging, roles: toolman, gate: 3D, kw: 角色 | 骨骼 | 绑骨 | 人形 | 蒙皮 }
+  - { name: blender-animation, roles: toolman, gate: 3D, kw: 动画 | 关键帧 | 动作 | 走姿 }
+  - { name: blender-asset-qa, roles: toolman, gate: 3D, kw: 资产检查 | 资产 QA | 交付检查 }
+  - { name: blender-clothing, roles: toolman, gate: 3D, kw: 服装 | 布料 | 衣服 }
+  - { name: blender-environment-kits, roles: toolman, gate: 3D, kw: 场景套件 | 环境 | 地形 | 植被 | 建筑 }
+  - { name: blender-export-pipelines, roles: toolman, gate: 3D, kw: 导出 | GLB | glTF | 引擎导出 }
+  - { name: blender-facial-shapekeys, roles: toolman, gate: 3D, kw: 表情 | 面部 | 口型 }
+  - { name: blender-game-optimization, roles: toolman, gate: 3D, kw: 减面 | LOD | 面数 | 游戏优化 }
+  - { name: blender-geometry-nodes, roles: toolman, gate: 3D, kw: 几何节点 | 程序化建模 }
+  - { name: blender-hair-grooming, roles: toolman, gate: 3D, kw: 头发 | 毛发 | 发型 }
+  - { name: blender-hardsurface-modeling, roles: toolman, gate: 3D, kw: 硬表面 | 机械 | 武器 | 载具 | 道具建模 }
+  - { name: blender-lighting-lookdev, roles: toolman, gate: 3D, kw: 灯光 | lookdev | 光照 | 布光 }
+  - { name: blender-pbr-materials, roles: toolman, gate: 3D, kw: PBR | 材质 | 贴图 | 纹理 }
+  - { name: blender-pipeline-automation, roles: toolman, gate: 3D, kw: 批量 | 自动化管线 | 脚本化 | 批处理 }
+  - { name: blender-rendering, roles: toolman, gate: 3D, kw: 渲染 | 出图 | 渲染图 }
+  - { name: blender-retopology-uv, roles: toolman, gate: 3D, kw: 拓扑 | UV | 展 UV }
+  - { name: blender-scene-setup, roles: toolman, gate: 3D, kw: 场景搭建 | 场景布置 }
+  - { name: blender-sculpting, roles: toolman, gate: 3D, kw: 雕刻 | 雕塑 | 高模 }
+  - { name: blender-simulation, roles: toolman, gate: 3D, kw: 模拟 | 布料模拟 | 粒子模拟 | 刚体 }
+  - { name: blender-stylized-npr, roles: toolman, gate: 3D, kw: 卡通渲染 | NPR | 手绘风格 | 三维卡通 }
+  - { name: blender-texture-baking, roles: toolman, gate: 3D, kw: 烘焙 | lightmap | 贴图烘焙 | 光照烘焙 }
+  - { name: blender-texturing, roles: toolman, gate: 3D, kw: 贴图绘制 | 纹理绘制 | 手绘贴图 }
+  - { name: blender-time-of-day, roles: toolman, gate: 3D, kw: 昼夜 | 时间变化 | 天空 | 日出 | 日落 }
+  - { name: blender-weather-fx, roles: toolman, gate: 3D, kw: 天气 | 下雨 | 雪 | 雾 }
+  - { name: blender-workflow-recipes, roles: toolman, gate: 3D, kw: Blender 流程 | 建模流程 }

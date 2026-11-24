@@ -1,0 +1,11 @@
+# 文件夹档案 · OS（内核四区）
+group: os
+meaning: 操作系统核心。Platform=我们写的主体；Engine/App=可改的真实内容工作区。
+entries:
+  - { dir: Platform, role: 主体——引擎无关 OS 核心（接口+通用框架，不装管家）：contracts 接口契约 / kernel×3 运转核心 / protocol 协议面 / proxy 管家代理（发现+在线+对接+装载） }
+  - { dir: Engine,   role: bot 应用工作区（真实内容直接改造，见其 _meta.yaml） }
+  - { dir: App,      role: App 工作区（APP.yaml + 本体，见其 _meta.yaml） }
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

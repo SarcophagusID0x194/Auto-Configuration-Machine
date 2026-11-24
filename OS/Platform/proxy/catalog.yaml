@@ -1,0 +1,30 @@
+# 大脑与模型档案 · 角色推荐组合（本地知识，为管家选择 agent/模型做辅助；人工+AI 共同维护）
+# 定位：选脑辅助——发起向导绑定推荐 / team.md 开发期选脑 / 后台管家页展示；
+#       与管家实时模型表（MCP list_available_models）对照用：实际可用 ∩ 本档案推荐。
+# 维护：观察到的表现随时改；模型换代就更新对应条目（对齐 Resource 回访节奏）。
+# 约束：轻量解析器读取——注释独立成行；列表项单行内联映射；值内不用英文逗号。
+
+# ── 大脑档案（agent CLI 与模型端点：谁擅长什么）─────────────────────────
+brains:
+  - { id: claude, kind: cli, strengths: 编码·复杂重构·长任务自主·工具调用, speed: 中, cost: 高, note: Claude Code CLI——管家主力编码脑（本机就绪·sonnet-5） }
+  - { id: codex, kind: cli, strengths: 编码·沙箱执行·快速迭代, speed: 中, cost: 高, note: Codex CLI——备选编码脑 }
+  - { id: grok, kind: cli, strengths: 快速问答·灵感发散·文案, speed: 快, cost: 中, note: Grok CLI——轻量任务 }
+  - { id: gemini, kind: cli, strengths: 长上下文·多模态识图·素材理解, speed: 中, cost: 中, note: Gemini CLI——美术/图片类 }
+  - { id: deepseek-official/deepseek-v4-flash, kind: endpoint, strengths: 快速草稿·结构化文档·批量任务·中文, speed: 快, cost: 低, note: 管家默认参谋长模型——吞吐之王（本机就绪） }
+  - { id: opencode/beam-free, kind: cli, strengths: 免费档编码·轻量任务试跑, speed: 快, cost: 免费, note: OpenCode 免费模型（本机就绪）——省钱首选试验脑 }
+  - { id: workbuddy/Hy4-flash, kind: endpoint, strengths: 图片生成, speed: 待测, cost: 待测, note: 用户实测可作生图模型（2026-11-16 发现）；未接管家——接入后改标"本机就绪" }
+
+# ── 角色推荐组合（哪个角色默认配哪个脑；发起/建 bot 时兜底）───────────────
+combos:
+  - { role: 需求策划, brain: deepseek-official/deepseek-v4-flash, why: 结构化文档快且省 }
+  - { role: 玩法开发, brain: claude, why: 编码与调试最强 }
+  - { role: 像素美术, brain: gemini, why: 多模态识图与资产清单（看图）；出图走生图脑 }
+  - { role: 图片生成·美术出图, brain: workbuddy/Hy4-flash, why: 生图专用脑（用户发现）；备选 gemini 识图+程序化合成 }
+  - { role: 返工修正, brain: claude, why: 精准改码不吃上下文 }
+  - { role: 文档/清单批量, brain: deepseek-official/deepseek-v4-flash, why: 低成本高吞吐 }
+  - { role: 整合/打包, brain: 板载tool, why: 本地脚本无需模型 }
+
+# ── 选脑口诀（通用规则，优先级低于 combos 的角色级指定）──────────────────
+rules:
+  - { rule: 生图走管家 generate_image：Settings→Image generation 配 provider（base+backup）；限额 Images/reply 1-10·50 张/日；仅"人发起的回合"可生图——自动流程里的美术步骤要设计成人在场触发，防无人值守烧图费 }
+  - { rule: 编码类步骤优先 claude（重活）/opencode beam-free（免费试跑）；文档与清单类优先 deepseek；多模态识图优先 gemini；确定性强的小活交给板载 tool 零成本；选脑前先对照管家实时可用表（后台管家页），unavailable 的脑不派活 }

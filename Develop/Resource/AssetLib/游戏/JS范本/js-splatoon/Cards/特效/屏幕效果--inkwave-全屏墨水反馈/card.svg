@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="素材卡" data-card="游戏素材类" data-id="inkwave-screenfx" data-status="candidate" data-source="AssetLib/游戏/JS范本/js-splatoon" data-captured="2026-11-20" data-md="真源.md" data-hash="8bc4b709" data-major="特效" data-sub="屏幕效果" data-intent="敌人受击反馈/失败爆散/胜利庆祝" data-content="镜片墨渍/低血 vignette/死亡去饱和/墨水淹没" data-tags="后处理/反馈协议" data-dim="3d" data-tech="" data-traits="">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#e8590c" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#e8590c"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#e8590c"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">素材卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="17" fill="#e8590c" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">特效 / 屏幕效果</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">inkwave-screenfx</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一句话</text>
+<text x="24" y="180" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">ScreenFX 全屏 pass 的状态驱动效果族：镜片墨滴（LensInk RT</text>
+<text x="24" y="200" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">，220 精灵上限）、低血 vignette、死亡去饱和、冲击环、墨水</text>
+<text x="24" y="220" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">淹没屏幕（带滴落）。</text>
+<text x="24" y="236" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">意图</text>
+<rect x="24" y="251" width="87.28" height="20" rx="10" fill="#e8590c1a"/><text x="67.64" y="264.96" font-size="11" fill="#e8590c" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">敌人受击反馈</text>
+<rect x="119.28" y="251" width="63.52" height="20" rx="10" fill="#e8590c1a"/><text x="151.04" y="264.96" font-size="11" fill="#e8590c" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">失败爆散</text>
+<rect x="190.8" y="251" width="63.52" height="20" rx="10" fill="#e8590c1a"/><text x="222.56" y="264.96" font-size="11" fill="#e8590c" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">胜利庆祝</text>
+<text x="24" y="299" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">镜片墨渍 · 低血 vignette · 死亡去饱和 · 墨水淹没　|　后处理 · 反馈</text>
+<text x="24" y="315" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">协议</text>
+<text x="24" y="335" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">配方点</text>
+<text x="24" y="368" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">LensInk：MAXS=220 sprites、通道 CH_ENEMY/CH_OWN/CH_WATER、</text>
+<text x="24" y="387" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">TAPS=8。</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏/JS范本/js-splatoon</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">2026-11-20</text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

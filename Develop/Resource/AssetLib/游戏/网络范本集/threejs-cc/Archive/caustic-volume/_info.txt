@@ -1,0 +1,5 @@
+source: github.com/Scottiefox/caustic-volume
+mode: clone
+date: 2026-11-18
+sizeKB: 1500
+license: MIT License  Copyright (c) 2026 Scottie  Permission is hereby granted, free of charge, to any person obtaining a copy of

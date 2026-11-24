@@ -1,0 +1,5 @@
+source: github.com/BKcore/HexGL
+mode: clone
+date: 2026-11-18
+sizeKB: 20332
+license: The MIT License (MIT)  Copyright (c) 2015 Thibaut Despoulain  Permission is hereby granted, free of charge, to any perso

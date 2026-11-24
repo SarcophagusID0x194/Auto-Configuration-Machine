@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: ekko-studio
+type: reference
+category: 前端与控制台
+tags: [多agent工作台,本地优先,桌面App]
+version: "2026-11-15"
+source:
+  origin: EKKOLearnAI/ekko-studio v0.7.37（关键切片存 Origin；全量源码 2026-11-15 移入废纸篓，按 url 重拉）
+  url: https://github.com/EKKOLearnAI/ekko-studio
+  license: 自有笔记｜上游许可见源码档案
+location: Origin/（关键切片 7M：coding-agents 协议桥/各家 service + hermes 视图 + workflow manager + docs + AGENTS.md；知识摘要与契合度分析；全量源码按 source.url 重拉）
+used_by: [控制台形态参考]
+meaning: |
+  Ekko Studio 知识档案：本地优先多 agent 工作台（聊天/编码/可视化工作流；桌面 App + 自托管 Web + npm CLI + Docker 四形态）+ 契合度分析与参考。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

@@ -1,0 +1,21 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: blender-skills
+type: skill-pack
+category: 技能库
+star: 0
+tags: [agent技能]
+version: "1.3.0"
+source:
+  origin: 上游 arjun988/blender-skills（中文圈包装名「大豪AI美术组/AI美术工作台」＝UP 主马甲，上游同一仓库）
+  url: https://github.com/arjun988/blender-skills
+  license: MIT 已核
+location: Snapshot/（3.3M 全量：.claude/skills 96 目录+175 参考文件+.cursor 镜像+双 mcp.json）
+meaning: |
+  94 Blender 专精技能包+blender-director 路由：经 BlenderMCP 直接操作 Blender（口述 UI 为禁忌）。
+  运行链=Blender(运行中)←BlenderMCP addon←AI 客户端；四步装机（uv/插件/N 面板连接/重启客户端）。
+  本机接线（2026-11-18）：Codex=96 技能软链 ~/.codex/skills/+config.toml [mcp_servers.blender]；
+  插件 addon.py 备在 ~/Downloads/blender-mcp-addon.py 待 Blender UI 安装（Blender 5.2.3 LTS 兼容性待实测）。
+  纪律：实体为本源，Codex 侧是软链——删实体须同步清软链。
+used_by: []
+upgrade:
+  upstream_watch: { note: 活跃（11-16 3779★→11-18 4215★）; watch: manual, last_checked: "2026-11-18" }

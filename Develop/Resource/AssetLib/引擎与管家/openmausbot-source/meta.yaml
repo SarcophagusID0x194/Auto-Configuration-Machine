@@ -1,0 +1,22 @@
+# 资源档案 · 逐层自描述（本文件 = 该资源的意义/来源/升级）
+id: openmausbot-source
+type: project-snapshot
+star: 0
+category: 引擎与管家
+tags: [bot宿主, 引擎, apache-2.0, 首发]
+version: "0.1.177（2026-11-23，源码树与运行实例同版）"
+source:
+  repo: milind-soni/OpenMausBot
+  url: https://github.com/milind-soni/OpenMausBot
+  license: Apache-2.0
+location: 源码实体 = OS/Engine/OpenMausBot（工作区唯一档，Snapshot 留空=单份原则定调；
+  2026-11-18 资源库统一重构后 Origin/ 取消，本 item 出结论不出实体）
+used_by: [OS/Engine/OpenMausBot]
+meaning: |
+  首发内置 bot 宿主的源码本体。七问核实通过（宪法 §5.1 选品评分卡）；
+  stdio MCP 有界控制面 / 每 bot 独立大脑 / 频道建组 / 无头 CLI / 核心全本地。
+upgrade:
+  upstream_watch: { repo: milind-soni/OpenMausBot, watch: monthly, last_checked: "2026-11-23" }
+  how: 拉 GitHub tag tarball（慢时浅克隆）→ rsync --delete 进 OS/Engine/OpenMausBot
+    （剔 enterprise/.git/docs 演示媒体；engine.yaml 我方档案先暂存后回放）→ 升全局 CLI
+    → lifecycle 重拉 → 契约面实测（health/engines/MCP list_bots·list_available_models/team apply）

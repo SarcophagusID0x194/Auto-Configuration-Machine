@@ -1,0 +1,18 @@
+# 资源档案 · 逐层自描述
+id: js-splatoon
+type: reference
+star: 0
+category: 游戏
+tags: [three.js,Splatoon,存档,程序化资产]
+version: "2026-11-18"
+source:
+  origin: 上游 jaydendavisnc/inkwave 已被作者删除；2026-11-18 从存续 fork zgjzgj1985/inkwave（"Turf Riot"，含触控+移动构建）重抓归位
+  url: https://github.com/zgjzgj1985/inkwave（fork 存续）；在线试玩 https://inkwave-aah.pages.dev
+  license: MIT（fork 继承；上游原库已删 ⚠️ 学习参考）
+location: Snapshot/inkwave/（16M 清洗档：剔 .git 与 vendor/three ^0.186.0；回装需重注 vendor/three 或 npm i three）
+meaning: |
+  INKWAVE：Splatoon 式 4v4 涂地射击（three.js 零构建，浏览器直接跑）。涂地判定/墨水游泳/4v4 对战完整实现；
+  原分析文档与《借鉴规约-七层模板与程序化资产》随 2026-11-18 事故丢失，仅存摘要结论；fork 为当前唯一可查本体。
+used_by: [渲染研究线]
+upgrade:
+  upstream_watch: { note: "上游已删，回访=盯 fork 与在线版是否有更新", watch: manual, last_checked: "2026-11-18" }

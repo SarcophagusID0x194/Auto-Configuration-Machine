@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="工具卡" data-card="工具技能类" data-id="writing-for-agents--技能写作七条" data-status="candidate" data-source="AssetLib/技能库/mattpocock-writing-for-agents" data-captured="" data-md="真源.md" data-hash="192611cc" data-name="writing-for-agents" data-for="planner/工具师/coder" data-use="写给 agent 的文档七条：context pointer/两种载荷/信息阶梯/完成判据/leading words/否定式反模式/no-op 测试" data-input="一段要给 agent 读的内容（技能/任务书/知识文件）" data-output="合规且高效的 agent 文档" data-deps="纯方法（无依赖）" data-fits="SKILL.md 写作/岗位任务书/知识库文档/SOUL 人格档" data-notfor="人类散文式文档（那要按人读优化）">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#495057"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#495057"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">工具卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="14" fill="#495057" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">planner · 工具师 · coder</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">writing-for-agents--技能写作七条</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">用途</text>
+<text x="24" y="179" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">写给 agent 的文档七条：context pointer/两种载荷/信息阶梯/完成</text>
+<text x="24" y="198" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">判据/leading words/否定式反模式/no-op 测试</text>
+<text x="24" y="218" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">输入</text>
+<text x="24" y="251" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一段要给 agent 读的内容（技能/任务书/知识文件）</text>
+<text x="24" y="271" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">产出</text>
+<text x="24" y="304" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">合规且高效的 agent 文档</text>
+<text x="24" y="324" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">依赖</text>
+<text x="24" y="357" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">纯方法（无依赖）</text>
+<text x="24" y="377" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">适用</text>
+<text x="24" y="410" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">SKILL.md 写作 / 岗位任务书 / 知识库文档 / SOUL 人格档</text>
+<text x="24" y="430" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">勿用</text>
+<text x="24" y="463" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">人类散文式文档（那要按人读优化）</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/技能库/mattpocock-writing-for-agents</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"></text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

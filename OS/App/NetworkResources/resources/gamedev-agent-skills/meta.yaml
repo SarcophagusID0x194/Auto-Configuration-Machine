@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: gamedev-agent-skills
+type: reference
+category: 技能库
+tags: [游戏Agent技能,awesome,apache-2.0]
+version: "2026-10-28"
+source:
+  origin: gamedev-skills/awesome-gamedev-agent-skills（5.1k★，76 技能，zipball 存档）
+  url: https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+  license: 自有笔记｜上游 Apache-2.0
+location: Origin/（实体，源代码+知识档案）
+used_by: [技能库素材源]
+meaning: |
+  awesome-gamedev-agent-skills 知识档案：76 个游戏向 agent 技能的存档 + 知识摘要与复查记录（2026-10-28 复查与上游零差异）。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

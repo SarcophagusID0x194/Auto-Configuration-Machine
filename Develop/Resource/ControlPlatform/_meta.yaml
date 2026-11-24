@@ -1,0 +1,18 @@
+# 文件夹档案 · 2-资料整理（整理库）
+group: curation
+meaning: >
+  三库漏斗中段：对 0-调研（原始资源库）做筛选 / 分类 / 受控打标，产出整理条目；
+  条目供 Resource 生成页面信息（Icon 四件套）。本库纯元数据，不存资源实体；
+  无自动化，一切由用户通过 agent 指定（两次拍板：入调研库 / 晋级 Resource）。
+  实体单份原则：未晋级在 0-调研/快照，晋级 MOVE 至 Resource/Origin 留指针。
+entries:
+  - { file: README.md, role: 整理库规则——定位/条目格式/打标规则/晋级流程 }
+  - { file: 黄页.md, role: 整理条目集 = 全漏斗索引（全库索引） }
+  - { file: 词表.yaml, role: 受控标签唯一登记处——分类/形态/用途/技术轴/徽标 }
+  - { file: 台账.md, role: 拍板记录簿 + 默认参数采纳 }
+  - { file: 资源库执行流程-草案.md, role: 总纲 V0.2（三库职责/体积三档/单份原则） }
+  - { dir: 管理台, role: 本库管理网页——index.html + server.mjs（node 起，127.0.0.1:8930，零依赖；只读写本库三文件） }
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

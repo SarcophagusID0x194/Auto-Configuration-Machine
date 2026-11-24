@@ -1,0 +1,5 @@
+source: github.com/riba2534/claude-opus-5-5-demo subdir:qq-speed
+mode: clone
+date: 2026-11-18
+sizeKB: 352
+license: unknown

@@ -1,0 +1,320 @@
+# 事实单 · RUN-1123-017（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1123-017
+title: 纸间信使·验证单
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1123-017
+status: needs-human
+verdict: ""
+round: 1
+started: "2026-11-23T09:54:27.311Z"
+finished: "2026-11-23T15:24:38.862Z"
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 与参考游戏一致
+  ref_art: 与参考游戏一致
+  note: ""
+flow:
+  version: "1.2.1"
+  steps: 17
+  bots: 16
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-23T09:54:27.383Z"
+    finished: "2026-11-23T09:59:54.023Z"
+    seconds: 327
+    retries: 0
+    error: ""
+  - id: pick
+    name: 配料查架
+    bot: 素材卡管理员
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-23T09:59:54.068Z"
+    finished: "2026-11-23T09:59:54.513Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: plan
+    name: 需求策划
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-23T09:59:54.554Z"
+    finished: "2026-11-23T10:03:33.086Z"
+    seconds: 219
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序总装
+    bot: 首席程序
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-23T10:03:33.201Z"
+    finished: "2026-11-23T10:34:15.671Z"
+    seconds: 1842
+    retries: 0
+    error: ""
+  - id: art
+    name: 画面资产
+    bot: 美术官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-23T10:03:33.255Z"
+    finished: "2026-11-23T11:03:34.730Z"
+    seconds: 3601
+    retries: 0
+    error: ""
+  - id: art-fx
+    name: 特效模块
+    bot: 特效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-audio
+    name: 音频模块
+    bot: 音效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-a
+    name: 模块工位A
+    bot: 模块工一
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-b
+    name: 模块工位B
+    bot: 模块工二
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-c
+    name: 模块工位C
+    bot: 模块工三
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-tool
+    name: 工具资产
+    bot: 工具师
+    state: done
+    attempts: 2
+    engine: OpenMausBot
+    started: "2026-11-23T15:45:24.533Z"
+    finished: "2026-11-23T16:28:28.091Z"
+    seconds: 2584
+    retries: 2
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-23T16:28:28.155Z"
+    finished: "2026-11-23T16:28:28.299Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: autoplay
+    name: 试玩体检
+    bot: 试玩员
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-23T16:28:28.317Z"
+    finished: "2026-11-23T16:28:36.766Z"
+    seconds: 8
+    retries: 0
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: ""
+    state: needs-human
+    attempts: 0
+    engine: ""
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: pending
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: pending
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: pending
+    attempts: 0
+    engine: OpenMausBot
+    started: "2026-11-23T14:20:24.843Z"
+    finished: "2026-11-23T14:23:38.820Z"
+    seconds: 194
+    retries: 0
+    error: ""
+retries: 2
+repairs: 2
+expanded:
+  - tool（papercraft/Cards/papercraft--纸艺积木库/真源.md）
+work:
+  traces: 11
+  model_steps: 2710
+  tool_calls: 2710
+  minutes: 479
+  brief_chars: 109344
+  tokens: 拿不到（管家账本对本机大脑不报数）
+  by_step:
+    art-tool:
+      traces: 5
+      steps: 1930
+      tools: 1926
+      minutes: 310
+    triage:
+      traces: 2
+      steps: 68
+      tools: 67
+      minutes: 13
+    code:
+      traces: 1
+      steps: 226
+      tools: 225
+      minutes: 31
+    art:
+      traces: 1
+      steps: 411
+      tools: 418
+      minutes: 116
+    plan:
+      traces: 1
+      steps: 36
+      tools: 35
+      minutes: 4
+    intake:
+      traces: 1
+      steps: 39
+      tools: 39
+      minutes: 5
+usage:
+  cards:
+    - fsm-skeleton
+    - gdc-art-of-screenshake
+    - papercraft-kit
+    - papercraft-measure
+    - papercraft-风格方法论
+    - sfx-8bit
+    - shader--fold折页弹簧动画
+    - 机制--gdc-art-of-screenshake
+    - 机制--拾取scraps与灯笼
+    - 材质语言--纸艺墨描边规范
+    - 调色板--纸艺明亮色板
+  skills:
+    - asset-gen
+    - create-game-assets
+    - game-docs
+    - game-feel
+    - papercraft
+    - platformer
+  gaps:
+    - "gdd:取自 M-01 角色·玩家"
+    - "gdd:取自 M-06 材质·全屏"
+  gdd_pick_column: true
+tuning:
+  turns_me: 0
+  understand: 0
+  changes: 0
+  changed_ok: 0
+  debug_log_lines: 0
+  frames: 0
+  picks: 0
+reviews:
+  []
+rework: ""
+repair:
+  action: retry
+  targets:
+    - art-tool
+  note: "根因=通道层「岗位忙 3601s」：工具师的 bot 被 12:09 那轮同 Run 僵尸会话占着，任务书未送达即判 exit=125（与产物无关；产物已由上一轮修复治净，语法全绿）；重跑引导只做「核对产物 → 秒级 --chunks/--inline → 补 assets/tool-manifest.json 与两张"
+products:
+  game_html_kb: 104.9
+  asset_files: 130
+  manifests:
+    art: 28
+    tool: 11
+  resource_objects:
+    - background_parallax
+    - fold_rhythm
+    - fx_hit_flash
+    - fx_hit_scraps
+    - fx_jump_land
+    - fx_pick
+    - hero_messenger
+    - hud_counter_timer
+    - hud_hearts
+    - letter
+    - obstacle_box_ground
+    - obstacle_strip_air
+    - paper_grain
+    - ui_title_result
+  docs:
+    - contract
+    - gdd
+    - pick
+    - autoplay-report
+    - scene-map.json
+    - structure.json
+generated: "2026-11-23T16:28:36.968Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

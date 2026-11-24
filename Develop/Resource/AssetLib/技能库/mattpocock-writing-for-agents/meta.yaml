@@ -1,0 +1,18 @@
+# 资源档案 · 逐层自描述
+id: mattpocock-writing-for-agents
+type: playbook
+star: 0
+category: 技能库
+tags: [技能编写, 方法论, mit, 规范]
+version: "2026-11-14"
+source:
+  repo: mattpocock/skills
+  url: https://github.com/mattpocock/skills
+  license: MIT
+location: Origin/mattpocock-skills-main（实体，2026-11-12 快照）
+used_by: [画像/10-技能编写规范（待写）, app-loader lint]
+meaning: |
+  writing-for-agents 七条（context pointer/两种载荷/信息阶梯/完成判据/leading words/
+  否定式反模式/no-op 测试）——技能与文档写作的方法论基座。
+upgrade:
+  upstream_watch: { repo: mattpocock/skills, watch: monthly, last_checked: "2026-11-14" }

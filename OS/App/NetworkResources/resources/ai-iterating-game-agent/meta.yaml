@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: ai-iterating-game-agent
+type: reference
+category: 项目结构化参考
+tags: [AI自迭代,小游戏Agent,架构拆解]
+version: "2026-10-22"
+source:
+  origin: 微信公众号大淘宝技术（2026-09-23，原文镜像）
+  url: 未记录 ⚠️（微信文章链接待补；原文镜像存 Origin/）
+  license: 自有笔记｜原文归原作者
+location: Origin/（实体，知识档案）
+used_by: [App 架构参考]
+meaning: |
+  大淘宝技术《AI 自迭代的小游戏 Agent》知识库：原文镜像 + 架构拆解 + 契合度分析。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

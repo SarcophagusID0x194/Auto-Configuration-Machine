@@ -1,0 +1,5 @@
+source: github.com/KilledByAPixel/LittleJS
+mode: clone
+date: 2026-11-18
+sizeKB: 23944
+license: The MIT License  Copyright (c) 2021 Frank Force http://www.frankforce.com  Permission is hereby granted, free of charge,

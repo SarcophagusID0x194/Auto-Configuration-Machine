@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: code-viz-tools
+type: reference
+category: 前端与控制台
+tags: [代码可视化,五工具,核实清单]
+version: "2026-10-27"
+source:
+  origin: 用户供清单，5 仓逐一 api.github.com 实测核实
+  url: 五仓地址明细见 Origin/ 知识档案（逐仓实测记录）
+  license: 自有笔记｜五仓归各自上游
+location: Origin/（实体，知识档案）
+used_by: [开发工具线索]
+meaning: |
+  代码结构可视化五工具知识档案（星标/许可/语言/更新时间逐仓实测，全活跃）+ 借鉴与落地映射。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

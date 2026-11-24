@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: google-three-live
+type: reference
+category: 游戏技法
+tags: [three.js,AI-first,3D运行时,谷歌]
+version: "2026-10-19"
+source:
+  origin: google/three-live 官方存档（用户提供视频线索）
+  url: https://github.com/google/three-live
+  license: 自有笔记｜上游许可见分析文档
+location: Origin/（实体，存档+分析文档）
+used_by: [AI 游戏工厂路线参照, 渲染研究线]
+meaning: |
+  Google three-live（AI-first 3D 运行时）存档与分析：「给 AI 智能体的接口层」（AGENTS.md/llms.txt/SKILL.md/MCP/evals）——AI 游戏工厂路线的工业级参照。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

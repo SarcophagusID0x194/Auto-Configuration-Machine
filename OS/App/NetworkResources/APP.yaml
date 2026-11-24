@@ -1,0 +1,8 @@
+id: network-resources
+name: 网络资源库
+type: tool
+meaning: |
+  网络资源库：展示 OS/App/NetworkResources/resources/（App 数据区）中入库的资源信息。
+  每份资源一个文件夹（meta.yaml 档案 + Icon 展示面），console 按类型+标签检索渲染卡片；
+  入库 = 从中央资源库 Develop/Resource 拷贝展示信息（实体真源仍在 Develop）；
+  新资源收录走《画像/11-资源收录规范》六步，不在页面录入。

@@ -1,0 +1,18 @@
+# 资源档案 · 逐层自描述（本文件 = 该资源的意义/来源/升级）
+id: openmausbot-source
+type: project-snapshot
+category: 引擎与管家
+tags: [bot宿主, 引擎, apache-2.0, 首发]
+version: "2026-11-15"
+source:
+  repo: milind-soni/OpenMausBot
+  url: https://github.com/milind-soni/OpenMausBot
+  license: Apache-2.0
+location: Origin/openmausbot-main（实体，2026-11-12 快照；docs 演示媒体 150M 于 2026-11-15 移入废纸篓——0-调研/openmausbot/快照 有全量证据兜底，代码与文档文本完整保留）
+used_by: [OS/Engine/OpenMausBot, OS/Engine/OpenMausBot/driver]
+meaning: |
+  首发内置 bot 宿主的源码本体。七问核实通过（宪法 §5.1 选品评分卡）；
+  stdio MCP 有界控制面 / 每 bot 独立大脑 / 频道建组 / 无头 CLI / 核心全本地。
+upgrade:
+  upstream_watch: { repo: milind-soni/OpenMausBot, watch: monthly, last_checked: "2026-11-14" }
+  how: 上游更新 → 0-调研 快照重拉 → 本 Origin 实体化/重放补丁 → bump version → 契约测试

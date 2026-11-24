@@ -1,0 +1,5 @@
+source: github.com/MengTo/threeui
+mode: clone
+date: 2026-11-18
+sizeKB: 90352
+license: MIT License  Copyright (c) 2026 Meng To  Permission is hereby granted, free of charge, to any person obtaining a copy of

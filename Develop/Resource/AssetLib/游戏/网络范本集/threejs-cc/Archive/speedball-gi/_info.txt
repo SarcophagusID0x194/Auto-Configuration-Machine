@@ -1,0 +1,5 @@
+source: github.com/cl0nazepamm/speedball
+mode: clone
+date: 2026-11-18
+sizeKB: 53284
+license: MIT License  Copyright (c) 2026 clone.software  Permission is hereby granted, free of charge, to any person obtaining a

@@ -1,0 +1,17 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: mattpocock-skills
+type: playbook
+category: 技能库
+star: 0
+tags: [方法论, SKILL.md, agent技能]
+version: "2026-11-17"
+source:
+  origin: 黄页同步（来源待补）
+  url: 待补 ⚠️
+  license: 未核 ⚠️
+location: Origin/（实体待归位；本包为页面信息骨架）
+meaning: |
+  32 万星技能写作方法论：writing-for-agents 规范/调用模型/库治理
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: auto:管理台生成，回访节奏待定, watch: manual, last_checked: "2026-11-17" }

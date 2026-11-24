@@ -1,0 +1,6 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/BKcore/HexGL
+license: The MIT License (MIT)  Copyright (c) 2015 Thibaut Despoulain  Permission is hereby granted, free of charge, to any perso
+sizeKB(清洗后): 20332
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/BKcore/HexGL（跟 Run 走）
+优先重拉候选: 经典竞速游戏（2026-11-18 性价比筛选入选）

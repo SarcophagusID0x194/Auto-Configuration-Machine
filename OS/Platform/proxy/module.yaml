@@ -1,0 +1,29 @@
+# 模块档案 · proxy（管家代理——控制层与管家之间的一切交互门面）
+id: proxy
+layer: L6-驱动层
+status: work                  # 三片已就绪（2026-11-16）：①engines.mjs 发现+在线（TTL 60s 缓存）
+                              # ②lifecycle.mjs 拉起/停止/身份握手（GET /api/health 校验 app:"openmausbot"）
+                              # ③mcp.mjs 对接片第一刀·只读（JSON-RPC stdio 会话；list_bots/list_channels/
+                              # list_available_models 快照逐项容错，后台「管家」页数据源）。
+                              # ④lifecycle 增 butlerRuntime 进程指标（RSS/CPU/子进程）+ hostInfo 主机快照。
+                              # ⑤catalog.yaml 大脑档案+角色推荐组合（本地选脑知识：5 脑/6 组合/1 口诀）。
+                              # 剩余：MCP 写侧四动作（建 bot/send 派活/wait 终态/中断）+ team apply + 事件归一化词表。
+meaning: |
+  管家代理 = 控制层对管家（bot 宿主，如 OpenMausBot）的唯一门面，负责管家上层的所有交互：
+  ① 发现：扫 OS/Engine/*/engine.yaml（管家本体直接从 Engine 目录获取，拖入即登记）
+  ② 在线：管家命令探测 → engines.json 缓存
+  ③ 对接：封装管家 MCP 工具面（创建/配置 bot、send 派活 send_id 幂等、wait_for_conversation
+     等待 settled/needs-user/failed、中断、Job Tree 归一化词表）
+  ④ 装载：App 使用源 build/<engine-id>/team.md 经 apply 导入管家（一次整队：bots+频道+playbook，
+     不带凭证、routines 暂停）
+  已知缺口：管家不能替人审批（needs-user 读态转述控制台，已设计）；封装不 fork，
+  管家效果不佳则按零件原则整体更换（契约测试保证可换；选型口径=物色更强管家）。
+  引擎工作区保持纯管家本体（升级=整包重拷不掺我方代码），交互代码全部在本模块。
+  大脑（本机 agent CLI）是管家内政，本模块不体现。
+source:
+  kind: original
+  note: 配对/唤醒/幂等机制吸收自 Pachat；探测与版本缓存参考 OhMyGame agent-runtimes；MCP 工具面清单见 Resource/openmausbot-source docs/mcp-server.md
+upgrade:
+  upstream_watch:
+    - { note: "OpenMausBot 上游 MCP 工具面（对接片的合同）", last_checked: "2026-11-14", watch: monthly }
+    - { note: "Pachat.ai install.md / FAQ（配对与限流，保留为接口知识）", last_checked: "2026-11-14", watch: monthly }

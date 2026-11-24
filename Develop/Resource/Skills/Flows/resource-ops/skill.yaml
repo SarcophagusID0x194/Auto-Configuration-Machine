@@ -1,0 +1,18 @@
+# 技能档案 · resource-ops
+id: resource-ops
+name: 资源工作台（调研·入库·管理）
+type: flow
+category: 工具与采集
+version: "1.0.0"
+description: 资源常驻工作台模式的运行手册——调研、拍板①入库、整理打标、拍板②晋级、刷库+台账全流程纪律；含体积三档/单份原则/受控标签/管理台并发纪律/刷库安全红线。
+params: []
+entry:
+  manual: SKILL.md
+source:
+  origin: 无（自研）
+  license: 无（自研）
+location: SKILL.md
+meaning: 把本会话的「资源调研·入库·管理」工作模式规则化，任何 agent 装载后按同一套纪律操作；治理面真源=ControlPlatform 黄页/词表/台账，资产面=AssetLib。
+used_by: [管理台, 资源工作台会话, resource-sync]
+upgrade:
+  upstream_watch: []

@@ -1,0 +1,20 @@
+# 模块档案 · launcher（启动器）
+id: launcher
+layer: L1-交互层
+status: work                    # 启动链路可用；等 Shell/console/server 入口落地（M1）即全链打通
+meaning: |
+  启动流第 1 步的实现：根目录**唯一通用脚本 启动.command**（macOS 双击 / Linux / WSL；
+  Windows 原生双击用本目录 start-windows.bat），真实逻辑集中在本目录
+  boot.mjs（仅 Node 内置模块，零 npm 依赖）：查环境（Node≥18 根脚本预检 + server 入口探测）→
+  复用现役健康实例（--restart 停旧起新）→ 挑端口（8830 起，向后找 20）→ 派生 Shell/console/server
+  （--port 参数 + PORT 环境变量双通道传端口）→ 健康检查（15s）→ 开浏览器（open/start/xdg-open）。
+  pid 记录 Runtime/server/server.pid。OS 类比：电源键。
+  平台覆盖：macOS（start-macos.command）/ Linux（start-linux.sh）/ Windows（start-windows.bat）。
+  端口规划：8787=旧项目 / 8790=PixelPerfect 工具 / 8800=OpenMausBot webhook / **8830=本项目控制台**。
+  约定：控制台 server 必须实现 GET /api/ping 返回含 "app":"xx-minigame2" 的 JSON——
+  项目标识握手，防止把同机其它项目的实例误认为自己的（旧项目 8787 也有 /api/ping）。
+source:
+  kind: original
+  note: 模式与 boot.mjs 骨架复刻自旧项目 XX_MiniGame/App/Start（已验证），适配本目录与端口约定
+upgrade:
+  upstream_watch: []

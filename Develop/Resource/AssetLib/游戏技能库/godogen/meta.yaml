@@ -1,0 +1,20 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: godogen
+type: project-snapshot
+category: 游戏技能库
+star: 0
+tags: [agent技能, 资产生成, 引擎选型, 无头捕获]
+version: "2026-11-20"
+source:
+  origin: htdt/godogen（7370★·MIT·当日活跃；两技能极简派）
+  url: https://github.com/htdt/godogen
+  license: MIT 已核（LICENSE.md）
+location: Snapshot/（180K：skills/ 两技能+README+CHANGELOG）
+meaning: |
+  只给 agent 留积木不让它分心的两技能：asset-gen（资产生成分级花费：免费本地 GPU→Blender 精确 3D→付费 API，
+  brief 定预算）+ engine-guide（五引擎按项目选型+无头截图/视频捕获配方+不报错的坑清单）。
+  v1 的编排脚手架（PLAN.md 分解器/子代理/Gemini 截图评分）全删的演进史＝防产线过度脚手架化的镜子。
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: 活跃上游，回访看 CHANGELOG, watch: manual, last_checked: "2026-11-20" }
+  moved: "2026-11-23 自 技能库 迁入（厂长定调：运行期选的技能只限与游戏内容相关的——两项都是给具体游戏做资产/特效的技能包）"

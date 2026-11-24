@@ -1,0 +1,5 @@
+pointer: 性价比瘦身淘汰（2026-11-18），留网址
+url: https://github.com/boytchev/scorm
+license: GNU GENERAL PUBLIC LICENSE                        Version 3, 29 June 2007   Copyright (C) 2007 Free
+sizeKB(清洗后): 94512
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/boytchev/scorm（跟 Run 走）

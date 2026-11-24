@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root{--bg:#101610;--panel:#182218;--line:#24322a;--text:#e8f2ec;--muted:#9db4a6}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;display:grid;place-items:center}
+  .wrap{width:min(94vw,560px)}
+  header{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 10px}
+  header b{font-size:17px;letter-spacing:.02em}
+  .hud{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .hud b{color:var(--text);font-size:14px}
+  .stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+  canvas{display:block;width:100%;image-rendering:pixelated}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(8,12,10,.72);backdrop-filter:blur(2px)}
+  .overlay.hide{display:none}
+  .overlay h2{font-size:20px;letter-spacing:.06em}
+  .overlay p{color:var(--muted);font-size:12.5px;font-family:ui-monospace,Menlo,monospace}
+  footer{padding:10px 4px 0;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><b>__TITLE__</b><span class="hud">得分 <b id="score">0</b> · 连击 <b id="combo">×1</b> · 剩余 <b id="lives">♥♥♥</b></span></header>
+  <div class="stage">
+    <canvas id="game" width="480" height="560"></canvas>
+    <div class="overlay" id="ov"><h2 id="ov-t">准备好了吗</h2><p id="ov-p">按 空格 或 点按 开始 · ←→ / 鼠标 移动</p></div>
+  </div>
+  <footer><span>←→ / A D / 鼠标 移动</span><span>像素街机 · 本地运行</span></footer>
+</div>
+<script>window.GAME_CONFIG = __GAME_CONFIG__;</script>
+<script>window.__ASSETS__ = __ASSETS__;</script>
+<script>
+/*__GAME_JS__*/
+</script>
+</body>
+</html>

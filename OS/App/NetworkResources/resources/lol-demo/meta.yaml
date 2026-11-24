@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: lol-demo
+type: reference
+category: 项目结构化参考
+tags: [LOL,demo,存档]
+version: "2026-11-15"
+source:
+  origin: Knowledge/Net/LOL_Demo（Work 工作目录）
+  url: 待核 ⚠️（ZeonLolDemo 上游仓库未检索到，本地存档为唯一来源）
+  license: 自有笔记｜内容归原作者 ⚠️
+location: Origin/（实体，Work 存档；冗余 zip 46M 已于 2026-11-15 移入废纸篓，文件清单与解包版核对一致，保留解包版）
+used_by: [游戏 Demo 参考]
+meaning: |
+  LOL 相关 Demo 存档（Work 工作目录）。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

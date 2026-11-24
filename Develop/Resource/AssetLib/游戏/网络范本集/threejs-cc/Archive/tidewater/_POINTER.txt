@@ -1,0 +1,6 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/dgreenheck/tidewater
+license: MIT License  Copyright (c) 2026 DRG Software Solutions LLC  Permission is hereby granted, free of charge, to any person
+sizeKB(清洗后): 58360
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/dgreenheck/tidewater（跟 Run 走）
+优先重拉候选: 钓鱼海岛游戏：任务/角色对话/流式世界（2026-11-18 性价比筛选入选）

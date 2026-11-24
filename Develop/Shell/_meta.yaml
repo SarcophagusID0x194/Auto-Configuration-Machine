@@ -1,0 +1,12 @@
+# 文件夹档案 · Develop/Shell（Shell 前端开发档案）
+group: develop-shell
+meaning: |
+  Shell 前端（控制台）的设计稿与原型档案。真实运行内容在根 Shell/console/；
+  这里放视觉与交互的真源——console 首页皮肤即取材于此。
+entries:
+  - { dir: 原型, role: 设计稿与可交互原型（design 插件流程产物，含设计 token 与组件样式；2026-11-14 首批：壳+生产台+验收台） }
+source:
+  kind: original
+upgrade:
+  upstream_watch:
+    - { note: "workstation-BOSS 画像/负载 UI 范式（仅设计参考，非商业许可勿复制）", last_checked: "2026-11-14", watch: quarterly }

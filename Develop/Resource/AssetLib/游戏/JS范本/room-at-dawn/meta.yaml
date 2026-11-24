@@ -1,0 +1,19 @@
+# 资源档案 · 逐层自描述
+id: room-at-dawn
+type: project-snapshot
+star: 0
+category: 游戏
+tags: [渲染,GLES1,光照,调研,战魂]
+version: "2026-11-18"
+source:
+  origin: Leonxlnx/room-at-dawn main（95★，2 commits）；2026-11-18 重抓归位（历史调研专项 A-ZhanHun 的评估档已随事故丢失）
+  url: https://github.com/Leonxlnx/room-at-dawn
+  license: MIT 已核 ✓
+location: Snapshot/room-at-dawn/（19M 清洗档：剔 .git 与 docs 演示截图；public/bake 光照烘焙+public/audio 为运行时资产保留）
+meaning: |
+  纯代码程序化 3D 晨光房间（three.js）：无模型/贴图/HDR 文件，场景全程序生成+光照烘焙管线（public/bake/gi.bin
+  运行时加载）+第一人称漫游+4K HDR10 渲染短片。历史 GLES1 光照管线评估结论（固定管线/CPU 逐顶点光/
+  lightmap 已存在）随事故丢失仅存摘要。程序化生成路线+「零资产高画质」第二实证（与 abyssal-garden 同族）。
+used_by: [渲染研究线]
+upgrade:
+  upstream_watch: { note: "上游存活，回访盯 main 新 commit", watch: manual, last_checked: "2026-11-18" }

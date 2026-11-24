@@ -1,0 +1,5 @@
+source: github.com/Thre4dripper/Infinity-Castle-ThreeJs
+mode: clone
+date: 2026-11-18
+sizeKB: 9108
+license: MIT License  Copyright (c) 2026 Infinity Castle contributors  Permission is hereby granted, free of charge, to any perso

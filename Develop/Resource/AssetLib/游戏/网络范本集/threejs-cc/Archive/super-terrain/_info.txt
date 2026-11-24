@@ -1,0 +1,5 @@
+source: github.com/vibe-stack/super-terrain
+mode: clone
+date: 2026-11-18
+sizeKB: 4
+license: unknown

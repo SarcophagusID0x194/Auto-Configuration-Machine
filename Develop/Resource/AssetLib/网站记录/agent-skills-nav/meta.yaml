@@ -1,0 +1,17 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: agent-skills-nav
+type: reference
+category: 网站记录
+star: 0
+tags: [agent技能, 榜单, 矿脉图]
+version: "2026-11-20"
+source:
+  origin: 四个 GitHub 技能索引合档（sickn33/VoltAgent/hesreallyhim/travisvn）
+  url: https://github.com/sickn33/agentic-awesome-skills
+  license: 各站自查（索引站）
+location: 纯网址记录零实体（汇总类纪律：网址+分析文档，不存代码）
+meaning: |
+  技能矿脉图：找技能先查这张图——四个万人级精选索引的规模/侧重/新鲜度对比与直达链接。
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: 星数与收录量随时间漂移，引用时重查, watch: manual, last_checked: "2026-11-20" }

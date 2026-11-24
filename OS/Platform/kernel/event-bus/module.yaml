@@ -1,0 +1,11 @@
+# 模块档案 · event-bus
+id: event-bus
+layer: L4-服务层
+status: planned
+meaning: |
+  events.ndjson 追加写入 + 控制台 SSE 出口（OS:消息总线）。
+  所有进度的唯一出口；文件真源派生，不自建第二存储。
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

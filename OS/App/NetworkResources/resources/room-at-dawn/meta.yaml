@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: room-at-dawn
+type: project-snapshot
+category: JS游戏范本
+tags: [渲染,GLES1,光照,调研,战魂]
+version: "2026-11-14"
+source:
+  origin: 自研调研专项 A-ZhanHun/Develop/11-调研-room-at-dawn（含第三方仓库源码 Runtime/room-at-dawn）
+  url: https://github.com/Leonxlnx/room-at-dawn（Origin/README.md 记录，main 分支 v1.1）
+  license: 自有笔记｜第三方源码许可未核 ⚠️
+location: Origin/（实体，2026-11-14 快照）
+used_by: [渲染研究线, Study 学习线]
+meaning: |
+  room-at-dawn 老引擎渲染侧评估：纯 GLES1 固定管线全工程无 shader、顶点用定点数、加载期 CPU 逐顶点光、lightmap 管线已存在（Vertex_PTC + luv 图集 MODULATE）。产出对英雄战魂的借鉴、场景制作流程与光照系统兼容性结论。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

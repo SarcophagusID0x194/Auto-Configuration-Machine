@@ -1,0 +1,18 @@
+# 技能档案 · butler-upgrade
+id: butler-upgrade
+name: 管家升级（OpenMausBot）
+type: flow
+category: 工具与采集
+version: "1.0.0"
+description: 管家升级全链 SOP——前置检查（上游/三处版本/busy）、通道分流（npm 先行·GitHub 慢通道两段式）、源码树暂存回放同步、孤儿清理重启、契约冒烟、六处归档；坑账含 engine.yaml 误删与 stopButler 孤儿两次实战教训。
+params: []
+entry:
+  manual: SKILL.md
+source:
+  origin: 无（自研；SOP 提炼自 2026-11-17→0.1.165 与 2026-11-23→0.1.177 两次实战 DevLog）
+  license: 无（自研）
+location: SKILL.md
+meaning: 管家（唯一指定引擎）升级的标准化执行手册，配合 item openmausbot-source 的 upstream_watch 月度回访；契约面只认 smoke.mjs 实测，不背版本记法。
+used_by: [管家升级会话, AssetLib/引擎与管家/openmausbot-source upstream_watch]
+upgrade:
+  upstream_watch: []   # 本技能自研无上游；管家上游回访见 item meta.yaml

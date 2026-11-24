@@ -1,0 +1,242 @@
+# 事实单 · RUN-1121-016（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1121-016
+title: PaperTrails-Fighting
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1121-016
+status: needs-human
+verdict: ""
+round: 2
+started: "2026-11-21T06:28:49.898Z"
+finished: ""
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 与参考游戏一致
+  ref_art: 与参考游戏一致
+  note: ""
+flow:
+  version: "1.1.1"
+  steps: 16
+  bots: 15
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-21T06:28:49.901Z"
+    finished: "2026-11-21T06:34:50.020Z"
+    seconds: 360
+    retries: 0
+    error: ""
+  - id: plan
+    name: 需求策划
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-21T06:34:50.122Z"
+    finished: "2026-11-21T06:37:40.532Z"
+    seconds: 170
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序总装
+    bot: 首席程序
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-21T13:14:08.800Z"
+    finished: "2026-11-21T14:14:10.872Z"
+    seconds: 3602
+    retries: 1
+    error: ""
+  - id: art
+    name: 画面资产
+    bot: 美术官
+    state: done
+    attempts: 2
+    engine: OpenMausBot
+    started: "2026-11-21T07:37:42.123Z"
+    finished: "2026-11-21T08:37:44.437Z"
+    seconds: 3602
+    retries: 1
+    error: ""
+  - id: art-fx
+    name: 特效模块
+    bot: 特效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-audio
+    name: 音频模块
+    bot: 音效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-a
+    name: 模块工位A
+    bot: 模块工一
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-b
+    name: 模块工位B
+    bot: 模块工二
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-c
+    name: 模块工位C
+    bot: 模块工三
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-tool
+    name: 工具资产
+    bot: 工具师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-21T14:28:37.034Z"
+    finished: "2026-11-21T14:28:38.116Z"
+    seconds: 1
+    retries: 0
+    error: ""
+  - id: autoplay
+    name: 试玩体检
+    bot: 试玩员
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-21T14:28:38.119Z"
+    finished: "2026-11-21T14:28:38.260Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: needs-human
+    attempts: 0
+    engine: human
+    started: ""
+    finished: "2026-11-21T12:47:06.392Z"
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: pending
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-21T12:47:11.848Z"
+    finished: "2026-11-21T12:49:52.864Z"
+    seconds: 161
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-21T09:42:19.759Z"
+    finished: "2026-11-21T09:43:03.547Z"
+    seconds: 44
+    retries: 0
+    error: ""
+retries: 2
+repairs: 2
+expanded:
+  - fx
+  - audio
+  - mod-a
+  - mod-b
+work: ""
+usage: ""
+tuning:
+  turns_me: 9
+  understand: 14
+  changes: 9
+  changed_ok: 4
+  debug_log_lines: 6
+  frames: 0
+  picks: 4
+reviews:
+  - round: 1
+    verdict: reject
+    at: "2026-11-21T12:47:06.392Z"
+    reason: 【调改台】画面/引擎/纹理已达标（原型质感完整）。但玩法层严重缺失：GDD 新增清单的四个战斗模块（game/waves.js 波次与敌人 / game/combat.js 自动锁敌+挥砍 / game/upgrade.js 经验升级 / game/hud.js 战斗 HUD）一个都没实现——游戏里没有怪物、没有战斗、
+rework:
+  redo:
+    - code
+  note: "R2 · rework pass #1：诊断——驳回是**单条、纯行为层**问题：四个战斗模块（waves/combat/upgrade/hud）未落地，画面/引擎/纹理已被点名认可、美术 28 件缺件 0（敌人/HUD/升级卡/墨点/爆散全在 src/game/assets/）。范围——只点 code：重做范围收缩到"
+repair:
+  action: stop
+  targets:
+    - code
+  note: 诊断：本次是同一根因第二次（第 2 次/上限 2）失败——表面症状仍是 structure.json 层覆盖 0/6、scene-map 缺 29 id、exit=125，但日志和产物显示根因有两层：通道层（butler timed-out + 首席程序被另一 Run 占 3600s，exit=121/125 为通道类
+products:
+  game_html_kb: 30390.3
+  asset_files: 53
+  manifests:
+    art: 28
+  resource_objects:
+    []
+  docs:
+    - contract
+    - gdd
+    - autoplay-report
+    - scene-map.json
+generated: "2026-11-23T09:09:08.520Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

@@ -1,0 +1,237 @@
+# 事实单 · RUN-1121-013（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1121-013
+title: PaperTrails-Fighting
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1121-013
+status: cancelled
+verdict: ""
+round: 1
+started: "2026-11-20T17:21:06.635Z"
+finished: "2026-11-21T09:51:27.733Z"
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 与参考游戏一致
+  ref_art: 与参考游戏一致
+  note: ""
+flow:
+  version: "1.1.1"
+  steps: 16
+  bots: 15
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-20T17:21:06.639Z"
+    finished: "2026-11-20T17:24:10.978Z"
+    seconds: 184
+    retries: 0
+    error: ""
+  - id: plan
+    name: 需求策划
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-20T17:24:11.083Z"
+    finished: "2026-11-20T17:27:21.597Z"
+    seconds: 191
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序总装
+    bot: 首席程序
+    state: done
+    attempts: 2
+    engine: OpenMausBot
+    started: "2026-11-20T18:10:20.252Z"
+    finished: "2026-11-20T18:10:20.487Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: art
+    name: 画面资产
+    bot: 美术官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-20T17:27:21.687Z"
+    finished: "2026-11-20T17:37:30.865Z"
+    seconds: 609
+    retries: 0
+    error: ""
+  - id: art-fx
+    name: 特效模块
+    bot: 特效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-audio
+    name: 音频模块
+    bot: 音效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-a
+    name: 模块工位A
+    bot: 模块工一
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-b
+    name: 模块工位B
+    bot: 模块工二
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-c
+    name: 模块工位C
+    bot: 模块工三
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-tool
+    name: 工具资产
+    bot: 工具师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 3
+    engine: local-exec
+    started: "2026-11-20T18:20:09.356Z"
+    finished: "2026-11-20T18:20:09.503Z"
+    seconds: 0
+    retries: 1
+    error: ""
+  - id: autoplay
+    name: 试玩体检
+    bot: 试玩员
+    state: done
+    attempts: 3
+    engine: local-exec
+    started: "2026-11-20T18:21:36.159Z"
+    finished: "2026-11-20T18:21:36.233Z"
+    seconds: 0
+    retries: 1
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: cancelled
+    attempts: 0
+    engine: human
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: cancelled
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: "2026-11-20T18:08:57.789Z"
+    finished: "2026-11-20T18:10:20.128Z"
+    seconds: 82
+    retries: 0
+    error: ""
+retries: 2
+repairs: 2
+expanded:
+  - fx
+  - audio
+  - mod-a
+  - mod-b
+work: ""
+usage: ""
+tuning:
+  turns_me: 1
+  understand: 2
+  changes: 1
+  changed_ok: 1
+  debug_log_lines: 0
+  frames: 0
+  picks: 0
+reviews:
+  []
+rework: ""
+repair:
+  action: retry
+  targets:
+    - code
+  note: "诊断：同一根因第二次出现——packer 只认字面注入点（window.__ASSETS__ = null;），首席程序 r2 把 index.html 缩成 GAME_SOURCE 指针位后替换 0 次 → exit 2；本轮开工时 src 仍是 r2 原样（注入占位 0 处、GAME_CONFIG 0 处），说明 "
+products:
+  game_html_kb: 4976.7
+  asset_files: 47
+  manifests:
+    art: 45
+  resource_objects:
+    []
+  docs:
+    - contract
+    - gdd
+    - autoplay-report
+    - scene-map.json
+    - structure.json
+generated: "2026-11-23T09:09:08.512Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

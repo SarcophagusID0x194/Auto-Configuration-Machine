@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: img2threejs
+type: project-snapshot
+category: 游戏技法
+tags: [图生代码,three.js,资产生产,调研]
+version: "2026-11-15"
+source:
+  origin: 自研调研专项 A-ZhanHun/Develop/12-调研-img2threejs（含上游源码 img2threejs-main）
+  url: https://github.com/img2threejs/img2threejs（Origin/README.md 记录；演示站 img2threejs.io）
+  license: 自有笔记｜上游源码许可未核 ⚠️
+location: Origin/（实体，2026-11-14 快照；Testor 测试场 31M 于 2026-11-15 移入废纸篓，回指 source.origin 拷贝源；上游源码 Runtime/ 与调研文档保留）
+used_by: [资产生产研究线, Study 学习线]
+meaning: |
+  img2threejs 调研：它不是图生网格工具，而是「图生代码」——输入参考图，输出 TypeScript THREE.Group 工厂函数 + JSON 规格。三轮结论演进，结合几猫框架与神仙林路线（Three.js r180 跑 60fps）评估参考图→3D 资产生产链路。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

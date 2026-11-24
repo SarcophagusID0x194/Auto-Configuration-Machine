@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="工具卡" data-card="工具技能类" data-id="polyfork--套件与场景搭建" data-status="candidate" data-source="AssetLib/网站记录/polyfork" data-captured="" data-md="真源.md" data-hash="65253377" data-name="polyfork-kits-stage" data-for="首席程序/美术官" data-use="用套件搭整场景——kit 是一个「地方」而不是一袋模型：/cdn/kit.mjs 的 buildKit 按官方布景摆好每个部件并合并到几次 draw call；/cdn/stage.mjs 的 stage 给出作者调好的光照" data-input="套件 id（GET /api/kits）；套件下载包（免费账号 /dl/kit-&lt;id&gt;.zip）或 CDN 上的套件目录" data-output="place 对象（place.group 场景 + of/where/blocked/spots/surfaceAt/vista/surround/people.anim/tick）；look 对象（shadows/ground/follow/update/setTime）" data-deps="同参数化取模（three 与 three/addons/ 的 import map、http 页面）；街道类套件可用 city 选项生成更大的城" data-fits="三维场景快速成型/官方布景复现（LAYOUT.json 的位置/旋转/参数）/碰撞与可达点查询（blocked / spots）/按官方光照出图" data-notfor="当成游戏（套件刻意不含控制器/相机/HUD/主循环）/留存或分发套件里的 .mjs/用 ACES 色调映射看原色（会暗三分之一且发闷）">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#495057"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#495057"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">工具卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="14" fill="#495057" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">首席程序 · 美术官</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">polyfork--套件与场景搭建</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">用途</text>
+<text x="24" y="179" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">用套件搭整场景——kit 是一个「地方」而不是一袋模型：/cdn/kit.mjs</text>
+<text x="24" y="198" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"> 的 buildKit 按官方布景摆好每个部件并合并到几次 draw call；/cd…</text>
+<text x="24" y="218" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">输入</text>
+<text x="24" y="251" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">套件 id（GET /api/kits）；套件下载包（免费账号 /dl/kit-&lt;id&gt;.z</text>
+<text x="24" y="270" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">ip）或 CDN 上的套件目录</text>
+<text x="24" y="290" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">产出</text>
+<text x="24" y="323" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">place 对象（place.group 场景 + of/where/blocked/spots/surfac</text>
+<text x="24" y="342" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">eAt/vista/surround/people.anim/tick）；look 对象（shadows/gr…</text>
+<text x="24" y="362" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">依赖</text>
+<text x="24" y="395" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">同参数化取模（three 与 three / addons / 的 import map、http </text>
+<text x="24" y="414" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">页面）；街道类套件可用 city 选项生成更大的城</text>
+<text x="24" y="434" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">适用</text>
+<text x="24" y="467" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">三维场景快速成型 / 官方布景复现（LAYOUT.json 的位置/旋转/参数</text>
+<text x="24" y="486" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">） / 碰撞与可达点查询（blocked / spots） / 按官方光照出图</text>
+<text x="24" y="506" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">勿用</text>
+<text x="24" y="539" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">当成游戏（套件刻意不含控制器/相机/HUD/主循环） / 留存或分发套件</text>
+<text x="24" y="558" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">里的 .mjs / 用 ACES 色调映射看原色（会暗三分之一且发闷）</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/网站记录/polyfork</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"></text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

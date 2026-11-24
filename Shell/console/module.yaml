@@ -1,0 +1,22 @@
+# 模块档案 · console
+id: console
+layer: L1-交互层
+status: work                    # 服务端第一片已就绪（2026-11-14）：/api/ping 握手 + 四栏首页（App 列表 | 任务列[完结过滤+高度裁剪无滚动条+空列折叠] | 舞台[视图页签：tool=操作/结果，flow=发起/全景/Bot库/结果] | 检查器[页签：概要/说明/参数/日志，按 app 注入；概要路径带「打开」按钮]）；顶栏随选中任务=任务名+进度提示；任务模型（2026-11-15）：工具类单例任务全局归位 Runtime/tasks/<app>/（服务端 listRuns 自动补建常驻任务；执行历史 runs/<id>/={input,output,params.json,log.txt}），**流程类多实例任务归位定稿（2026-11-15）：Runtime/tasks/<app>/runs/RUN-<MMDD>-<NNN>/={run.yaml,flow.yaml 快照,bindings.json,bots/ 编制,state.json 状态账本,events.ndjson 事件与通信,stages/<step>/{brief.md,work/,log.txt},review/ 验收记录,output/ 产物}——每条 Run=任务列一行**；操作/结果视图顶部统一弧形操作栏（999px 胶囊吸附 dock，工具=转化/清空历史，Run=状态+进度+去验收/终止/打开目录/删除[2026-11-18 非工具类任务手动删除：POST /api/flow-delete 永久删 Run 目录，running/ready 拒删先终止，两段确认，不设回收站]）；操作视图=两栏画布台（棋盘底 pixelated canvas、滚轮连续缩放 0.25~32 双击复位、像素网格默认开、多件翻页、占比拖动）；**主界面双模式（2026-11-16 更名页签化）：工厂 | 后台——后台页页签=引擎（注册表卡片：板载保底+唯一管家，健康灯+版本+探测详情）·开发者（全量注册表/缓存/API 面）·日志（占位）·设置（占位），数据源 GET /api/engines（proxy 探测缓存 60s）；server 就绪后后台 ensureButler 自动拉管家（lifecycle）**；**流程型 App 全链（2026-11-15）：发起向导（模板/难度/主题+bot→引擎绑定，引擎层按能力位推荐，板载=推荐、CLI agent=实验、离线禁用）→ 全景流程图（图纸网格画布×bot 节点卡片×SVG 正交连线×阶段眉标×图纸角签，运行时状态轮询 1.6s 实时迁移，needs-human 节点带去验收 CTA）→ 人工验收弹窗（试玩/报告/通过/驳回必填原因）→ Bot 库（Run 编制卡片+通信计数，点击进检查器 bot 卡）→ 结果视图（产物清单+试玩/下载+验收历史）**；网络资源库数据区=OS/App/NetworkResources/resources/；皮肤对齐 Develop/Shell/原型（图纸×信号橙）
+meaning: |
+  本地控制台（OS:桌面+任务管理器）：以技能为中心，含任务全景
+  （文件真源派生进度）、工人选择弹窗（画像/能力位/负载）、运行档位。
+  **零 npm 依赖**（2026-11-14 用户拍板"独立优先"：撤 Fastify，仅用 Node 内置
+  模块 node:http 手写路由+页面，对齐旧项目 XX_MiniGame/App/Server 模式）。
+  运行 100% 本机不联网；不引任何 CDN/外部资源。
+  服务端（server/src/index.mjs）：约定端口 8830（--port/PORT 双通道传入）；
+  GET /api/ping 必须返回含 "app":"xx-minigame2" 的 JSON——boot.mjs 的
+  项目标识握手合同；GET / 为四栏首页（扫 OS/App 下的 APP.yaml 列 App）。
+  前端（web/，2026-11-15 落地）：console.css + console.js 本地静态产物（no-cache 提供），
+  页面骨架由 page() 模板生成——注意：内联进模板字符串的脚本会被模板转义吃掉反斜杠
+  （\.\s 等全部降级，曾致 /​^\.→/^​. 的过滤失效 bug），故样式/脚本必须走真实文件。
+source:
+  kind: original
+  note: 画像/负载 UI 范式与 BYOK 差异表参考 workstation-BOSS（仅设计）
+upgrade:
+  upstream_watch:
+    - { note: "workstation-BOSS 系列交互演进", last_checked: "2026-11-14", watch: quarterly }

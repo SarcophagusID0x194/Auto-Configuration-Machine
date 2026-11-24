@@ -1,0 +1,89 @@
+# 使用源 · minigame-develop-flow（小游戏开发流）→ OpenMausBot（开发期生成，永不手改；真源 = flow.yaml）
+# 编译路径（规约 §3）：角色库选型（agency-agents-personas）→ persona 改写 SOUL（souls/*.md）
+#   → 本文件（openmausbot team-format）。选型映射：策划官←game-designer、首席程序←frontend-developer、优化策划←code-reviewer×game-designer（返工裁决）。
+# 运行期消费（用户零感知，2026-11-17 拍板）：runner 派单前自动 `openmausbot team apply`（幂等，每进程一次；
+#   缺本文件或失败=降级——岗位 bot 由 MCP 即建，persona 走任务书内联）。每个流程 App 一队：团队与岗位 bot
+#   按名幂等，跨 Run 复用（空闲检测=list_bots busy 位，占用则同岗位串行等待）。
+# 编制（2026-11-17 扩编）：策划官/首席程序/修正手 三岗入队；美术官待生图路径拍板后入队。
+#   （2026-11-18 v1.0.2：修正手退役，优化策划顶替其编制——返工环升级为「策划裁决制」，见 flow.yaml）
+#   （2026-11-18 v1.0.3：新增需求理解师——产线第一站，用户原话至高，裁决《需求契约》供全岗让位）
+version: 1
+
+teams:
+  - name: 小游戏工厂
+    brief: |
+      小游戏全自动流水线：原始输入 → 需求理解（契约） → 策划 → 制作 → 整合 → 人工验收 → 发布/返工。
+      铁律：文件是唯一真源——产物写进任务书指定的工作目录才算交付，仅回复文字不算。
+      发起人原话至高：任务书含《需求契约》时，契约「已释放规则」优先于一切内置默认条款。
+      不要向人提问：无人应答，提问即停单。完成即结束回合并附一句交付说明。
+
+bots:
+  - name: 需求理解师
+    title: 需求理解 · 小游戏工厂产线
+    soul: { file: souls/analyst.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash   # 唯一活脑（2026-11-17 实测）；派单时 dispatch 仍按白名单即时改选
+    approval: full        # 无人值守：不留权限卡
+    computer: off         # 岗位只写文件，不用屏幕
+  - name: 策划官
+    title: 需求策划 · 小游戏工厂产线
+    soul: { file: souls/planner.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash   # 唯一活脑（2026-11-17 实测）；派单时 dispatch 仍按白名单即时改选
+    approval: full        # 无人值守：不留权限卡
+    computer: off         # 岗位只写文件，不用屏幕
+  - name: 首席程序
+    title: 玩法开发 · 小游戏工厂产线
+    soul: { file: souls/coder.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+    skills:   # 引擎无关学科技能（Resource/gamedev-agent-skills · Apache-2.0 原样拷贝，按 description 触发词按需载入）
+      - { file: skills/audio-design/SKILL.md, enabled: true }
+      - { file: skills/game-feel/SKILL.md, enabled: true }
+      - { file: skills/physics-tuning/SKILL.md, enabled: true }
+  - name: 优化策划
+    title: 返工裁决 · 小游戏工厂产线
+    soul: { file: souls/replanner.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+    skills:
+      - { file: skills/game-feel/SKILL.md, enabled: true }
+  # ── S2 扩编工位（2026-11-19 v1.1.0）：可选节点 when: expand.* 点名才上工；模块供应商，交模块不碰总装 ──
+  - name: 特效师
+    title: 特效模块 · 小游戏工厂产线
+    soul: { file: souls/fx.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+  - name: 音效师
+    title: 音频模块 · 小游戏工厂产线
+    soul: { file: souls/audio.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+    skills:
+      - { file: skills/audio-design/SKILL.md, enabled: true }
+  - name: 模块工一
+    title: 程序模块 · 小游戏工厂产线
+    soul: { file: souls/modular.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+  - name: 模块工二
+    title: 程序模块 · 小游戏工厂产线
+    soul: { file: souls/modular.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+  - name: 模块工三
+    title: 程序模块 · 小游戏工厂产线
+    soul: { file: souls/modular.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+  - name: 工具师
+    title: 工具资产 · 小游戏工厂产线
+    soul: { file: souls/toolman.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off

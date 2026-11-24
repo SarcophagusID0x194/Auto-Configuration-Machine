@@ -1,0 +1,18 @@
+# App 独有参考素材 · 装配声明（minigame-develop-flow 专属，开发期生成；消费方 = runner briefFor）
+# bind 取值：always | prefs:<key>=<value>（可多段 | 分隔=任一命中即配）。无用户勾选档——全自动装配（2026-11-17 拍板）。
+# 素材实体在本目录；任务书只给绝对路径+用途（不内联全文）。格式约束同 rules.yaml：单行内联映射，值内不用英文逗号。
+references:
+  - { id: gdd-sample, name: 优秀 GDD 样例（带批注）, for: planner, files: [references/gdd-sample.md], bind: always }
+  - { id: game-feel, name: 打击感配方（canvas 参数级）, for: coder, files: [references/game-feel.md], bind: always }
+  - { id: audio-recipe, name: 音效合成配方（WebAudio 参数级）, for: coder, files: [references/audio-recipe.md], bind: prefs:sound=8-bit|prefs:sound=合成器 }
+  - { id: canvas-craft, name: 单文件 canvas 工艺注记, for: coder, files: [references/canvas-craft.md], bind: always }
+  # 代码框架契约（2026-11-19 四层+事件总线+表现层+渲染后端，对外稳定面）：策划定骨架/程序按契约装配，两岗必读
+  - { id: code-framework, name: 代码框架契约（四层+事件总线+表现层）, for: planner, files: [references/code-framework.md], bind: always }
+  - { id: code-framework, name: 代码框架契约（四层+事件总线+表现层）, for: coder, files: [references/code-framework.md], bind: always }
+  - { id: art-canvas, name: 画风配方（图片代码生成·参数级）, for: coder, files: [references/art-canvas.md], bind: always }
+  - { id: ui-hud, name: UI·HUD 配方（canvas 标准件）, for: coder, files: [references/ui-hud.md], bind: always }
+  # 设计库（design/ 用户存储区·每 md 一篇玩法设计 skill）：scan 整目录自动收录——加文件零配置，任务书附索引按需读
+  - { id: design-lib, name: 玩法设计库, for: planner, bind: always, scan: design }
+  # 矿源分析配方（给定源项目时的现场抽取格式）+ 类型配方库（genres/ 按玩法类型，索引自选）——配方一元化 2026-11-17
+  - { id: extract-7d, name: 矿源分析配方（七维抽取格式）, for: planner, files: [references/extract-7d.md], bind: always }
+  - { id: genre-lib, name: 类型配方库, for: planner, bind: always, scan: references/genres }

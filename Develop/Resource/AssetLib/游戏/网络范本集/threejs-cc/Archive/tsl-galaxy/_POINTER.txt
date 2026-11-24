@@ -1,0 +1,5 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/mrdoob/three.js/blob/dev/examples/webgpu_tsl_galaxy.html
+license: unknown
+sizeKB(清洗后): 8
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/mrdoob/three.js/blob/dev/examples/webgpu_tsl_galaxy.html（跟 Run 走）

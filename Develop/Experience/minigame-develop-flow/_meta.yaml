@@ -1,0 +1,13 @@
+# 文件夹档案 · Develop/Experience/minigame-develop-flow（小游戏开发流 · 逐单总结）
+group: develop-experience
+app: minigame-develop-flow
+meaning: |
+  小游戏开发流（OS/App/minigame-develop-flow，显示名「小游戏开发流」）每个实例一个文件夹：RUN-<MMDD>-<NNN>/。
+  事实单.yaml=runner 在 Run 到验收闸/发布时自动汇总（零 AI：岗位/回合/步数/工具调用/工时/用法账/缺口）；
+  总结.md=厂长在调教台点「写总结」后由开发总结师按五节模板写（事实/结果/调教要点/建议回存/缺口）。
+  可复用的结论不在这里堆——提成卡回资源库（Develop/Resource），经 resource-ops 入库。
+entries: []
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

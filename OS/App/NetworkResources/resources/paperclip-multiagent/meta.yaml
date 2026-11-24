@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: paperclip-multiagent
+type: reference
+category: 引擎与管家
+tags: [多Agent编排,控制平面,心跳调度,MIT]
+version: "2026-10-26"
+source:
+  origin: paperclipai/paperclip（paperclip.ing，MIT）
+  url: https://github.com/paperclipai/paperclip ｜ https://paperclip.ing
+  license: 自有笔记｜上游 MIT
+location: Origin/（实体，知识档案）
+used_by: [多 Agent 编排参考]
+meaning: |
+  Paperclip 多 Agent 管理知识库：控制平面、心跳调度、任务系统、预算治理、适配器与远程执行（含与 nodegraph 对比的借鉴评估）。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: awesome-selfhosted
+type: reference
+category: 项目结构化参考
+tags: [自托管,清单,纯JS游戏]
+version: "2026-10-27"
+source:
+  origin: Awesome-Selfhosted 清单 + 自有总结
+  url: https://github.com/awesome-selfhosted/awesome-selfhosted
+  license: 自有笔记｜清单条目归原作者
+location: Origin/（实体，总结文档）
+used_by: [纯 JS 游戏线索源]
+meaning: |
+  Awesome-Selfhosted 的自有总结与「纯 JS 游戏参考」摘录。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

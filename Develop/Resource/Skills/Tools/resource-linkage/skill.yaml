@@ -1,0 +1,24 @@
+# 技能档案 · resource-linkage
+id: resource-linkage
+name: 资源使用登记扫描·升级联动
+type: tool
+category: 工具与采集
+version: "1.0.0"
+description: 只读扫描各消费方 uses.yaml（登记制见 Flows/resource-ops）：全景/--who 反查/--unused 未用清单 + 版本差异🔵待联动；联动执行由用户拍板后逐个进行。
+params:
+  - name: mode
+    kind: select
+    required: false
+    default: 全景
+    options: [全景, --who, --unused]
+    description: 全景=消费方×资源×差异；--who <id>=反查；--unused=未登记清单
+entry:
+  script: scripts/linkage.mjs
+source:
+  origin: 无（自研）
+  license: 无（自研）
+location: scripts/linkage.mjs
+meaning: uses.yaml 消费登记制的读面——「谁在用/没人用/升级联动清单」一命令出账；配合 resource-sync 与管理台构成资源工作台工具链。
+used_by: [资源工作台, resource-ops]
+upgrade:
+  upstream_watch: []

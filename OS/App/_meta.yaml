@@ -1,0 +1,12 @@
+# 资源组档案 · OS/App（App 工作区）
+group: apps
+meaning: >
+  App 工作区（真实内容直接在此改造）：OS/App/<app-id>/ 自带 APP.yaml
+  （Shell 扫描列表的入口）+ App 本体（tool 型=ui.html 等操作界面；flow 型
+  含 flow.yaml 真源）。开发记录与补丁在 Develop/App/<name>/DevLog/（每次修改一份日期文档，只增不改）；
+  flow 型 App = 本源 flow.yaml（引擎无关）+ 使用源 build/<engine-id>/（编译产出 ⏻），
+  由对应引擎工作区的 driver/ apply 装入管家。
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

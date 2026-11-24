@@ -1,0 +1,5 @@
+source: github.com/brain-atlas/brain-atlas.github.io
+mode: clone
+date: 2026-11-18
+sizeKB: 44152
+license: GNU AFFERO GENERAL PUBLIC LICENSE                        Version 3, 19 November 2007   Copyright (C)

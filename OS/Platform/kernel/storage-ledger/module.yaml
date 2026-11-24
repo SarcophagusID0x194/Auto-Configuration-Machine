@@ -1,0 +1,16 @@
+# 模块档案 · storage-ledger
+id: storage-ledger
+layer: L4-服务层
+status: planned
+meaning: |
+  状态真源读写（OS:文件系统）。文件为真源：task.yaml + state.json +
+  events.ndjson + artifacts/；派生索引（Runtime/index.json）可重建。
+  替代者必须保持事件追加语义与「不可读不覆写」兼容规则。
+source:
+  kind: original
+  note: 兼容规则吸收 OhMyGame docs/compatibility.md
+interface: contracts/storage-ledger.ts        # 已规划 sqlite 二期，接口化
+contract_tests: tests/contracts/storage-ledger.spec.ts
+upgrade:
+  upstream_watch:
+    - { repo: WhiteTowerAI/ohmygame, path: docs/compatibility.md, last_checked: "2026-11-14", watch: monthly }

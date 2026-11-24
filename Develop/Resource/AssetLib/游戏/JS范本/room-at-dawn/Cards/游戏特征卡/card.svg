@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="特征卡" data-card="游戏特征卡" data-id="游戏特征卡" data-status="candidate" data-source="AssetLib/游戏/JS范本/room-at-dawn" data-captured="" data-md="真源.md" data-hash="61f39a66" data-game-style="第一人称氛围漫游（walking sim）+ 45s 电影 attract 循环；photoreal 室内全程序化，零模型/贴图/HDR 文件" data-atmosphere="黎明 6:51（日出前蓝调时刻）——关窗透入天光、冷蓝阴影+暖日出光晕、窗外绿树鸟鸣，极静谧" data-game-types="氛围探索（类型表扩充候选）" data-theme="一间黎明的卧室（photoreal 室内+窗外街景，4.8×4.0×2.5m）" data-tags="零资产程序化/three.js/光照烘焙/路径追踪/per-vertex GI/HDR/确定性随机">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#343a40" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#343a40"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#343a40"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">特征卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="14" fill="#343a40" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">项目整体特征 · 级别锚点</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">游戏特征卡</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">风格</text>
+<text x="24" y="179" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">第一人称氛围漫游（walking sim）+ 45s 电影 attract 循环；photo</text>
+<text x="24" y="198" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">real 室内全程序化，零模型/贴图/HDR 文件</text>
+<text x="24" y="218" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">氛围</text>
+<text x="24" y="251" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">黎明 6:51（日出前蓝调时刻）——关窗透入天光、冷蓝阴影+暖日出光晕</text>
+<text x="24" y="270" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">、窗外绿树鸟鸣，极静谧</text>
+<text x="24" y="290" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">类型</text>
+<text x="24" y="323" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">氛围探索（类型表扩充候选）</text>
+<text x="24" y="343" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">题材</text>
+<text x="24" y="376" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一间黎明的卧室（photoreal 室内+窗外街景，4.8×4.0×2.5m）</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏/JS范本/room-at-dawn</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"></text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

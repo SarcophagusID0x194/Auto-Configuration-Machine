@@ -1,0 +1,5 @@
+source: github.com/dgreenheck/tidewater
+mode: clone
+date: 2026-11-18
+sizeKB: 58360
+license: MIT License  Copyright (c) 2026 DRG Software Solutions LLC  Permission is hereby granted, free of charge, to any person

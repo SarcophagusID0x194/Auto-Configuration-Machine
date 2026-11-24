@@ -1,0 +1,14 @@
+# 文件夹档案 · NetworkResources/resources（网络资源库 App 数据区）
+group: app-data
+meaning: |
+  网络资源库 App 的入库资源信息：每份资源一个文件夹（资源 id）= meta.yaml（资源档案：
+  意义/来源/升级）+ Icon/（展示面：icon + tags.yaml + intro.md + page.html）。
+  入库 = 从 Develop/Resource（中央资源库真源）拷贝展示信息到此；Origin/Study 实体
+  不随拷（仍留 Develop，服务开发用）。新资源收录仍走《画像/11-资源收录规范》六步，
+  收录后在 Develop 侧更新、再同步拷贝过来。
+source:
+  kind: derived
+  from: Develop/Resource（拷贝 meta.yaml + Icon/）
+upgrade:
+  upstream_watch:
+    - { note: "各资源回访节奏在各自 meta.yaml；Develop 侧更新后重拷同步", last_checked: "2026-11-15", watch: monthly }

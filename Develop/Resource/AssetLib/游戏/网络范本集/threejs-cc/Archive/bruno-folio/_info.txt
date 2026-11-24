@@ -1,0 +1,5 @@
+source: github.com/brunosimon/folio-2019
+mode: clone
+date: 2026-11-18
+sizeKB: 4
+license: unknown

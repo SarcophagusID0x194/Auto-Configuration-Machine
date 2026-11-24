@@ -1,0 +1,5 @@
+source: github.com/franky-adl/water-ring-toss-game
+mode: clone
+date: 2026-11-18
+sizeKB: 4632
+license: MIT License  Copyright (c) 2026 franky-adl  Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -1,0 +1,13 @@
+# 文件夹档案 · Develop/Experience（经验库）
+group: develop-experience
+meaning: |
+  每一单（Run）的开发总结存这里——「经验的原文」层：一个 App 一个子目录（与 OS/App 工作区严格同名），
+  一个实例（Run）一个子文件夹。总结是索引，证据留在 Run 档案（Runtime/tasks/…）里不复制。
+  三种去向分清（2026-11-23 厂长拍板）：总结原文留这里；可复用的做法回资源库出卡（先 candidate，走 resource-ops 流程）；
+  产线自身的问题进 App 的 DevLog。模板五节固定（事实/结果/调教要点/建议回存/缺口），以后才能批量提纯。
+entries:
+  - { dir: minigame-develop-flow, role: 小游戏开发流的逐单总结——<RUN-xxxx-nnn>/{事实单.yaml（脚本自动生成）, 总结.md（开发总结师·按钮触发）, 回存候选/（验收后打包的资源对象，待入库处理）} }
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

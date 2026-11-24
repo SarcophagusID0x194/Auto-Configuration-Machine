@@ -1,0 +1,5 @@
+source: three.js MIT examples/webgpu_materials_retroreflection
+mode: official
+date: 2026-11-18
+sizeKB: 16
+license: unknown

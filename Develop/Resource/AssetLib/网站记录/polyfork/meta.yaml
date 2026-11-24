@@ -1,0 +1,19 @@
+# 资源档案 · 手建（resource-ops 五步；2026-11-23 厂长「其他按你的建议走」→ 按我方 11-21 建议入库）
+id: polyfork
+type: reference
+category: 网站记录
+star: 0
+tags: [three.js, 3D资产, 程序化生成, MCP, 低多边形]
+version: "2026-11-23"
+source:
+  origin: polyfork.dev（2026-11-21 调研；2026-11-23 入库时对照实时 llms.txt 与一次 API 实测复核——许可 2026-11-05 起改为双许可，旧笔记已按新条款更正）
+  url: https://polyfork.dev
+  license: 双许可（2026-11-05 起）——低模的模型文件（GLB/FBX/USD/OBJ）CC BY 4.0（署名）或 Polyfork 许可二选一；.mjs 源码与 HD 版仅 Polyfork 许可（可用可改可商用免署名；不得转售/再分发文件本体、不得用于构建或训练商用资产生成器）
+location: 纯网址记录零实体（合规：.mjs 不留副本不镜像；库内只存调研结论与卡）
+meaning: |
+  为 AI 代码生成而建的低模 3D 库：3529 件全部免费的低模（GLB + three.js 参数化模块 createAsset），
+  几乎全部共用同一顶点色材质、零贴图（merge 后整场景约 1 draw call）；REST /api + MCP（12 工具只读，浏览免 key）。
+  对我们=「代码生 3D 模型与材质」的外部主库，godogen 资产生成分级的第 0 级（先查库拧旋钮）。
+used_by: []
+upgrade:
+  upstream_watch: { note: 目录增长快（总数以 /api/assets?free=1 实时为准）；许可条款盯 /licensing, watch: manual, last_checked: "2026-11-23" }

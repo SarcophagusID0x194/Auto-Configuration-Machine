@@ -1,0 +1,26 @@
+# 控制台操作规则 · 小游戏开发流（console 按此渲染流程型页面）
+# 约束：注释独立成行；列表项单行内联映射；值内不用英文逗号（多值用 | 分隔）
+mode: flow
+entry: runner.mjs
+views: [启动视图, 流程视图, 全景视图, Bot 库, 结果视图]
+
+# 玩法模板（发起向导数据源；genre 对应 templates/<genre>/ 的板载实现）
+# none=无设定（2026-11-18 用户拍板）：不预设玩法基线，AI 按参考与意图自由设计；板载保底不支持（coder 会明确报错）
+templates:
+  - { id: none, name: 无设定（默认）, desc: 不预设玩法基线：AI 按参考与意图自由设计（板载保底不支持此选项） }
+  - { id: snake, name: 贪吃蛇 · 经典街机, desc: 网格贪吃蛇：吃到苹果变长、撞墙撞己判负。方向键 / WASD }
+  - { id: catch, name: 接住宝物 · 街机, desc: 左右移动接住落下的宝石：连击加分、漏三颗判负。方向键 / 鼠标 }
+
+difficulties: [简单, 普通, 困难]
+themes: [无设定, 墨绿, 橙红, 海蓝]
+
+# 用户偏好（发起向导下拉组；key=参数名 options 用 | 分隔 default 为首选项）
+# 偏好是原始输入的一部分：流程启动后由策划 AI 整理进 GDD；板载模板消费 difficulty/theme 其余供外设 agent 与文档记录
+# （2026-11-19 v3：devMode/assetMode 等控制项已退役——采纳程度由需求契约按「基底+修正」模型裁决，不经偏好）
+prefs:
+  - { key: control, label: 操作方式, options: 键盘|鼠标|触屏|键鼠+触屏, default: 键鼠+触屏 }
+  - { key: feel, label: 节奏爽感, options: 轻|标准|满配, default: 标准 }
+  - { key: artstyle, label: 画风倾向, options: 随参考|像素复古街机|卡通扁平|深色科技|手绘涂鸦|极简黑白, default: 随参考 }
+  - { key: session, label: 单局时长, options: 30秒内|1~2分钟|无尽刷分, default: 1~2分钟 }
+  - { key: sound, label: 音效, options: 无|8-bit|合成器, default: 8-bit }
+  - { key: platform, label: 目标平台, options: 桌面浏览器|手机浏览器|两者, default: 桌面浏览器 }

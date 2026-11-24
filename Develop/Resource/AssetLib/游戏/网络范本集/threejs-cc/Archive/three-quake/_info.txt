@@ -1,0 +1,5 @@
+source: github.com/mrdoob/three-quake
+mode: clone
+date: 2026-11-18
+sizeKB: 25056
+license: GNU GENERAL PUBLIC LICENSE Version 2, June 1991   Copyright (C) 1989, 1991 Free Software Foundation, Inc.   59 Temple Pl

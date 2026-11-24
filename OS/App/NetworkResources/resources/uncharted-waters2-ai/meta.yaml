@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: uncharted-waters2-ai
+type: reference
+category: 项目结构化参考
+tags: [逆向工程,大航海时代2,知乎]
+version: "2026-10-14"
+source:
+  origin: 知乎《大航海时代2的逆向工程实验》金白石（2026-05-21，原文存档）
+  url: 待补 ⚠️（知乎原文链接未记录；原文存档见 Origin/）
+  license: 自有笔记｜原文归原作者
+location: Origin/（实体，原文+知识摘要）
+used_by: [AI 逆向实验参考]
+meaning: |
+  《大航海时代2的逆向工程实验》原文存档与知识摘要（知乎金白石）。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

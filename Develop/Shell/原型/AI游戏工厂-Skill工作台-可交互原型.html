@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 游戏工厂 · Skill 工作台</title>
+<style>
+/* ============ tokens ============ */
+:root {
+  /* color — neutrals 70-90% */
+  --bg: #F6F6F1;
+  --surface: #FFFFFF;
+  --surface-2: #FBFAF5;
+  --fg: #111827;
+  --fg-2: #333B4A;
+  --muted: #5C6370;
+  --faint: #696E78;
+  --border: #E3E0D6;
+  --border-2: #CFCCC0;
+  /* accent — safety orange, one accent only */
+  --accent: #FF5701;          /* bright fill, no small text on it */
+  --accent-deep: #B54104;     /* text-grade orange on paper */
+  --accent-btn: #C2410C;      /* primary button bg, white text passes 4.5 */
+  --accent-btn-hover: #9A3412;
+  --accent-soft: #FCEEE4;
+  /* semantic — the 8-state ledger vocabulary */
+  --st-ready: #2F5D8A;    --st-ready-soft: #EAF0F6;
+  --st-running: #1F5F8B;  --st-running-soft: #E7F0F5;
+  --st-blocked: #8A5A00;  --st-blocked-soft: #F7EFDD;
+  --st-human: #C2410C;    --st-human-soft: #FCEEE4;
+  --st-done: #1B6E3C;     --st-done-soft: #E9F3EC;
+  --st-failed: #B42318;   --st-failed-soft: #FBEDEB;
+  --st-off: #6E6A61;      /* pending / cancelled */
+  --st-off-soft: #EFEEE8;
+  /* derived lines, shadows, glass */
+  --ink-inverse: #FFFFFF;
+  --accent-line: rgba(194, 65, 12, 0.4);
+  --accent-line-soft: var(--accent-line-soft);
+  --ok-line: rgba(27, 110, 60, 0.3);
+  --info-line: rgba(47, 93, 138, 0.3);
+  --danger-line: var(--danger-line);
+  --danger-line-soft: rgba(180, 35, 24, 0.3);
+  --shadow-1: rgba(17, 24, 39, 0.04);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+  --scrim: var(--scrim);
+  --cta-glass: rgba(17, 24, 39, 0.82);
+  --cta-glass-hover: rgba(17, 24, 39, 0.95);
+  --evidence-bg: rgba(255, 255, 255, 0.7);
+  /* type */
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* spacing — 8pt grid */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  /* shape & motion */
+  --r-s: 4px; --r-m: 8px; --r-l: 12px;
+  --dur-1: 120ms; --dur-2: 180ms;
+  --grid-minor: rgba(17, 24, 39, 0.035);
+  --grid-major: rgba(17, 24, 39, 0.06);
+}
+
+/* ============ base ============ */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.55 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
+svg.ic { width: 16px; height: 16px; flex: none; display: block; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.caps { text-transform: uppercase; letter-spacing: 0.07em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ============ shell ============ */
+.shell { display: grid; grid-template-columns: 228px 1fr; height: 100vh; min-height: 560px; }
+
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: var(--s4) var(--s3);
+  overflow-y: auto;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px var(--s5); }
+.brand-glyph {
+  width: 30px; height: 30px; flex: none; border-radius: var(--r-s);
+  background: var(--fg); color: var(--bg);
+  display: grid; place-items: center;
+}
+.brand-glyph svg { width: 18px; height: 18px; }
+.brand-name { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; }
+.brand-sub { font-family: var(--font-mono); font-size: 9px; color: var(--faint); letter-spacing: 0.14em; margin-top: 2px; }
+
+.nav-group-label {
+  font-size: 10px; color: var(--faint); letter-spacing: 0.1em;
+  padding: var(--s4) 10px var(--s2); font-weight: 500;
+}
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border: 0; background: none; border-radius: var(--r-m);
+  width: 100%; text-align: left; font-size: 13.5px; font-weight: 500;
+  color: var(--fg-2); text-decoration: none;
+  transition: background var(--dur-1) ease;
+}
+.nav-item:hover { background: var(--bg); }
+.nav-item[aria-current="page"] { background: var(--fg); color: var(--bg); }
+.nav-item[aria-current="page"] .nav-badge { background: var(--accent); color: var(--ink-inverse); border-color: transparent; }
+.nav-item .nav-badge {
+  margin-left: auto; font-family: var(--font-mono); font-size: 10.5px;
+  padding: 1px 7px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-deep); border: 1px solid var(--accent-line-soft);
+}
+.nav-item.is-todo { color: var(--faint); font-weight: 400; }
+.nav-item.is-todo:hover { background: none; }
+.nav-item .todo-chip {
+  margin-left: auto; font-size: 9.5px; color: var(--faint);
+  border: 1px dashed var(--border-2); border-radius: 999px; padding: 1px 7px;
+}
+.sidebar-foot { margin-top: auto; padding-top: var(--s5); border-top: 1px solid var(--border); }
+.rt-row { display: flex; align-items: center; gap: 8px; padding: 4px 10px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.rt-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.rt-dot.ok { background: var(--st-done); }
+.rt-dot.warn { background: var(--st-blocked); }
+
+/* ============ topbar ============ */
+.maincol { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  display: flex; align-items: center; gap: var(--s4);
+  padding: 0 var(--s5); height: 56px; flex: none;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.topbar-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.topbar-sub { font-size: 12px; color: var(--muted); margin-left: 2px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: var(--s3); }
+.demo-chip {
+  font-size: 10.5px; color: var(--faint); border: 1px dashed var(--border-2);
+  padding: 2px 9px; border-radius: 999px; letter-spacing: 0.04em;
+}
+.user-chip { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--fg-2); }
+.user-dot {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--bg);
+  border: 1px solid var(--border-2); display: grid; place-items: center;
+  font-size: 11px; font-weight: 600; color: var(--fg-2);
+}
+
+/* ============ buttons ============ */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: var(--r-m); border: 1px solid var(--border-2);
+  background: var(--surface); color: var(--fg);
+  padding: 7px 14px; font-size: 13.5px; font-weight: 500;
+  transition: background var(--dur-1) ease, border-color var(--dur-1) ease, transform var(--dur-1) ease;
+}
+.btn:hover { background: var(--bg); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--accent-btn); border-color: var(--accent-btn); color: var(--ink-inverse); }
+.btn-primary:hover { background: var(--accent-btn-hover); border-color: var(--accent-btn-hover); }
+.btn-quiet { border-color: transparent; background: none; color: var(--muted); }
+.btn-quiet:hover { color: var(--fg); background: var(--bg); }
+.btn-sm { padding: 4px 10px; font-size: 12.5px; border-radius: var(--r-s); }
+.btn-danger { color: var(--st-failed); border-color: var(--danger-line); }
+.btn-danger:hover { background: var(--st-failed-soft); }
+
+/* ============ page frame ============ */
+.page { flex: 1; min-height: 0; display: none; }
+.page.is-active { display: flex; }
+
+/* ============ 生产台 ============ */
+.floor { display: grid; grid-template-columns: 252px minmax(0, 1fr) 332px; width: 100%; min-height: 0; }
+
+.linecol {
+  border-right: 1px solid var(--border); background: var(--surface);
+  display: flex; flex-direction: column; min-height: 0;
+}
+.colcap {
+  font-size: 10.5px; color: var(--faint); letter-spacing: 0.09em; font-weight: 500;
+  padding: var(--s4) var(--s4) var(--s2); flex: none;
+  display: flex; align-items: baseline; justify-content: space-between;
+}
+.colcap .mono { font-size: 10px; }
+.line-list { overflow-y: auto; padding: 0 var(--s2) var(--s4); flex: 1; }
+.line-item {
+  display: block; width: 100%; text-align: left; border: 1px solid transparent;
+  background: none; border-radius: var(--r-m); padding: 10px 12px; margin-bottom: 2px;
+  transition: background var(--dur-1) ease, border-color var(--dur-1) ease;
+}
+.line-item:hover { background: var(--bg); }
+.line-item[aria-current="true"] { background: var(--bg); border-color: var(--border-2); }
+.line-item-name { font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.line-item-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.line-item-meta .chip .code { display: none; }
+.line-item-meta .mono { font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+.flow-ver { font-family: var(--font-mono); font-size: 10px; color: var(--faint); margin-left: auto; }
+
+/* state chips — the ledger vocabulary */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 500; line-height: 1;
+  padding: 3px 9px 3px 7px; border-radius: 999px; white-space: nowrap;
+}
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.chip .code { font-family: var(--font-mono); font-size: 9px; color: var(--muted); letter-spacing: 0.03em; }
+.chip.c-ready   { background: var(--st-ready-soft);   color: var(--st-ready); }
+.chip.c-ready .dot { background: var(--st-ready); }
+.chip.c-running { background: var(--st-running-soft); color: var(--st-running); }
+.chip.c-running .dot { background: var(--st-running); animation: pulse 1.6s ease-in-out infinite; }
+.chip.c-blocked { background: var(--st-blocked-soft); color: var(--st-blocked); }
+.chip.c-blocked .dot { background: var(--st-blocked); }
+.chip.c-human   { background: var(--st-human-soft);   color: var(--st-human); }
+.chip.c-human .dot { background: var(--accent); }
+.chip.c-done    { background: var(--st-done-soft);    color: var(--st-done); }
+.chip.c-done .dot { background: var(--st-done); }
+.chip.c-failed  { background: var(--st-failed-soft);  color: var(--st-failed); }
+.chip.c-failed .dot { background: var(--st-failed); }
+.chip.c-pending { background: var(--st-off-soft); color: var(--muted); }
+.chip.c-pending .dot { background: none; border: 1.5px solid var(--faint); width: 6px; height: 6px; box-sizing: content-box; }
+.chip.c-cancelled { background: var(--st-off-soft); color: var(--faint); }
+.chip.c-cancelled .dot { background: var(--faint); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* ============ canvas — the drawing sheet ============ */
+.canvascol { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.runhead {
+  display: flex; align-items: center; gap: var(--s4);
+  padding: var(--s3) var(--s5); border-bottom: 1px solid var(--border);
+  background: var(--surface); flex: none; flex-wrap: wrap;
+}
+.runhead-id { font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.runhead-sep { color: var(--border-2); }
+.runhead-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.runhead-actions { margin-left: auto; display: flex; gap: var(--s2); flex-wrap: wrap; }
+.stage-track { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.stage-track b { font-weight: 600; color: var(--fg); }
+
+.canvaswrap { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.canvas {
+  position: relative; width: 1020px; height: 620px; margin: 0 auto;
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+.edge-layer { position: absolute; inset: 0; pointer-events: none; }
+.edge { fill: none; stroke: var(--border-2); stroke-width: 1.6; }
+.edge.active { stroke: var(--fg-2); }
+.edge.human { stroke: var(--accent-deep); }
+.edge.branch { stroke-dasharray: 5 4; }
+.edge-marker { fill: var(--border-2); }
+.edge.active .edge-marker, marker.active { fill: var(--fg-2); }
+
+.stage-eyebrow {
+  position: absolute; top: 18px; font-family: var(--font-mono);
+  font-size: 10px; color: var(--faint); letter-spacing: 0.08em; white-space: nowrap;
+}
+.stage-eyebrow b { color: var(--muted); font-weight: 600; }
+
+.node {
+  position: absolute; width: 196px;
+  background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--r-m);
+  padding: 10px 12px 11px; text-align: left;
+  box-shadow: 0 1px 0 var(--shadow-1);
+  transition: box-shadow var(--dur-1) ease, border-color var(--dur-1) ease;
+}
+.node:hover { border-color: var(--faint); }
+.node.is-selected { border-color: var(--fg); box-shadow: 3px 3px 0 var(--shadow-2); }
+.node.is-gate { border-color: var(--accent-deep); }
+.node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+.mode-tag {
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.1em;
+  color: var(--muted); border: 1px solid var(--border-2); border-radius: 3px;
+  padding: 2px 5px; text-transform: uppercase;
+}
+.mode-tag.human { color: var(--accent-deep); border-color: var(--accent-line); }
+.node-state { font-size: 10.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }
+.node-state .dot { width: 7px; height: 7px; border-radius: 50%; }
+.node-state.s-running .dot { background: var(--st-running); animation: pulse 1.6s ease-in-out infinite; }
+.node-state.s-ready .dot { background: var(--st-ready); }
+.node-state.s-done .dot { background: var(--st-done); }
+.node-state.s-failed .dot { background: var(--st-failed); }
+.node-state.s-human .dot { background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+.node-state.s-blocked .dot { background: var(--st-blocked); }
+.node-state.s-pending .dot { width: 6px; height: 6px; background: none; border: 1.5px solid var(--faint); box-sizing: content-box; }
+.node-state.s-cancelled .dot { background: var(--faint); }
+.node-state.s-ready { color: var(--st-ready); }
+.node-state.s-running { color: var(--st-running); }
+.node-state.s-done { color: var(--st-done); }
+.node-state.s-failed { color: var(--st-failed); }
+.node-state.s-human { color: var(--st-human); }
+.node-state.s-blocked { color: var(--st-blocked); }
+.node-state.s-pending, .node-state.s-cancelled { color: var(--muted); }
+.node-name { font-size: 13.5px; font-weight: 600; letter-spacing: 0; margin: 0 0 3px; }
+.node-worker { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node-artifact { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.node-gate-cta { margin-top: 9px; }
+
+/* drawing title block — 图纸角签 */
+.titleblock {
+  position: absolute; right: 20px; bottom: 18px;
+  border: 1px solid var(--border-2); background: var(--surface);
+  display: grid; grid-template-columns: auto auto; font-family: var(--font-mono);
+  font-size: 9.5px; color: var(--muted); pointer-events: none;
+}
+.titleblock > div { padding: 4px 10px; border-top: 1px solid var(--border); white-space: nowrap; }
+.titleblock > div:nth-child(-n+2) { border-top: 0; }
+.titleblock .k { color: var(--faint); letter-spacing: 0.08em; border-right: 1px solid var(--border); }
+
+/* canvas empty state */
+.canvas-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; text-align: center; padding: var(--s6);
+}
+.canvas-empty h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.canvas-empty p { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); max-width: 40ch; line-height: 1.6; }
+
+/* ============ inspector ============ */
+.inspector {
+  border-left: 1px solid var(--border); background: var(--surface);
+  display: flex; flex-direction: column; min-height: 0;
+}
+.insp-tabs { display: flex; gap: 2px; padding: var(--s3) var(--s3) 0; flex: none; border-bottom: 1px solid var(--border); }
+.insp-tab {
+  border: 0; background: none; padding: 7px 12px; font-size: 12.5px; font-weight: 500;
+  color: var(--muted); border-radius: var(--r-s) var(--r-s) 0 0;
+  border-bottom: 2px solid transparent;
+}
+.insp-tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 600; }
+.insp-tab:hover { color: var(--fg); }
+.insp-body { flex: 1; overflow-y: auto; padding: var(--s4); min-height: 0; }
+.insp-sec { margin-bottom: var(--s5); }
+.insp-k { font-size: 10px; color: var(--faint); letter-spacing: 0.09em; font-weight: 500; margin-bottom: 6px; }
+.insp-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; letter-spacing: -0.01em; }
+.insp-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); margin-bottom: var(--s3); }
+.kv { display: grid; grid-template-columns: 76px 1fr; gap: 4px 10px; font-size: 12px; }
+.kv dt { color: var(--muted); font-size: 11.5px; }
+.kv dd { margin: 0; font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
+.kv dd .mono { font-size: 11px; color: var(--fg-2); }
+.backlink { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 2px 0; font-size: 11.5px; color: var(--muted); margin-bottom: var(--s3); }
+.backlink:hover { color: var(--fg); }
+
+.board { font-family: var(--font-mono); font-size: 11px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-m); padding: 10px 12px; }
+.board-row { display: flex; gap: 10px; padding: 3px 0; }
+.board-row .k { color: var(--accent-deep); white-space: nowrap; }
+.board-row .v { color: var(--fg-2); overflow-wrap: anywhere; }
+.log { font-family: var(--font-mono); font-size: 10.5px; line-height: 1.7; color: var(--fg-2); }
+.log-line { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px dashed var(--border); }
+.log-line:last-child { border-bottom: 0; }
+.log-t { color: var(--faint); flex: none; }
+.log-ev { color: var(--st-ready); flex: none; min-width: 118px; }
+.log-ev.ev-failed { color: var(--st-failed); }
+.log-ev.ev-human { color: var(--st-human); }
+.log-ev.ev-done { color: var(--st-done); }
+.log-msg { overflow-wrap: anywhere; color: var(--muted); }
+
+/* failure panel */
+.failbox { border: 1px solid var(--danger-line); background: var(--st-failed-soft); border-radius: var(--r-m); padding: 12px 14px; margin-bottom: var(--s4); }
+.failbox-tag { font-size: 10px; letter-spacing: 0.09em; font-weight: 600; color: var(--st-failed); margin-bottom: 6px; }
+.failbox-type { font-size: 13px; font-weight: 600; color: var(--st-failed); margin-bottom: 4px; }
+.failbox-cause { font-size: 12px; color: var(--fg-2); line-height: 1.6; margin-bottom: 6px; }
+.failbox-evidence { font-family: var(--font-mono); font-size: 10px; color: var(--muted); background: var(--evidence-bg); border-radius: var(--r-s); padding: 6px 8px; overflow-wrap: anywhere; }
+.fail-actions { display: flex; flex-direction: column; gap: var(--s2); }
+.fail-actions .btn { justify-content: flex-start; }
+.fail-actions .hint { font-size: 10.5px; color: var(--faint); font-family: var(--font-mono); margin-left: auto; }
+.cli-strip { border-top: 1px solid var(--border); padding: 9px var(--s4); font-family: var(--font-mono); font-size: 9.5px; color: var(--faint); flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cli-strip code { color: var(--muted); }
+
+/* ============ 验收台 ============ */
+.accept { display: grid; grid-template-columns: 268px minmax(0, 1fr) 324px; width: 100%; min-height: 0; }
+.queuecol { border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+.queue-tabs { display: flex; gap: 4px; padding: 0 var(--s3) var(--s2); flex: none; }
+.qtab { border: 1px solid transparent; background: none; font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; }
+.qtab[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+.qtab:hover { color: var(--fg); }
+.queue-list { overflow-y: auto; padding: 0 var(--s2) var(--s4); flex: 1; }
+.q-item { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; border-radius: var(--r-m); padding: 10px 12px; margin-bottom: 2px; }
+.q-item:hover { background: var(--bg); }
+.q-item[aria-current="true"] { background: var(--bg); border-color: var(--border-2); }
+.q-name { font-size: 13px; font-weight: 500; }
+.q-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; align-items: center; }
+.q-empty { padding: var(--s7) var(--s4); text-align: center; }
+.q-empty h3 { margin: 0 0 4px; font-size: 13px; }
+.q-empty p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+.evidencecol { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--s5) var(--s5) var(--s6); display: flex; flex-direction: column; gap: var(--s4); }
+.ev-head { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+.ev-head h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.ev-head .mono { font-size: 11px; color: var(--faint); }
+.autobar {
+  display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap;
+  border: 1px solid var(--border-2); background: var(--surface); border-radius: var(--r-m);
+  padding: 10px 14px; font-size: 12.5px;
+}
+.autobar b { font-weight: 600; }
+.autobar .why { color: var(--muted); font-size: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-m); padding: var(--s4); }
+.panel-cap { font-size: 10.5px; color: var(--faint); letter-spacing: 0.09em; font-weight: 500; margin-bottom: var(--s3); display: flex; justify-content: space-between; align-items: baseline; }
+.panel-cap .mono { font-size: 9.5px; letter-spacing: 0.03em; }
+
+.preview-frame {
+  position: relative; border: 1px solid var(--border-2); border-radius: var(--r-m);
+  overflow: hidden; background: var(--surface-2);
+}
+.preview-frame > svg { display: block; width: 100%; height: auto; }
+.play-cta {
+  position: absolute; left: 12px; bottom: 12px;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--cta-glass); color: var(--ink-inverse); border: 0;
+  padding: 7px 13px; border-radius: var(--r-m); font-size: 12.5px; font-weight: 500;
+  backdrop-filter: blur(2px);
+}
+.play-cta:hover { background: var(--cta-glass-hover); }
+.shot-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s2); }
+.shot { border: 1px solid var(--border); border-radius: var(--r-s); overflow: hidden; background: var(--surface-2); }
+.shot svg { display: block; width: 100%; height: auto; }
+.contract-list { display: flex; flex-direction: column; }
+.contract-item { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--border); font-size: 12.5px; }
+.contract-item:last-child { border-bottom: 0; }
+.contract-item .ic { color: var(--st-done); }
+.contract-item .path { font-family: var(--font-mono); font-size: 11px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contract-item .hash { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; color: var(--faint); }
+.diff-list { margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.diff-list li { display: flex; gap: 9px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.diff-list li:last-child { border-bottom: 0; }
+.diff-kind { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; flex: none; margin-top: 3px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--border-2); color: var(--muted); }
+.diff-kind.add { color: var(--st-done); border-color: var(--ok-line); }
+.diff-kind.chg { color: var(--st-ready); border-color: var(--info-line); }
+.diff-kind.del { color: var(--st-failed); border-color: var(--danger-line-soft); }
+
+/* verdict column */
+.verdictcol { border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.check-list { display: flex; flex-direction: column; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 2px; border-bottom: 1px dashed var(--border); }
+.check-item:last-child { border-bottom: 0; }
+.check-item input[type="checkbox"] { width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--accent-btn); flex: none; }
+.check-item label { font-size: 12.5px; line-height: 1.5; cursor: pointer; }
+.check-item .sub { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--faint); margin-top: 1px; }
+.verdict-card { border-top: 1px solid var(--border); padding: var(--s4); margin-top: auto; }
+.verdict-auto { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: var(--s3); }
+.verdict-actions { display: flex; gap: var(--s2); }
+.verdict-actions .btn { flex: 1; justify-content: center; }
+.reason-box { margin-top: var(--s3); }
+.reason-box label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+.reason-box textarea {
+  width: 100%; min-height: 64px; resize: vertical;
+  border: 1px solid var(--border-2); border-radius: var(--r-m);
+  background: var(--surface-2); padding: 8px 10px; font-size: 12.5px; line-height: 1.5;
+}
+.reason-box textarea:focus-visible { outline-offset: 0; }
+.field-error { font-size: 11.5px; color: var(--st-failed); margin-top: 5px; }
+.field-error[hidden] { display: none; }
+.final-verdict {
+  border: 1px solid var(--st-done); background: var(--st-done-soft); color: var(--st-done);
+  border-radius: var(--r-m); padding: 12px 14px; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 9px;
+}
+.final-verdict .sub { display: block; font-size: 11px; font-weight: 400; color: var(--st-done); opacity: 0.85; margin-top: 3px; }
+
+/* ============ modal ============ */
+.modal-root { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: var(--s5); z-index: 50; }
+.modal-root.is-open { display: flex; }
+.modal-scrim { position: absolute; inset: 0; background: var(--scrim); }
+.modal {
+  position: relative; width: 560px; max-width: 100%; max-height: 88vh; overflow-y: auto;
+  background: var(--surface); border-radius: var(--r-l); border: 1px solid var(--border-2);
+  box-shadow: 6px 6px 0 var(--shadow-3);
+  padding: var(--s5);
+}
+.modal-head { display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s2); }
+.modal-head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.modal-step { font-family: var(--font-mono); font-size: 10px; color: var(--faint); letter-spacing: 0.08em; margin-left: auto; }
+.modal-desc { font-size: 12.5px; color: var(--muted); margin: 0 0 var(--s4); }
+.modal-sec { margin-bottom: var(--s5); }
+.modal-sec:last-of-type { margin-bottom: var(--s4); }
+.flow-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.flow-opt {
+  display: flex; align-items: flex-start; gap: 9px; text-align: left;
+  border: 1px solid var(--border-2); background: var(--surface); border-radius: var(--r-m);
+  padding: 11px 12px;
+}
+.flow-opt:hover { background: var(--bg); }
+.flow-opt input { margin: 3px 0 0; accent-color: var(--accent-btn); }
+.flow-opt .n { font-size: 13px; font-weight: 500; }
+.flow-opt .d { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+.form-row { margin-bottom: var(--s3); }
+.form-row label { display: block; font-size: 12px; color: var(--fg-2); margin-bottom: 5px; font-weight: 500; }
+.form-row input[type="text"] {
+  width: 100%; border: 1px solid var(--border-2); border-radius: var(--r-m);
+  padding: 8px 11px; font-size: 13px; background: var(--surface-2);
+}
+.form-row input[type="text"]:focus-visible { outline-offset: 0; border-color: var(--fg); }
+.form-row .note { font-size: 11px; color: var(--faint); margin-top: 4px; }
+.env-check { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.env-row { display: flex; align-items: center; gap: 9px; }
+.env-row .ic { color: var(--st-done); }
+.env-row .mono { color: var(--muted); font-size: 11px; margin-left: auto; }
+.modal-foot { display: flex; gap: var(--s2); justify-content: flex-end; align-items: center; }
+.modal-foot .spin-note { font-size: 12px; color: var(--muted); margin-right: auto; display: none; align-items: center; gap: 7px; }
+.modal-foot.is-busy .spin-note { display: inline-flex; }
+.spinner { width: 13px; height: 13px; border: 2px solid var(--border-2); border-top-color: var(--fg); border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ toast ============ */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 8px);
+  background: var(--fg); color: var(--bg); font-size: 12.5px;
+  padding: 9px 16px; border-radius: var(--r-m); opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-2) ease, transform var(--dur-2) ease;
+  max-width: 60ch; z-index: 60;
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ============ responsive ============ */
+@media (max-width: 1180px) {
+  .floor { grid-template-columns: 220px minmax(0, 1fr) 300px; }
+  .accept { grid-template-columns: 220px minmax(0, 1fr) 300px; }
+}
+@media (max-width: 1023px) {
+  .shell { grid-template-columns: 60px 1fr; }
+  .brand-name, .brand-sub, .nav-item span.lbl, .nav-group-label, .rt-row span.rt-name, .sidebar-foot { display: none; }
+  .nav-item { justify-content: center; padding: 10px 0; position: relative; }
+  .nav-item .todo-chip { display: none; }
+  .nav-item .nav-badge { position: absolute; transform: translate(16px, -12px); margin: 0; font-size: 9px; padding: 1px 5px; }
+  .floor { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .linecol { display: none; }
+  .inspector { display: none; }
+  .accept { grid-template-columns: minmax(0, 1fr); }
+  .queuecol, .verdictcol { display: none; }
+}
+@media (max-width: 767px) {
+  .topbar { padding: 0 var(--s4); flex-wrap: wrap; height: auto; padding-top: var(--s2); padding-bottom: var(--s2); row-gap: 6px; }
+  .topbar-right { margin-left: 0; width: 100%; justify-content: space-between; }
+  .runhead { padding: var(--s3) var(--s4); }
+  .evidencecol { padding: var(--s4); }
+  .canvaswrap { overflow-x: scroll; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-flow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="2.5" width="6" height="5" rx="1"/><rect x="11.5" y="12.5" width="6" height="5" rx="1"/>
+      <path d="M5.5 7.5v5.5a2 2 0 0 0 2 2h4"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2.8 17 6.6 10 10.4 3 6.6Z"/><path d="m3 10.4 7 3.8 7-3.8"/><path d="m3 14 7 3.8 7-3.8"/>
+    </symbol>
+    <symbol id="i-box" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6.4 10 2.8l7 3.6v7.2l-7 3.6-7-3.6Z"/><path d="M3 6.4l7 3.6 7-3.6"/><path d="M10 10v7.2"/>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7" cy="6.5" r="2.6"/><path d="M2.5 16.5c.6-2.8 2.3-4.2 4.5-4.2s3.9 1.4 4.5 4.2"/>
+      <path d="M13 4.3a2.6 2.6 0 0 1 0 4.4"/><path d="M14.5 12.5c1.6.5 2.6 1.8 3 4"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4.2C4.7 3.2 6.6 3 10 4.5c3.4-1.5 5.3-1.3 7-.3v11.6c-1.7-1-3.6-1.2-7 .3-3.4-1.5-5.3-1.3-7-.3Z"/><path d="M10 4.5v11.6"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="10" r="2.4"/>
+      <path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.8 4.8l1.4 1.4M13.8 13.8l1.4 1.4M15.2 4.8l-1.4 1.4M6.2 13.8l-1.4 1.4"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.5 4.5 15 10l-8.5 5.5Z"/>
+    </symbol>
+    <symbol id="i-retry" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 10a6.5 6.5 0 1 1 1.9 4.6"/><path d="M3.2 10.4 3.5 6.6l3.6 1"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 3 9.5 10.5"/><path d="M17 3l-4.6 14-3.2-6.3L3 7.6Z"/>
+    </symbol>
+    <symbol id="i-skip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 4.5v11"/><path d="M7.5 10h9"/><path d="m13.5 6.5 3.5 3.5-3.5 3.5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m4 10.5 4 4 8-9"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 3 18 16.5H2Z"/><path d="M10 8.2v3.6"/><path d="M10 14.2v.1"/>
+    </symbol>
+    <symbol id="i-flag" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 17V3.5"/><path d="M5 4h10.5L13 7.5l2.5 3.5H5"/>
+    </symbol>
+    <symbol id="i-ext" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.5 4.5H4.5v11h11v-4"/><path d="M11.5 3.5h5v5"/><path d="m16 4-6.5 6.5"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.5 4 6.5 10l6 6"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M10 4v12M4 10h12"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13V3.5"/><path d="m6.5 7 3.5-3.5L13.5 7"/><path d="M3.5 13.5v2a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"/>
+    </symbol>
+    <symbol id="i-glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="5.5" height="5.5"/><rect x="11.5" y="3" width="5.5" height="5.5"/>
+      <rect x="3" y="11.5" width="5.5" height="5.5"/><path d="M14.25 11.5v5.5M11.5 14.25h5.5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="sidebar" data-od-id="sidebar">
+    <div class="brand">
+      <span class="brand-glyph"><svg class="ic"><use href="#i-glyph"/></svg></span>
+      <span>
+        <span class="brand-name">AI 游戏工厂</span>
+        <span class="brand-sub" style="display:block">SKILL&nbsp;WORKSPACE</span>
+      </span>
+    </div>
+    <div class="nav-group-label">作业面</div>
+    <nav class="nav" aria-label="工作台导航">
+      <button class="nav-item" data-nav="floor" aria-current="page">
+        <svg class="ic"><use href="#i-flow"/></svg><span class="lbl">生产台</span>
+      </button>
+      <button class="nav-item" data-nav="accept">
+        <svg class="ic"><use href="#i-check"/></svg><span class="lbl">验收台</span>
+        <span class="nav-badge" id="accept-badge">1</span>
+      </button>
+      <button class="nav-item is-todo" data-todo="Skill 中心">
+        <svg class="ic"><use href="#i-layers"/></svg><span class="lbl">Skill 中心</span>
+        <span class="todo-chip">下一批</span>
+      </button>
+      <button class="nav-item is-todo" data-todo="资产与历史">
+        <svg class="ic"><use href="#i-box"/></svg><span class="lbl">资产与历史</span>
+        <span class="todo-chip">下一批</span>
+      </button>
+      <button class="nav-item is-todo" data-todo="工人中心">
+        <svg class="ic"><use href="#i-users"/></svg><span class="lbl">工人中心</span>
+        <span class="todo-chip">下一批</span>
+      </button>
+      <button class="nav-item is-todo" data-todo="知识与经验">
+        <svg class="ic"><use href="#i-book"/></svg><span class="lbl">知识与经验</span>
+        <span class="todo-chip">下一批</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="nav-group-label">Runtime 健康</div>
+      <div class="rt-row"><span class="rt-dot ok"></span><span class="rt-name mono">maus-bot · 健康</span></div>
+      <div class="rt-row"><span class="rt-dot ok"></span><span class="rt-name mono">codex-cli · 就绪</span></div>
+      <div class="rt-row"><span class="rt-dot warn"></span><span class="rt-name mono">lobehub · 未接入</span></div>
+    </div>
+  </aside>
+
+  <div class="maincol">
+    <header class="topbar" data-od-id="topbar">
+      <h1 class="topbar-title" id="page-title">生产台</h1>
+      <span class="topbar-sub" id="page-sub">产线运行 · 状态账本 · 人工闸口</span>
+      <div class="topbar-right">
+        <span class="demo-chip">演示数据</span>
+        <span class="user-chip"><span class="user-dot">厂</span>厂长 <span class="mono" style="font-size:10px;color:var(--faint)">u_a3f2</span></span>
+        <button class="btn btn-primary" id="btn-start">
+          <svg class="ic"><use href="#i-plus"/></svg>启动生产
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ 生产台 ============ -->
+    <section class="page is-active" id="page-floor" data-od-id="page-floor" aria-label="生产台">
+      <div class="floor">
+        <div class="linecol" data-od-id="line-list">
+          <div class="colcap"><span>产线 · FLOW SKILL</span><span class="mono" id="line-count">4</span></div>
+          <div class="line-list" id="line-list"></div>
+        </div>
+
+        <div class="canvascol" data-od-id="run-canvas">
+          <div class="runhead" id="runhead"></div>
+          <div class="canvaswrap">
+            <div class="canvas" id="floor-canvas">
+              <svg class="edge-layer" id="edge-layer" aria-hidden="true"></svg>
+              <div id="canvas-body"></div>
+              <div class="titleblock" id="titleblock" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="inspector" data-od-id="inspector" aria-label="检查器">
+          <div class="insp-tabs" role="tablist" aria-label="检查器视图">
+            <button class="insp-tab" role="tab" id="tab-brief" aria-selected="true" data-itab="brief">概要</button>
+            <button class="insp-tab" role="tab" id="tab-board" aria-selected="false" data-itab="board">黑板</button>
+            <button class="insp-tab" role="tab" id="tab-log" aria-selected="false" data-itab="log">日志</button>
+          </div>
+          <div class="insp-body" id="insp-body" role="tabpanel"></div>
+          <div class="cli-strip" id="cli-strip"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 验收台 ============ -->
+    <section class="page" id="page-accept" data-od-id="page-accept" aria-label="验收台">
+      <div class="accept">
+        <div class="queuecol" data-od-id="accept-queue">
+          <div class="colcap"><span>验收队列</span><span class="mono" id="queue-count"></span></div>
+          <div class="queue-tabs" role="tablist" aria-label="验收队列筛选">
+            <button class="qtab" role="tab" aria-selected="true" data-qtab="open">待验收</button>
+            <button class="qtab" role="tab" aria-selected="false" data-qtab="closed">已结论</button>
+          </div>
+          <div class="queue-list" id="queue-list"></div>
+        </div>
+
+        <div class="evidencecol" data-od-id="evidence">
+          <div class="ev-head">
+            <h2 id="ev-title">主流程·小游戏 — 整包验收</h2>
+            <span class="mono">RUN-1114-031 · 节点 人工验收 · 10:59</span>
+          </div>
+
+          <div class="autobar" id="autobar">
+            <b>自动结论：8/9 项通过，1 项转人工</b>
+            <span class="why">「玩法手感」需真人试玩确认；其余契约与资产检查已通过。</span>
+          </div>
+
+          <div class="panel" data-od-id="preview-panel">
+            <div class="panel-cap"><span>游戏预览 · 可玩入口</span><span class="mono">build/031/index.html · 12.4 MB</span></div>
+            <div class="preview-frame">
+              <svg viewBox="0 0 400 250" shape-rendering="crispEdges" role="img" aria-label="演示游戏画面：像素横版跳跃关卡">
+                <rect width="400" height="250" fill="#D9E4EE"/>
+                <rect x="60" y="36" width="44" height="12" fill="#FFFFFF"/>
+                <rect x="72" y="24" width="20" height="12" fill="#FFFFFF"/>
+                <rect x="240" y="66" width="56" height="12" fill="#FFFFFF"/>
+                <rect x="256" y="54" width="24" height="12" fill="#FFFFFF"/>
+                <rect x="330" y="30" width="18" height="18" fill="#FF5701"/>
+                <rect x="326" y="34" width="10" height="10" fill="#FF5701"/>
+                <rect x="342" y="34" width="10" height="10" fill="#FF5701"/>
+                <!-- ground -->
+                <rect x="0" y="210" width="400" height="40" fill="#4A5160"/>
+                <rect x="0" y="210" width="400" height="6" fill="#111827"/>
+                <rect x="20" y="222" width="20" height="10" fill="#3A4050"/>
+                <rect x="90" y="222" width="20" height="10" fill="#3A4050"/>
+                <rect x="170" y="222" width="20" height="10" fill="#3A4050"/>
+                <rect x="250" y="222" width="20" height="10" fill="#3A4050"/>
+                <rect x="330" y="222" width="20" height="10" fill="#3A4050"/>
+                <!-- platform -->
+                <rect x="130" y="160" width="70" height="10" fill="#111827"/>
+                <rect x="130" y="170" width="70" height="6" fill="#4A5160"/>
+                <!-- coins -->
+                <rect x="150" y="140" width="12" height="12" fill="#F0B429"/>
+                <rect x="180" y="140" width="12" height="12" fill="#F0B429"/>
+                <rect x="212" y="188" width="12" height="12" fill="#F0B429"/>
+                <!-- player sprite -->
+                <rect x="56" y="176" width="20" height="20" fill="#FF5701"/>
+                <rect x="60" y="168" width="14" height="12" fill="#FF5701"/>
+                <rect x="62" y="172" width="4" height="4" fill="#111827"/>
+                <rect x="70" y="172" width="4" height="4" fill="#111827"/>
+                <rect x="58" y="196" width="6" height="8" fill="#111827"/>
+                <rect x="68" y="196" width="6" height="8" fill="#111827"/>
+                <!-- goal flag -->
+                <rect x="356" y="150" width="4" height="60" fill="#111827"/>
+                <rect x="360" y="150" width="22" height="14" fill="#1B6E3C"/>
+              </svg>
+              <button class="play-cta" id="btn-play">
+                <svg class="ic"><use href="#i-play"/></svg>打开试玩入口
+              </button>
+            </div>
+            <div class="shot-row" aria-label="验收截图">
+              <div class="shot"><svg viewBox="0 0 160 100" shape-rendering="crispEdges" role="img" aria-label="截图一：主菜单">
+                <rect width="160" height="100" fill="#D9E4EE"/>
+                <rect x="16" y="18" width="10" height="10" fill="#FF5701"/><rect x="30" y="18" width="96" height="10" fill="#111827"/>
+                <rect x="30" y="36" width="72" height="8" fill="#8A909C"/>
+                <rect x="30" y="58" width="56" height="12" fill="#111827"/><rect x="30" y="76" width="44" height="12" fill="none" stroke="#111827" stroke-width="2"/>
+                <rect x="0" y="92" width="160" height="8" fill="#4A5160"/>
+              </svg></div>
+              <div class="shot"><svg viewBox="0 0 160 100" shape-rendering="crispEdges" role="img" aria-label="截图二：关卡内金币收集">
+                <rect width="160" height="100" fill="#D9E4EE"/>
+                <rect x="0" y="84" width="160" height="16" fill="#4A5160"/><rect x="0" y="84" width="160" height="4" fill="#111827"/>
+                <rect x="60" y="40" width="40" height="8" fill="#111827"/>
+                <rect x="68" y="24" width="10" height="10" fill="#F0B429"/><rect x="86" y="24" width="10" height="10" fill="#F0B429"/>
+                <rect x="20" y="60" width="14" height="14" fill="#FF5701"/><rect x="23" y="54" width="9" height="8" fill="#FF5701"/>
+              </svg></div>
+              <div class="shot"><svg viewBox="0 0 160 100" shape-rendering="crispEdges" role="img" aria-label="截图三：结算画面">
+                <rect width="160" height="100" fill="#111827"/>
+                <rect x="40" y="26" width="80" height="12" fill="#FF5701"/>
+                <rect x="30" y="50" width="100" height="6" fill="#5C6370"/>
+                <rect x="30" y="62" width="80" height="6" fill="#5C6370"/>
+                <rect x="54" y="80" width="52" height="12" fill="#FFFFFF"/>
+              </svg></div>
+            </div>
+          </div>
+
+          <div class="panel" data-od-id="contract-panel">
+            <div class="panel-cap"><span>产物契约 · manifest + report</span><span class="mono">全部通过 schema 校验</span></div>
+            <div class="contract-list">
+              <div class="contract-item"><svg class="ic"><use href="#i-check"/></svg><span class="path">build/031/index.html</span><span class="hash">sha256…9f3c</span></div>
+              <div class="contract-item"><svg class="ic"><use href="#i-check"/></svg><span class="path">build/031/manifest.json</span><span class="hash">sha256…41aa</span></div>
+              <div class="contract-item"><svg class="ic"><use href="#i-check"/></svg><span class="path">reports/accept-031.json</span><span class="hash">sha256…b20d</span></div>
+              <div class="contract-item"><svg class="ic"><use href="#i-check"/></svg><span class="path">assets/textures/ · 46 个资源，hash 全量核对</span><span class="hash">46/46</span></div>
+              <div class="contract-item"><svg class="ic"><use href="#i-check"/></svg><span class="path">assets/audio/ · 12 个资源，hash 全量核对</span><span class="hash">12/12</span></div>
+            </div>
+          </div>
+
+          <div class="panel" data-od-id="diff-panel">
+            <div class="panel-cap"><span>对照 · 与上一轮 RUN-1113-026</span></div>
+            <ul class="diff-list">
+              <li><span class="diff-kind add">新增</span><span>关卡 3 个（冰川、夜市、地道），复用上轮地形模板</span></li>
+              <li><span class="diff-kind chg">替换</span><span>主角色贴图 6 帧，来自美术产线灰盒生图 RUN-1113-022</span></li>
+              <li><span class="diff-kind del">移除</span><span>调试面板与临时占位音效 2 条</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="verdictcol" data-od-id="verdict">
+          <div class="colcap"><span>人工结论</span><span class="mono">真人结论覆盖自动结论</span></div>
+          <div class="insp-body" style="flex:none">
+            <div class="insp-sec">
+              <div class="insp-k">核对项 · CHECKLIST</div>
+              <div class="check-list" id="check-list">
+                <div class="check-item"><input type="checkbox" id="ck1" checked><label for="ck1">可玩入口可打开，加载后可进入关卡<span class="sub">build/031/index.html</span></label></div>
+                <div class="check-item"><input type="checkbox" id="ck2" checked><label for="ck2">玩法与策划书一致：横版跳跃 · 三命制<span class="sub">docs/gdd-v3.md §4</span></label></div>
+                <div class="check-item"><input type="checkbox" id="ck3" checked><label for="ck3">美术风格符合本轮灰盒基线<span class="sub">assets/textures/</span></label></div>
+                <div class="check-item"><input type="checkbox" id="ck4" checked><label for="ck4">音效无缺轨、无爆音<span class="sub">assets/audio/ 12 条</span></label></div>
+                <div class="check-item"><input type="checkbox" id="ck5" checked><label for="ck5">测试产线通过：108 用例全绿<span class="sub">reports/test-031.json</span></label></div>
+                <div class="check-item"><input type="checkbox" id="ck6"><label for="ck6">包体可发布：签名与渠道参数就绪<span class="sub">发布动作需再次人工确认</span></label></div>
+              </div>
+            </div>
+          </div>
+          <div class="verdict-card" data-od-id="verdict-card">
+            <div class="verdict-auto" id="verdict-auto">
+              <svg class="ic"><use href="#i-alert"/></svg>
+              <span>自动结论：有条件通过，待真人确认玩法手感</span>
+            </div>
+            <div class="verdict-actions" id="verdict-actions">
+              <button class="btn btn-primary" id="btn-pass">通过验收</button>
+              <button class="btn btn-danger" id="btn-reject">驳回返工</button>
+            </div>
+            <div class="reason-box" id="reason-box" hidden>
+              <label for="reject-reason">驳回原因 — 将作为返工节点的任务书输入</label>
+              <textarea id="reject-reason" placeholder="写清哪里不合格、希望返工做到什么程度"></textarea>
+              <p class="field-error" id="reason-error" role="alert" hidden>驳回原因不能为空：返工节点需要它作为任务书输入。</p>
+              <div class="verdict-actions" style="margin-top:10px">
+                <button class="btn btn-danger btn-sm" id="btn-reject-confirm">确认驳回</button>
+                <button class="btn btn-quiet btn-sm" id="btn-reject-cancel">取消</button>
+              </div>
+            </div>
+            <div id="final-verdict" hidden></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-root" id="modal-start" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-od-id="start-modal">
+  <div class="modal-scrim" id="modal-scrim"></div>
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">启动生产</h2>
+      <span class="modal-step">FLOW · 3 项确认</span>
+    </div>
+    <p class="modal-desc">选一条产线，填少量参数；Runtime 检测通过后创建 Run。发布动作始终保留人工确认。</p>
+
+    <div class="modal-sec">
+      <div class="insp-k">1 · 选择产线</div>
+      <div class="flow-pick" id="flow-pick">
+        <label class="flow-opt"><input type="radio" name="flow" value="主流程·小游戏" checked>
+          <span><span class="n">主流程·小游戏</span><span class="d" style="display:block">六段标准链：策划 → 并行开发 → 整合 → 验收 → 返工 → 发布</span></span></label>
+        <label class="flow-opt"><input type="radio" name="flow" value="美术 UI 灰盒生图">
+          <span><span class="n">美术 UI 灰盒生图</span><span class="d" style="display:block">风格参考检索 → 批量生图 → 筛选入库</span></span></label>
+        <label class="flow-opt"><input type="radio" name="flow" value="3D 模型速产">
+          <span><span class="n">3D 模型速产</span><span class="d" style="display:block">低模 + 贴图烘焙，产物入资源包</span></span></label>
+        <label class="flow-opt"><input type="radio" name="flow" value="像素跳跃·第二轮">
+          <span><span class="n">像素跳跃·第二轮</span><span class="d" style="display:block">已完结产线的迭代轮，沿用既有资产</span></span></label>
+      </div>
+    </div>
+
+    <div class="modal-sec">
+      <div class="insp-k">2 · 参数与边界</div>
+      <div class="form-row">
+        <label for="in-theme">游戏主题</label>
+        <input type="text" id="in-theme" value="像素风横版跳跃 · 夜市篇" />
+        <p class="note">一句话即可，策划节点会扩写成需求包。</p>
+      </div>
+      <div class="form-row">
+        <label for="in-pack">需求包（可选）</label>
+        <button class="btn btn-sm" id="btn-pack" type="button"><svg class="ic"><use href="#i-upload"/></svg>上传参考包</button>
+        <p class="note" id="pack-note" style="margin-top:4px">未选择 — 将从资源库复用上轮素材。</p>
+      </div>
+      <div class="form-row">
+        <div class="check-item" style="border:0;padding:0"><input type="checkbox" id="in-autopub"><label for="in-autopub" style="cursor:pointer">允许本轮自动提交发布<span class="sub" style="display:block">关闭时，测试通过后停在人工发布闸口</span></label></div>
+      </div>
+    </div>
+
+    <div class="modal-sec">
+      <div class="insp-k">3 · 环境与 Runtime 检测</div>
+      <div class="env-check">
+        <div class="env-row"><svg class="ic"><use href="#i-check"/></svg>本机 Node 24+ · 磁盘余量 12 GB<span class="mono">local</span></div>
+        <div class="env-row"><svg class="ic"><use href="#i-check"/></svg>OpenMausBot Bot 组 · 健康<span class="mono">maus-bot</span></div>
+        <div class="env-row"><svg class="ic"><use href="#i-check"/></svg>Local CLI Worker · 就绪<span class="mono">codex-cli</span></div>
+      </div>
+    </div>
+
+    <div class="modal-foot" id="modal-foot">
+      <span class="spin-note"><span class="spinner"></span>正在创建 Run · 写入状态账本…</span>
+      <button class="btn btn-quiet" id="btn-modal-cancel" type="button">取消</button>
+      <button class="btn btn-primary" id="btn-create-run" type="button">
+        <svg class="ic"><use href="#i-play"/></svg>创建 Run
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ============ 状态词表（项目协议 §6.5） ============ */
+const STATE_LABEL = { pending:'等待', ready:'就绪', running:'执行中', blocked:'阻塞', 'needs-human':'待人工', done:'完成', failed:'失败', cancelled:'已取消' };
+const MODE_LABEL = { ai:'AI 内容生产', tool:'确定性工具', human:'人工节点', bot_tool:'Bot 调用受控工具' };
+const chipCls = { ready:'c-ready', running:'c-running', blocked:'c-blocked', 'needs-human':'c-human', done:'c-done', failed:'c-failed', pending:'c-pending', cancelled:'c-cancelled' };
+
+/* ============ 演示数据 ============ */
+const NODES_MAIN = [
+  { id:'N1', name:'需求策划', mode:'ai', worker:'planner·maus-bot', artifact:'docs/gdd-v3.md', x:20,  y:90,
+    slot:'需求包 brief-031', workdir:'workspace/plan/', rule:'GDD 含玩法 / 边界 / 验收清单', retry:'2 次 · 指数退避',
+    board:[['theme','像素风横版跳跃 · 夜市篇'],['gdd.path','docs/gdd-v3.md'],['dirty','禁止真实商标 · 命中即返工']],
+    log:[['10:14','node_running','planner·maus-bot 接单'],['10:21','artifact_ok','gdd-v3.md · sha256…c81e · schema 通过']] },
+  { id:'N2', name:'程序模块', mode:'bot_tool', worker:'coder·codex-cli', artifact:'src/ · 9 模块', x:250, y:90,
+    slot:'gdd-v3.md §6', workdir:'workspace/src/', rule:'build 无报错 + lint 通过', retry:'2 次',
+    board:[['build.target','web · 60fps'],['lint','0 error / 3 warn']],
+    log:[['10:22','node_running','coder·codex-cli 接单'],['10:33','artifact_ok','src/ · build 通过']] },
+  { id:'N3', name:'美术素材', mode:'ai', worker:'artist·maus-bot', artifact:'assets/textures/ · 46', x:480, y:90,
+    slot:'gdd-v3.md §7 · refs/style-042', workdir:'workspace/art/', rule:'尺寸 / 命名 / 调色板校验', retry:'2 次',
+    board:[['style.ref','refs/style-042'],['palette','夜市霓虹 ×16 色'],['batch.size','46']],
+    log:[['10:23','node_running','artist·maus-bot 接单'],['10:36','artifact_ok','textures/ 46 · hash 46/46']] },
+  { id:'N4', name:'音效包', mode:'ai', worker:'audio·maus-bot', artifact:'assets/audio/ · 12', x:710, y:90,
+    slot:'gdd-v3.md §8', workdir:'workspace/audio/', rule:'时长 / 格式 / 响度校验', retry:'2 次',
+    board:[['loudness','-14 LUFS'],['format','ogg · 44.1k']],
+    log:[['10:24','node_running','audio·maus-bot 接单'],['10:31','artifact_ok','audio/ 12 · hash 12/12']] },
+  { id:'N5', name:'整合打包', mode:'tool', worker:'tool·packer', artifact:'build/031/ · 12.4 MB', x:20,  y:350,
+    slot:'src/ + textures + audio', workdir:'build/031/', rule:'manifest hash 全量核对', retry:'1 次',
+    board:[['build.path','build/031/'],['entry','index.html'],['size','12.4 MB']],
+    log:[['10:34','node_running','tool·packer 启动'],['10:40','artifact_ok','manifest hash 58/58']] },
+  { id:'N6', name:'人工验收', mode:'human', worker:'human·厂长', artifact:'reports/accept-031.json', x:250, y:350, gate:true,
+    slot:'build/031/', workdir:'—', rule:'真人试玩 + checklist 全勾', retry:'超时 24h 转提醒',
+    board:[['auto.verdict','8/9 通过'],['gate.reason','玩法手感需真人试玩'],['contract','4/4 通过']],
+    log:[['10:59','gate_requested','等待真人结论'],['10:59','auto_verdict','8/9 · 玩法手感转人工']] },
+  { id:'N7', name:'返工修正', mode:'ai', worker:'artist·maus-bot', artifact:'按驳回原因生成', x:480, y:350,
+    slot:'驳回原因 · 任务书', workdir:'workspace/', rule:'只改驳回项', retry:'2 次',
+    board:[], log:[] },
+  { id:'N8', name:'测试发布', mode:'tool', worker:'qa·codex-cli', artifact:'reports/test-031.json', x:710, y:350,
+    slot:'build/031/', workdir:'reports/', rule:'108 用例 · 发布需人工确认', retry:'1 次',
+    board:[], log:[] },
+];
+const EDGES_MAIN = [
+  ['N1','N2','h'],['N1','N3','top',58],['N1','N4','top',50],
+  ['N2','N5','down',296],['N3','N5','down',300],['N4','N5','down',304],
+  ['N5','N6','h'],['N6','N7','h','branch'],['N6','N8','top',322,'branch'],['N7','N8','h'],
+];
+const EYEBROWS_MAIN = [
+  { x:20, y:18, t:'<b>①</b> 策划' }, { x:250, y:18, t:'<b>②</b> 并行模块开发' },
+  { x:20, y:278, t:'<b>③</b> 整合' }, { x:250, y:278, t:'<b>④</b> 验收' },
+  { x:480, y:278, t:'<b>⑤</b> 返工' }, { x:710, y:278, t:'<b>⑥</b> 测试与发布' },
+];
+
+const RUNS = {
+  R31: { id:'RUN-1114-031', flowName:'主流程·小游戏', ver:'v1.3.0', drawing:'FLOW-MAIN-01', status:'needs-human',
+    created:'10:12', elapsed:'47 分', progress:'6/8', runtime:'maus-bot 组 + codex-cli',
+    nodes:Object.fromEntries(NODES_MAIN.map(n => [n.id, { ...n, state: n.id === 'N6' ? 'needs-human' : (['N1','N2','N3','N4','N5'].includes(n.id) ? 'done' : 'pending') }])),
+    edges:EDGES_MAIN, eyebrows:EYEBROWS_MAIN,
+    board:[['theme','像素风横版跳跃 · 夜市篇'],['assets.textures','46'],['assets.audio','12'],['gate','N6 待人工']],
+    log:[['10:12','run_created','RUN-1114-031 · 账本写入 runtime/runs/031/'],['10:14','node_running','N1 需求策划'],
+      ['10:21','artifact_ok','gdd-v3.md · schema 通过'],['10:40','artifact_ok','build/031 · hash 58/58'],
+      ['10:59','gate_requested','N6 人工验收 · 玩法手感需真人试玩']] },
+  R28: { id:'RUN-1114-028', flowName:'美术 UI 灰盒生图', ver:'v0.9.2', drawing:'FLOW-ARTUI-02', status:'failed',
+    created:'09:20', elapsed:'18 分', progress:'2/4', runtime:'maus-bot 组',
+    nodes:{
+      m1:{ id:'m1', name:'输入解析', mode:'tool', worker:'tool·parser', artifact:'packs/brief-028/', x:20, y:200, state:'done',
+        slot:'需求包 ui-brief.zip', workdir:'workspace/parse/', rule:'参数 schema 校验', retry:'1 次',
+        board:[['brief.version','ui-brief v4'],['sizes','6 档']], log:[['09:21','artifact_ok','brief-028 解析完成']] },
+      m2:{ id:'m2', name:'风格参考检索', mode:'tool', worker:'tool·retriever', artifact:'refs/style-042/ · 24 张', x:250, y:200, state:'done',
+        slot:'风格关键词', workdir:'refs/', rule:'相似度 ≥0.6 入选', retry:'—',
+        board:[['refs.count','24'],['threshold','0.6']], log:[['09:26','artifact_ok','style-042 · 24 张']] },
+      m3:{ id:'m3', name:'灰盒生图 ×4', mode:'ai', worker:'artist·maus-bot', artifact:'assets/graybox/ · 1/4 过契约', x:480, y:200, state:'failed',
+        slot:'style-042 + 尺寸表', workdir:'workspace/graybox/', rule:'manifest hash 必交', retry:'已自动重试 2 次',
+        board:[['batch.size','4'],['contract.pass','3/4'],['failed','ui-03.png']],
+        log:[['09:31','node_running','artist·maus-bot 接单'],['09:36','contract_rejected','ui-03.png 缺 hash'],
+          ['09:37','auto_retry','#1 · 2s 退避'],['09:38','auto_retry','#2 · 4s 退避']] },
+      m4:{ id:'m4', name:'筛选入库', mode:'tool', worker:'tool·curator', artifact:'等待产物', x:710, y:200, state:'blocked',
+        slot:'灰盒图 ×4', workdir:'Resource/assets/', rule:'人工挑选后入库', retry:'—',
+        board:[], log:[] },
+    },
+    edges:[['m1','m2','h'],['m2','m3','h'],['m3','m4','h']],
+    eyebrows:[{ x:20, y:160, t:'<b>①</b> 输入' }, { x:250, y:160, t:'<b>②</b> 检索' }, { x:480, y:160, t:'<b>③</b> 批量生图' }, { x:710, y:160, t:'<b>④</b> 入库' }],
+    board:[['brief','ui-brief v4'],['refs','style-042'],['contract.pass','3/4']],
+    log:[['09:20','run_created','RUN-1114-028'],['09:31','node_running','m3 灰盒生图'],
+      ['09:36','contract_rejected','ui-03.png 缺 manifest hash'],['09:38','run_failed','自动重试 2 次未通过 · 转失败分型']] },
+  R26: { id:'RUN-1113-026', flowName:'像素跳跃·第二轮', ver:'v2.0.0', drawing:'FLOW-PIXEL-02', status:'done',
+    created:'11-13 15:58', elapsed:'2 时 06 分', progress:'6/6', runtime:'maus-bot 组 + codex-cli',
+    nodes:{
+      p1:{ id:'p1', name:'需求策划', mode:'ai', worker:'planner·maus-bot', artifact:'docs/gdd-v2.md', x:20, y:90, state:'done', slot:'迭代目标', workdir:'workspace/plan/', rule:'沿用 v1 契约', retry:'2 次', board:[], log:[] },
+      p2:{ id:'p2', name:'程序模块', mode:'bot_tool', worker:'coder·codex-cli', artifact:'src/ · 增量 4 模块', x:250, y:90, state:'done', slot:'gdd-v2.md §6', workdir:'workspace/src/', rule:'build 通过', retry:'2 次', board:[], log:[] },
+      p3:{ id:'p3', name:'美术素材', mode:'ai', worker:'artist·maus-bot', artifact:'assets/textures/ · 38', x:480, y:90, state:'done', slot:'gdd-v2.md §7', workdir:'workspace/art/', rule:'调色板校验', retry:'2 次', board:[], log:[] },
+      p4:{ id:'p4', name:'整合打包', mode:'tool', worker:'tool·packer', artifact:'build/026/ · 10.8 MB', x:20, y:350, state:'done', slot:'增量产物', workdir:'build/026/', rule:'hash 全量核对', retry:'1 次', board:[], log:[] },
+      p5:{ id:'p5', name:'人工验收', mode:'human', worker:'human·厂长', artifact:'reports/accept-026.json', x:250, y:350, state:'done', slot:'build/026/', workdir:'—', rule:'真人试玩', retry:'—', board:[], log:[] },
+      p6:{ id:'p6', name:'测试发布', mode:'tool', worker:'qa·codex-cli', artifact:'reports/test-026.json', x:710, y:350, state:'done', slot:'build/026/', workdir:'reports/', rule:'96 用例', retry:'1 次', board:[], log:[] },
+    },
+    edges:[['p1','p2','h'],['p2','p3','h'],['p3','p4','down',300],['p4','p5','h'],['p5','p6','h']],
+    eyebrows:[{ x:20, y:18, t:'<b>①</b> 策划' }, { x:250, y:18, t:'<b>②</b> 开发' }, { x:480, y:18, t:'<b>③</b> 美术' },
+      { x:20, y:278, t:'<b>④</b> 整合' }, { x:250, y:278, t:'<b>⑤</b> 验收' }, { x:480, y:278, t:'<b>⑥</b> 发布' }],
+    board:[['round','第二轮'],['base','RUN-1112-019 资产复用 62%']],
+    log:[['11-13 15:58','run_created','迭代轮 · 沿用 v1 契约'],['11-13 18:04','run_done','6/6 节点完成']] },
+};
+RUNS.R32 = null; /* 由「启动生产」创建 */
+
+const FLOWS = [
+  { id:'main',   name:'主流程·小游戏',   ver:'v1.3.0', runId:'R31' },
+  { id:'artui',  name:'美术 UI 灰盒生图', ver:'v0.9.2', runId:'R28' },
+  { id:'model3d',name:'3D 模型速产',     ver:'v1.0.4', runId:null, lastRun:'RUN-1112-017' },
+  { id:'pixel',  name:'像素跳跃·第二轮', ver:'v2.0.0', runId:'R26' },
+];
+
+const QUEUE = [
+  { id:'q1', state:'open', kind:'整包验收', name:'主流程·小游戏 — 整包验收', run:'RUN-1114-031', at:'10:59', gate:'玩法手感需真人试玩',
+    auto:'自动结论：8/9 项通过，1 项转人工', why:'「玩法手感」需真人试玩确认；其余契约与资产检查已通过。',
+    build:'build/031/index.html · 12.4 MB',
+    contract:[['build/031/index.html','sha256…9f3c','58 项'],['build/031/manifest.json','sha256…41aa','schema ✓'],['reports/accept-031.json','sha256…b20d','—'],['assets/textures/ · 46 个资源','46/46','hash ✓'],['assets/audio/ · 12 个资源','12/12','hash ✓']],
+    diffs:[['add','关卡 3 个（冰川、夜市、地道），复用上轮地形模板'],['chg','主角色贴图 6 帧，来自美术产线灰盒生图 RUN-1113-022'],['del','调试面板与临时占位音效 2 条']],
+    diffBase:'RUN-1113-026' },
+  { id:'q2', state:'open', kind:'素材抽检', name:'像素跳跃·第二轮 — 关卡素材抽检', run:'RUN-1113-026', at:'昨天 18:04', gate:'发布后抽检 · 3 个新关卡',
+    auto:'自动结论：抽检 3/3 通过，建议复核夜市关配色', why:'抽检为发布后例行核对，不阻塞运行。',
+    build:'build/026/index.html · 10.8 MB',
+    contract:[['build/026/index.html','sha256…77d1','52 项'],['assets/levels/ · 60 关','60/60','hash ✓'],['assets/textures/ · 38 个资源','38/38','hash ✓']],
+    diffs:[['add','夜市关霓虹灯箱贴图 8 张'],['chg','冰川关冰面摩擦系数 0.82 → 0.74'],['del','—']],
+    diffBase:'RUN-1112-019' },
+];
+const QUEUE_CLOSED = [
+  { id:'q3', result:'通过', name:'美术 UI 灰盒生图 — 风格抽检', run:'RUN-1113-022', at:'昨天 14:20',
+    auto:'自动结论：4/4 契约通过', why:'抽检 2 张人工复核通过。', verdict:'真人结论：通过 · 昨天 14:20' },
+  { id:'q4', result:'通过', name:'像素跳跃 v1 — 发布前整包', run:'RUN-1112-019', at:'11-12 17:41',
+    auto:'自动结论：9/9 通过', why:'—', verdict:'真人结论：通过 · 11-12 17:41' },
+];
+
+/* ============ 应用状态 ============ */
+const app = { page:'floor', runId:'R31', selNode:null, itab:'brief', qtab:'open', selQ:'q1', q1Done:null };
+
+/* ============ 工具 ============ */
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('is-show'), 3400);
+  t.onmouseenter = () => clearTimeout(toastTimer);
+  t.onmouseleave = () => { toastTimer = setTimeout(() => t.classList.remove('is-show'), 1600); };
+}
+const chipHTML = (state, label) =>
+  `<span class="chip ${chipCls[state] || 'c-pending'}"><span class="dot"></span>${label || STATE_LABEL[state]}<span class="code">${state}</span></span>`;
+
+/* ============ 左列 · 产线列表 ============ */
+function renderLines() {
+  const box = $('#line-list');
+  box.innerHTML = FLOWS.map(f => {
+    const run = f.runId ? RUNS[f.runId] : null;
+    let chip;
+    if (!run) chip = `<span class="chip c-pending"><span class="dot"></span>空闲<span class="code">idle</span></span>`;
+    else chip = chipHTML(run.status);
+    const runLabel = run ? `<span class="mono">${run.id}</span>` : `<span class="mono">最近 ${f.lastRun}</span>`;
+    return `<button class="line-item" data-flow="${f.id}" aria-current="${app.runId === f.runId || (!run && !f.runId && app.runId === f.id)}">
+      <span class="line-item-name">${f.name}<span class="flow-ver">${f.ver}</span></span>
+      <span class="line-item-meta">${chip}${runLabel}</span>
+    </button>`;
+  }).join('');
+  $$('.line-item', box).forEach(el => el.addEventListener('click', () => {
+    const f = FLOWS.find(x => x.id === el.dataset.flow);
+    app.runId = f.runId || f.id; app.selNode = null; app.itab = 'brief';
+    renderAll();
+  }));
+  $('#line-count').textContent = FLOWS.length;
+}
+
+/* ============ 运行头 ============ */
+function renderRunhead() {
+  const head = $('#runhead');
+  const run = typeof RUNS[app.runId] === 'object' && RUNS[app.runId] ? RUNS[app.runId] : null;
+  if (!run) {
+    const f = FLOWS.find(x => x.id === app.runId) || { name:'3D 模型速产', ver:'v1.0.4' };
+    head.innerHTML = `<span class="runhead-id">${f.name}</span><span class="runhead-sep">·</span>
+      <span class="runhead-meta">${chipHTML('pending','空闲')}<span>最近 Run <span class="mono">RUN-1112-017</span> 已归档</span></span>
+      <span class="runhead-actions"><button class="btn btn-primary btn-sm" id="rh-start"><svg class="ic"><use href="#i-play"/></svg>启动生产</button></span>`;
+    $('#rh-start', head).addEventListener('click', openModal);
+    return;
+  }
+  const actions = [];
+  if (run.status === 'needs-human') actions.push(`<button class="btn btn-primary btn-sm" id="rh-accept"><svg class="ic"><use href="#i-flag"/></svg>去验收</button>`);
+  if (run.status === 'failed') actions.push(`<button class="btn btn-primary btn-sm" id="rh-retry"><svg class="ic"><use href="#i-retry"/></svg>自动重试</button>`);
+  if (run.status === 'done') actions.push(`<button class="btn btn-sm" id="rh-export"><svg class="ic"><use href="#i-box"/></svg>导出 Run</button>`);
+  if (run.status === 'running' || run.status === 'ready') actions.push(`<button class="btn btn-sm" disabled>暂停</button>`);
+  head.innerHTML = `<span class="runhead-id">${run.id}</span><span class="runhead-sep">·</span>
+    <span class="runhead-meta">${chipHTML(run.status)}<span>${run.flowName} <span class="mono">${run.ver}</span></span>
+      <span class="stage-track">创建 <b class="mono">${run.created}</b> · 已用时 <b class="mono">${run.elapsed}</b> · 进度 <b class="num">${run.progress}</b></span></span>
+    <span class="runhead-actions">${actions.join('')}</span>`;
+  const a = $('#rh-accept', head); if (a) a.addEventListener('click', gotoAccept);
+  const r = $('#rh-retry', head); if (r) r.addEventListener('click', () => failAction('retry'));
+  const e = $('#rh-export', head); if (e) e.addEventListener('click', () => toast('演示原型：导出将打包 runtime/runs/ 下的账本、报告与产物清单。'));
+}
+
+/* ============ 图纸画布 ============ */
+function renderCanvas() {
+  const run = RUNS[app.runId];
+  const body = $('#canvas-body'), svg = $('#edge-layer'), tb = $('#titleblock');
+  $('#floor-canvas').style.height = '620px';
+  if (!run) {
+    const f = FLOWS.find(x => x.id === app.runId);
+    body.innerHTML = `<div class="canvas-empty"><h2>${f ? f.name : ''} · 暂无运行</h2>
+      <p>最近一次 Run 已归档到资产与历史。启动生产会按图纸创建新 Run，写入状态账本。</p>
+      <button class="btn btn-primary" id="ce-start"><svg class="ic"><use href="#i-plus"/></svg>启动生产</button></div>`;
+    svg.innerHTML = ''; tb.innerHTML = '';
+    $('#ce-start', body).addEventListener('click', openModal);
+    return;
+  }
+  tb.innerHTML = `<div class="k">图号</div><div>${run.drawing}</div><div class="k">版本</div><div>${run.ver}</div><div class="k">RUN</div><div>${run.id}</div>`;
+  const ebs = (run.eyebrows || []).map(e => `<div class="stage-eyebrow" style="left:${e.x}px;top:${e.y}px">${e.t}</div>`).join('');
+  body.innerHTML = ebs + Object.values(run.nodes).map(n => {
+    const sel = app.selNode === n.id ? ' is-selected' : '';
+    const gate = n.state === 'needs-human' ? ' is-gate' : '';
+    const cta = (n.gate && n.state === 'needs-human')
+      ? `<div class="node-gate-cta"><button class="btn btn-primary btn-sm" data-gate="${n.id}" style="width:100%;justify-content:center"><svg class="ic"><use href="#i-flag"/></svg>去验收</button></div>` : '';
+    return `<div class="node${sel}${gate}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px" role="button" tabindex="0" aria-current="${app.selNode === n.id}">
+      <span class="node-top"><span class="mode-tag ${n.mode === 'human' ? 'human' : ''}">${n.mode}</span>
+        <span class="node-state s-${n.state}"><span class="dot"></span>${STATE_LABEL[n.state]}</span></span>
+      <span class="node-name" style="display:block">${n.name}</span>
+      <span class="node-worker">${n.worker}</span>
+      <span class="node-artifact">${n.artifact}</span>${cta}
+    </div>`;
+  }).join('');
+  $$('.node', body).forEach(el => {
+    const toggle = (ev) => {
+      if (ev.target.closest('[data-gate]')) return;
+      app.selNode = app.selNode === el.dataset.node ? null : el.dataset.node;
+      app.itab = 'brief'; renderAll();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(ev); }
+    });
+  });
+  $$('[data-gate]', body).forEach(el => el.addEventListener('click', gotoAccept));
+  requestAnimationFrame(buildEdges);
+}
+
+function buildEdges() {
+  const run = RUNS[app.runId];
+  const svg = $('#edge-layer');
+  if (!run) { svg.innerHTML = ''; return; }
+  const canvas = $('#floor-canvas');
+  const geo = {};
+  Object.values(run.nodes).forEach(n => {
+    const el = $(`.node[data-node="${n.id}"]`, canvas);
+    if (el) geo[n.id] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+  });
+  const mk = { '':'mk-def', active:'mk-act', human:'mk-hum' };
+  let out = `<defs>
+    <marker id="mk-def" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--border-2)"/></marker>
+    <marker id="mk-act" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fg-2)"/></marker>
+    <marker id="mk-hum" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--accent-deep)"/></marker>
+  </defs>`;
+  run.edges.forEach(([a, b, kind, mid, extra]) => {
+    const g1 = geo[a], g2 = geo[b];
+    if (!g1 || !g2) return;
+    const target = run.nodes[b], source = run.nodes[a];
+    let cls = 'edge', d = '';
+    if (source.state === 'done' && ['running', 'needs-human', 'blocked'].includes(target.state)) {
+      cls += ' active';
+      cls += target.state === 'needs-human' ? ' human' : '';
+    }
+    if (kind === 'branch' || extra === 'branch') cls += ' branch';
+    if (kind === 'h') {
+      const y1 = g1.y + g1.h / 2, y2 = g2.y + g2.h / 2;
+      d = `M${g1.x + g1.w} ${y1} L${g2.x - 2} ${y2}`;
+    } else if (kind === 'down' || kind === 'top') {
+      const scx = g1.x + g1.w / 2, tcx = g2.x + g2.w / 2, my = mid;
+      if (kind === 'down') d = `M${scx} ${g1.y + g1.h} V${my} H${tcx} V${g2.y - 3}`;
+      else d = `M${scx} ${g1.y} V${my} H${tcx} V${g2.y - 3}`;
+    }
+    const marker = cls.includes('human') ? 'mk-hum' : (cls.includes('active') ? 'mk-act' : 'mk-def');
+    out += `<path class="${cls}" d="${d}" marker-end="url(#${marker})"/>`;
+  });
+  svg.setAttribute('width', canvas.offsetWidth);
+  svg.setAttribute('height', canvas.offsetHeight);
+  svg.innerHTML = out;
+}
+
+/* ============ 检查器 ============ */
+function nodeOrRun() {
+  const run = RUNS[app.runId];
+  if (!run) return null;
+  return app.selNode && run.nodes[app.selNode] ? run.nodes[app.selNode] : null;
+}
+function logHTML(lines, emptyText) {
+  if (!lines || !lines.length) return `<p style="font-size:12px;color:var(--muted);margin:0">${emptyText}</p>`;
+  return `<div class="log">${lines.map(([t, ev, msg]) =>
+    `<div class="log-line"><span class="log-t">${t}</span><span class="log-ev ev-${ev.includes('fail') ? 'failed' : ev.includes('gate') || ev.includes('human') ? 'human' : ev.includes('done') || ev.includes('ok') ? 'done' : ''}">${ev}</span><span class="log-msg">${msg}</span></div>`).join('')}</div>`;
+}
+function boardHTML(rows, emptyText) {
+  if (!rows || !rows.length) return `<div class="board" style="color:var(--muted);font-family:var(--font-ui);font-size:12px;background:none;border-style:dashed">${emptyText}</div>`;
+  return `<div class="board">${rows.map(([k, v]) => `<div class="board-row"><span class="k">${k}</span><span class="v">= ${v}</span></div>`).join('')}</div>`;
+}
+function renderInspector() {
+  const body = $('#insp-body'), strip = $('#cli-strip');
+  const run = RUNS[app.runId];
+  $$('.insp-tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.itab === app.itab)));
+  if (!run) {
+    body.innerHTML = `<p style="font-size:12.5px;color:var(--muted);line-height:1.7;margin:0">该产线空闲。启动生产后，这里显示 Run 概要、节点黑板与 NDJSON 事件流。</p>`;
+    strip.innerHTML = `<code>cli · runtime health --all</code>`;
+    return;
+  }
+  const node = nodeOrRun();
+  if (!node) {
+    /* 运行概要 */
+    body.innerHTML = `
+      <h2 class="insp-title">${run.flowName}</h2>
+      <p class="insp-sub">${run.id} · ${run.drawing} ${run.ver}</p>
+      <div class="insp-sec"><div class="insp-k">运行概要</div>
+        <dl class="kv">
+          <dt>状态</dt><dd>${chipHTML(run.status)}</dd>
+          <dt>创建</dt><dd><span class="mono">${run.created}</span></dd>
+          <dt>已用时</dt><dd><span class="mono">${run.elapsed}</span></dd>
+          <dt>进度</dt><dd><span class="mono num">${run.progress} 节点</span></dd>
+          <dt>Runtime</dt><dd><span class="mono">${run.runtime}</span></dd>
+        </dl></div>
+      <div class="insp-sec"><div class="insp-k">六段产线</div>
+        <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.7">策划 → 并行模块开发 → 整合 → 验收 → 返工 → 测试与发布。顶层推进由协议 Runtime 按图纸执行，Bot 组只负责节点内部协作。</p></div>
+      ${app.itab === 'board' ? `<div class="insp-sec"><div class="insp-k">黑板 · BLACKBOARD</div>${boardHTML(run.board, '运行启动后写入共享黑板。')}</div>`
+        : `<div class="insp-sec"><div class="insp-k">最近事件 · NDJSON</div>${logHTML(run.log, '尚无事件。')}</div>`}`;
+    strip.innerHTML = `<code>cli · flow status ${run.id} · MCP flow.query_status</code>`;
+    return;
+  }
+  /* 节点详情 */
+  let failbox = '';
+  if (node.state === 'failed') {
+    const f = FAILINFO[app.runId] || {};
+    failbox = `<div class="failbox">
+      <div class="failbox-tag">失败分型 · FAILURE TYPE</div>
+      <div class="failbox-type">${f.type || '产物契约未通过'}</div>
+      <div class="failbox-cause">${f.cause || ''}</div>
+      <div class="failbox-evidence">${f.evidence || ''}</div></div>
+      <div class="insp-sec"><div class="insp-k">处理动作</div><div class="fail-actions">
+        <button class="btn btn-sm" data-fa="retry"><svg class="ic"><use href="#i-retry"/></svg>自动重试<span class="hint">已试 2/3 · 下次 8s 退避</span></button>
+        <button class="btn btn-sm" data-fa="redis"><svg class="ic"><use href="#i-send"/></svg>带因重派<span class="hint">换 worker · 附失败原因</span></button>
+        <button class="btn btn-sm" data-fa="skip"><svg class="ic"><use href="#i-skip"/></svg>从此节点续跑<span class="hint">丢弃 ui-03.png · 按 3 张继续</span></button>
+        <button class="btn btn-sm" data-fa="human"><svg class="ic"><use href="#i-flag"/></svg>等待人工<span class="hint">闸口保留 24h</span></button>
+      </div></div>`;
+  }
+  let gatecta = '';
+  if (node.gate && node.state === 'needs-human') {
+    gatecta = `<div class="insp-sec"><div class="insp-k">人工闸口</div>
+      <p style="font-size:12.5px;color:var(--fg-2);margin:0 0 10px;line-height:1.6">自动检查已通过 8/9 项，等待真人试玩结论。真人结论覆盖自动结论。</p>
+      <button class="btn btn-primary" data-gate-cta style="width:100%;justify-content:center"><svg class="ic"><use href="#i-flag"/></svg>去验收台处理</button></div>`;
+  }
+  const tabContent = app.itab === 'board'
+    ? `<div class="insp-sec"><div class="insp-k">黑板 · BLACKBOARD</div>${boardHTML(node.board, '节点未启动，黑板暂无内容。启动后这里记录任务参数与中间结果。')}</div>`
+    : `<div class="insp-sec"><div class="insp-k">事件 · NDJSON</div>${logHTML(node.log, '尚无事件 — 节点还未启动。')}</div>`;
+  body.innerHTML = `
+    <button class="backlink" id="insp-back"><svg class="ic" style="width:13px;height:13px"><use href="#i-back"/></svg>返回运行概要</button>
+    <h2 class="insp-title">${node.name}</h2>
+    <p class="insp-sub">${run.id} · ${node.id} · <span style="text-transform:uppercase">${node.mode}</span></p>
+    ${failbox}${gatecta}
+    <div class="insp-sec"><div class="insp-k">节点协议</div>
+      <dl class="kv">
+        <dt>模式</dt><dd>${MODE_LABEL[node.mode]}</dd>
+        <dt>执行者</dt><dd><span class="mono">${node.worker}</span></dd>
+        <dt>输入槽</dt><dd><span class="mono">${node.slot}</span></dd>
+        <dt>产物</dt><dd><span class="mono">${node.artifact}</span></dd>
+        <dt>允许目录</dt><dd><span class="mono">${node.workdir}</span></dd>
+        <dt>重试</dt><dd>${node.retry}</dd>
+        <dt>验收规则</dt><dd>${node.rule}</dd>
+        <dt>契约</dt><dd><span class="mono">manifest.json + report.json</span></dd>
+      </dl></div>
+    ${tabContent}`;
+  strip.innerHTML = `<code>cli · flow ${node.gate ? 'request-human' : 'submit'} ${run.id} ${node.id} · MCP flow.${node.gate ? 'request_human' : 'submit'}</code>`;
+  $('#insp-back', body).addEventListener('click', () => { app.selNode = null; app.itab = 'brief'; renderAll(); });
+  $$('[data-fa]', body).forEach(el => el.addEventListener('click', () => failAction(el.dataset.fa)));
+  const gc = $('[data-gate-cta]', body); if (gc) gc.addEventListener('click', gotoAccept);
+}
+const FAILINFO = { R28: { type:'产物契约未通过', cause:'ui-03.png 缺少 manifest hash 字段，Runtime 拒收整批产物，下游「筛选入库」取不到输入。', evidence:'build/028/manifest.json → textures[3].hash 缺失 · sha256 校验 3/4 通过 · 已自动重试 2 次（2s / 4s 退避）' } };
+
+function failAction(kind) {
+  const run = RUNS.R28, n3 = run.nodes.m3, n4 = run.nodes.m4;
+  if (kind === 'retry') {
+    n3.state = 'running'; run.status = 'running'; renderAll();
+    setTimeout(() => {
+      n3.state = 'done'; n3.artifact = 'assets/graybox/ · 4/4 过契约';
+      n4.state = 'running'; renderAll();
+      setTimeout(() => {
+        n4.state = 'done'; n4.artifact = 'Resource/assets/ · 4 张入库';
+        run.status = 'done'; run.progress = '4/4'; run.elapsed = '31 分';
+        renderAll();
+        toast('ui-03.png 已补交 · 契约校验 4/4 通过 · RUN-1114-028 已完成');
+      }, 1500);
+    }, 1700);
+    toast('已重试：artist·maus-bot 重新提交 ui-03.png…');
+  } else if (kind === 'redis') {
+    n3.worker = 'artist·codex-cli'; n3.state = 'running'; run.status = 'running'; renderAll();
+    toast('已带因重派：失败原因写入任务书，改派 artist·codex-cli');
+    setTimeout(() => { n3.state = 'done'; n3.artifact = 'assets/graybox/ · 4/4 过契约'; n4.state = 'running'; renderAll();
+      setTimeout(() => { n4.state = 'done'; n4.artifact = 'Resource/assets/ · 4 张入库'; run.status = 'done'; run.progress = '4/4'; run.elapsed = '29 分'; renderAll(); toast('带因重派完成 · RUN-1114-028 已完成'); }, 1500);
+    }, 1700);
+  } else if (kind === 'skip') {
+    n3.state = 'done'; n3.artifact = 'assets/graybox/ · 3 张（ui-03 丢弃）';
+    n4.state = 'running'; run.status = 'running'; renderAll();
+    toast('已从此节点续跑：按 3 张继续，ui-03.png 移入失败分型');
+    setTimeout(() => { n4.state = 'done'; n4.artifact = 'Resource/assets/ · 3 张入库'; run.status = 'done'; run.progress = '4/4'; run.elapsed = '21 分'; renderAll(); toast('续跑完成 · RUN-1114-028 已完成'); }, 1500);
+  } else if (kind === 'human') {
+    n3.state = 'needs-human'; run.status = 'needs-human'; renderAll();
+    toast('已转人工闸口：在生产台处理，或在验收台补充结论');
+  }
+}
+
+/* ============ 验收台 ============ */
+function renderQueue() {
+  const list = $('#queue-list');
+  $$('.qtab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.qtab === app.qtab)));
+  let items, html = '';
+  if (app.qtab === 'open') {
+    items = QUEUE.filter(q => !q.result);
+    if (!items.length) {
+      html = `<div class="q-empty"><h3>队列已清空</h3><p>所有验收包都已结论。有新的待人工闸口时，会出现在这里。</p></div>`;
+    }
+  } else {
+    items = QUEUE.filter(q => q.result).concat(QUEUE_CLOSED);
+    if (!items.length) html = `<div class="q-empty"><h3>还没有已结论的验收包</h3><p>通过或驳回的验收包会归档在这里。</p></div>`;
+  }
+  if (items && items.length) {
+    html = items.map(q => `<button class="q-item" data-q="${q.id}" aria-current="${app.selQ === q.id}">
+      <span class="q-name">${q.name}</span>
+      <span class="q-meta"><span class="mono">${q.run}</span>
+        ${q.result ? `<span class="chip ${q.result === '通过' ? 'c-done' : 'c-failed'}"><span class="dot"></span>${q.result}</span>` : chipHTML('needs-human', '待验收')}
+        <span class="mono" style="margin-left:auto">${q.at}</span></span>
+    </button>`).join('');
+  }
+  list.innerHTML = html;
+  $$('.q-item', list).forEach(el => el.addEventListener('click', () => { app.selQ = el.dataset.q; renderAccept(); renderQueue(); }));
+  const openCount = QUEUE.filter(q => !q.result).length;
+  $('#queue-count').textContent = openCount ? String(openCount) : '0';
+  const badge = $('#accept-badge');
+  badge.textContent = QUEUE.filter(q => !q.result).length;
+  badge.style.display = QUEUE.filter(q => !q.result).length ? '' : 'none';
+}
+
+function renderAccept() {
+  const q = QUEUE.concat(QUEUE_CLOSED).find(x => x.id === app.selQ) || QUEUE[0];
+  $('#ev-title').textContent = q.name;
+  const evMono = $('.ev-head .mono');
+  evMono.textContent = `${q.run} · ${q.kind || '已归档'} · ${q.at}`;
+  $('#autobar').innerHTML = `<b>${q.auto}</b><span class="why">${q.why}</span>`;
+  const pc = $('#page-accept .panel-cap .mono');
+  if (pc) pc.textContent = q.build || 'build/— · 已归档';
+  /* contract + diff */
+  const cl = $('#page-accept .contract-list');
+  const contractRows = q.contract || [['该验收包已归档', '证据在资产与历史 · Run History 中查看', '—']];
+  cl.innerHTML = contractRows.map(([p, h, right]) =>
+    `<div class="contract-item"><svg class="ic"><use href="#i-check"/></svg><span class="path">${p}</span><span class="hash">${h}${right && right !== '—' ? ' · ' + right : ''}</span></div>`).join('');
+  const dp = $('#page-accept [data-od-id="diff-panel"]');
+  if (q.diffs) {
+    dp.style.display = '';
+    dp.querySelector('.panel-cap span').textContent = `对照 · 与上一轮 ${q.diffBase}`;
+    dp.querySelector('.diff-list').innerHTML = q.diffs.map(([k, t]) => `<li><span class="diff-kind ${k}">${{ add:'新增', chg:'替换', del:'移除' }[k]}</span><span>${t}</span></li>`).join('');
+  } else dp.style.display = 'none';
+  /* verdict card */
+  const auto = $('#verdict-auto'), actions = $('#verdict-actions'), reason = $('#reason-box'), fin = $('#final-verdict');
+  reason.hidden = true;
+  if (q.result || q.verdict) {
+    auto.style.display = 'none'; actions.style.display = 'none';
+    fin.hidden = false;
+    fin.className = 'final-verdict';
+    fin.innerHTML = `<svg class="ic"><use href="#i-check"/></svg><span>${q.verdict || (q.result === '驳回' ? '真人结论：驳回 · 返工已启动' : '真人结论：通过 · 覆盖自动结论')}<span class="sub">结论已写入审计 · 归档于资产与历史</span></span>`;
+  } else if (q.gate && q.gate.includes('发布后抽检')) {
+    /* 抽检类：可给结论但不驱动运行 */
+    auto.style.display = ''; actions.style.display = '';
+    fin.hidden = true;
+    $('#btn-pass').textContent = '确认抽检通过';
+    $('#btn-reject').textContent = '标记问题';
+  } else {
+    auto.style.display = ''; actions.style.display = '';
+    fin.hidden = true;
+    $('#btn-pass').textContent = '通过验收';
+    $('#btn-reject').textContent = '驳回返工';
+  }
+}
+
+function conclude(result) {
+  const q = QUEUE.find(x => x.id === app.selQ);
+  const isGate = q.id === 'q1';
+  const run = RUNS.R31;
+  q.result = result === 'pass' ? '通过' : '驳回';
+  if (isGate && run) {
+    if (result === 'pass') {
+      if (run.nodes.N6) run.nodes.N6.state = 'done';
+      if (run.nodes.N8) run.nodes.N8.state = 'ready';
+      run.status = 'running'; run.progress = '7/8';
+      toast('真人结论已写入审计：通过 · 测试发布节点已就绪');
+    } else {
+      if (run.nodes.N6) run.nodes.N6.state = 'done';
+      if (run.nodes.N7) {
+        run.nodes.N7.state = 'running';
+        run.nodes.N7.board = [['task.src', '验收驳回原因 · 任务书'], ['scope', '只改驳回项']];
+        run.nodes.N7.log = [['11:06', 'node_running', '带因启动 · 原因来自真人驳回'], ['11:06', 'task_book', (document.getElementById('reject-reason').value || '').slice(0, 40) || '（原因见任务书）']];
+      }
+      if (run.nodes.N8) run.nodes.N8.state = 'pending';
+      run.status = 'running'; run.progress = '6/8';
+      toast('已驳回 · 返工修正节点带因启动，正在切换到生产台…');
+      setTimeout(() => { switchPage('floor'); app.runId = 'R31'; app.selNode = 'N7'; renderAll(); }, 1000);
+    }
+  } else {
+    toast(result === 'pass' ? '抽检结论已归档：通过' : '问题已登记并归档到资产与历史');
+  }
+  renderAccept(); renderQueue();
+}
+
+/* ============ 页面切换 ============ */
+const PAGE_META = {
+  floor: ['生产台', '产线运行 · 状态账本 · 人工闸口'],
+  accept: ['验收台', '证据优先 · 真人结论覆盖自动结论'],
+};
+function switchPage(p) {
+  app.page = p;
+  $$('.page').forEach(el => el.classList.toggle('is-active', el.id === 'page-' + p));
+  $$('.nav-item[data-nav]').forEach(el => el.setAttribute('aria-current', el.dataset.nav === p ? 'page' : 'false'));
+  $('#page-title').textContent = PAGE_META[p][0];
+  $('#page-sub').textContent = PAGE_META[p][1];
+  if (p === 'accept') { renderQueue(); renderAccept(); }
+}
+function gotoAccept() { switchPage('accept'); app.selQ = 'q1'; app.qtab = 'open'; renderQueue(); renderAccept(); }
+
+/* ============ 启动生产弹窗 ============ */
+let lastFocus = null;
+function openModal() {
+  lastFocus = document.activeElement;
+  $('#modal-start').classList.add('is-open');
+  $('#in-theme').focus();
+}
+function closeModal() {
+  $('#modal-start').classList.remove('is-open');
+  $('#modal-foot').classList.remove('is-busy');
+  $('#btn-create-run').disabled = false;
+  if (lastFocus) lastFocus.focus();
+}
+function createRun() {
+  const foot = $('#modal-foot');
+  foot.classList.add('is-busy');
+  $('#btn-create-run').disabled = true;
+  setTimeout(() => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+    RUNS.R32 = {
+      id:'RUN-1114-032', flowName:'主流程·小游戏', ver:'v1.3.0', drawing:'FLOW-MAIN-01', status:'ready',
+      created:`${hh}:${mm}`, elapsed:'0 分', progress:'0/8', runtime:'maus-bot 组 + codex-cli',
+      nodes:Object.fromEntries(NODES_MAIN.map(n => [n.id, { ...n, state: n.id === 'N1' ? 'ready' : 'pending', board:[], log:[] }])),
+      edges:EDGES_MAIN, eyebrows:EYEBROWS_MAIN,
+      board:[['theme', $('#in-theme').value || '（未填）']], 
+      log:[[`${hh}:${mm}`, 'run_created', 'RUN-1114-032 · 账本写入 runtime/runs/032/']],
+    };
+    FLOWS[0].runId = 'R32';
+    app.runId = 'R32'; app.selNode = null; app.itab = 'brief';
+    closeModal();
+    switchPage('floor');
+    renderAll();
+    toast(`RUN-1114-032 已创建 · 状态账本写入 runtime/runs/032/ · 节点 N1 就绪`);
+  }, 950);
+}
+
+/* ============ 顶层渲染 ============ */
+function renderAll() { renderLines(); renderRunhead(); renderCanvas(); renderInspector(); renderQueue(); if (app.page === 'accept') renderAccept(); }
+
+/* ============ 事件绑定 ============ */
+$$('.nav-item[data-nav]').forEach(el => el.addEventListener('click', () => switchPage(el.dataset.nav)));
+$$('.nav-item[data-todo]').forEach(el => el.addEventListener('click', () =>
+  toast(`本稿覆盖：壳 · 生产台 · 验收台 ——「${el.dataset.todo}」在下一批设计稿交付`)));
+$$('.insp-tab').forEach(t => t.addEventListener('click', () => { app.itab = t.dataset.itab; renderInspector(); }));
+$$('.qtab').forEach(t => t.addEventListener('click', () => { app.qtab = t.dataset.qtab; renderQueue(); }));
+$('#btn-start').addEventListener('click', openModal);
+$('#btn-play').addEventListener('click', () => toast('演示原型：真实系统中这里打开 build/031/index.html 的可玩入口。'));
+$('#btn-modal-cancel').addEventListener('click', closeModal);
+$('#modal-scrim').addEventListener('click', closeModal);
+$('#btn-create-run').addEventListener('click', createRun);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#modal-start').classList.contains('is-open')) closeModal();
+});
+$('#btn-pack').addEventListener('click', () => {
+  $('#pack-note').textContent = '已选择：refs/brief-night-market.zip（演示）— 将随需求包入库。';
+  toast('演示原型：文件选择在真实系统中打开本机目录。');
+});
+$('#btn-pass').addEventListener('click', () => conclude('pass'));
+$('#btn-reject').addEventListener('click', () => { $('#reason-box').hidden = false; $('#reject-reason').focus(); });
+$('#btn-reject-cancel').addEventListener('click', () => { $('#reason-box').hidden = true; $('#reason-error').hidden = true; });
+$('#btn-reject-confirm').addEventListener('click', () => {
+  const v = $('#reject-reason').value.trim();
+  if (!v) { $('#reason-error').hidden = false; $('#reject-reason').focus(); return; }
+  $('#reason-error').hidden = true;
+  conclude('reject');
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>

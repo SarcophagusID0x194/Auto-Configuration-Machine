@@ -1,0 +1,20 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: papercraft
+type: skill-pack
+category: 游戏技能库
+star: 0
+tags: [agent技能, 程序化生成, 音景]
+version: "0.6.0"
+source:
+  origin: 上游 xikhar/papercraft（与 papertrails 同一作者；SKILL.md 自述其数字来自一款已上线游戏，经 critic 轮与用户反馈校准）
+  url: https://github.com/xikhar/papercraft
+  license: MIT 已核
+location: Snapshot/（3.3M 全量：SKILL.md + references 16 篇〔含 process.md 作者工作循环〕+ scripts 4 个〔measure / capture / ab_sheet / paper_textures〕+ assets〔lib 5 件 / templates 2 套 / examples / gallery 11 图〕）
+meaning: |
+  纸艺立体书风格方法论 Skill：量化风格规范 8 条 + measure.py 验收尺（5 组指标 PASS/WARN，--strict 退出码）
+  + 可导入积木与 2D/3D 模板 + gallery。Canvas2D 与 three.js 双模板；纯代码生成。
+  本机接线：Codex 软链 ~/.codex/skills/papercraft。
+  接入（2026-11-23）：本目录已列入 APP.yaml skillLibs，SKILL.md 进入任务书的技能索引；工具卡按设计不进素材甄选，由岗位点名。
+used_by: []
+upgrade:
+  upstream_watch: { note: 2026-11-21 建仓，2026-11-23 实测 233★; watch: manual, last_checked: "2026-11-23" }

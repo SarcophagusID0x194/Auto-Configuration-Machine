@@ -1,0 +1,7 @@
+# 文件夹档案 · 0-调研（调研临时目录）
+group: research-temp
+meaning: 所有调研的临时工作区；结项即归位 Resource（AssetLib/ControlPlatform），本目录不留存已结项内容。
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

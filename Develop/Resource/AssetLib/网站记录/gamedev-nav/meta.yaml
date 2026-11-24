@@ -1,0 +1,18 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: gamedev-nav
+type: reference
+category: 网站记录
+star: 0
+tags: [榜单, 游戏开发资源, CC0]
+version: "2026-11-20"
+source:
+  origin: 2026-11-18 游戏开发资源推荐清单 12 项（厂长清单）+ 11 张外部方向卡随档
+  url: https://kenney.nl
+  license: 各站自查（CC0/CC-BY/免费站；引用素材前逐站核）
+location: 纯网址记录零实体（汇总类纪律）；Cards/=11 张方向卡（原集中货架退役迁入）
+meaning: |
+  游戏开发资源导航 12 项：素材库/调色板/图标/UI 检索/音效生成/手感两演讲/竞赛/机制样例/两本方法论书。
+  需要素材先查此档，URL 直达；对应方向卡在本 item Cards/。
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: 各站独立演进，引用前重查, watch: manual, last_checked: "2026-11-20" }

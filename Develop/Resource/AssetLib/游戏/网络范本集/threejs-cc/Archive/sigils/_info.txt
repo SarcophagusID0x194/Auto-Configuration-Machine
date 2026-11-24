@@ -1,0 +1,5 @@
+source: github.com/cl0nazepamm/sigils
+mode: clone
+date: 2026-11-18
+sizeKB: 856
+license: MIT License  Copyright (c) 2026 Clone  Permission is hereby granted, free of charge, to any person obtaining a copy of t

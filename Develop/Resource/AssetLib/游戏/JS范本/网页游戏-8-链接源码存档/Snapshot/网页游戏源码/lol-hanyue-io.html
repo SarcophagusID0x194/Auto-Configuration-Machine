@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07131e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://cf.hanyue.io; base-uri 'none'; form-action 'none'">
+<title>CF 联机大厅</title>
+<link rel="stylesheet" href="/cf-lobby-20261117-v3/portal.css">
+<script type="module" src="/cf-lobby-20261117-v3/portal.js"></script>
+</head><body>
+<main id="lobby" class="overlay nickname-entry-active" data-online-stage="browser">
+ <section class="lobby-panel" id="lobbyPanel" aria-label="CF 联机大厅" hidden>
+  <div class="lobby-top"><div class="lobby-title-copy"><span>CF 联机大厅</span><small id="lobbyMultiplayerNote">支持联机对战</small></div><button id="changeName" type="button">修改昵称</button></div>
+  <div class="online-lobby">
+   <div class="online-row online-room-step" id="homeActions">
+    <div class="home-entry-actions">
+     <button id="enterRoomHall" type="button" aria-controls="roomLobby" aria-expanded="false">加入大厅</button>
+     <button id="onlineCreate" class="accent" type="button">快速匹配</button>
+    </div>
+   </div>
+   <section id="roomLobby" data-open="false" hidden aria-labelledby="roomListTitle">
+    <div class="rl-rooms">
+     <div class="rl-head">
+      <h3 id="roomListTitle" tabindex="-1">房间列表 <span id="roomCount" class="rl-count">0</span></h3>
+      <span id="roomCurrentServer" class="rl-current-server">国内</span>
+      <div class="rl-code"><input id="rlJoinCode" type="text" maxlength="48" autocomplete="off" placeholder="输入房间号" aria-label="房间号"><button id="joinCode" type="button">加入</button></div>
+      <button id="refresh" class="rl-refresh" type="button" aria-label="刷新">⟳</button>
+     </div>
+     <ul id="onlineRooms" class="rl-list" aria-label="公开房间列表"></ul>
+    </div>
+    <div class="rl-create-actions"><button id="closeHall" class="rl-small-create" type="button">返回</button></div>
+   </section>
+   <div class="online-room-meta"><output id="portal-status" role="status" aria-live="polite"></output></div>
+  </div>
+ </section>
+ <form id="entryForm" class="nickname-entry-page" aria-label="填写游戏昵称">
+  <small class="nickname-brand">CF 联机大厅</small>
+  <h1>先取一个昵称</h1><p hidden></p>
+  <label for="onlineName">游戏昵称</label><input id="onlineName" type="text" name="nickname" maxlength="24" required autocomplete="nickname" placeholder="请输入昵称" aria-label="游戏昵称">
+  <span class="server-queue-note" hidden></span>
+  <button type="submit">自动进入游戏</button>
+  <span id="entryStatus" class="nickname-error" role="status"></span>
+ </form>
+ <p class="disclaimer"><strong>寒月自制小游戏 · 非官方网站</strong><br><span id="lobbyBrowserNote">只需昵称，无需账号密码，不提供充值或现金交易。</span></p>
+</main>
+<section id="gameView" class="game-view" aria-label="CF 游戏" hidden>
+ <header><span id="gameRoomName"></span><button type="button" id="leaveFrame">返回大厅</button></header>
+ <div id="gameTarget"></div>
+</section>
+</body></html>

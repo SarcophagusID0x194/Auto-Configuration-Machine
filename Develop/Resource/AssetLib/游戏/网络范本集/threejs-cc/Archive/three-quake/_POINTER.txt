@@ -1,0 +1,5 @@
+pointer: 性价比瘦身淘汰（2026-11-18），留网址
+url: https://github.com/mrdoob/three-quake
+license: GNU GENERAL PUBLIC LICENSE Version 2, June 1991   Copyright (C) 1989, 1991 Free Software Foundation, Inc.   59 Temple Pl
+sizeKB(清洗后): 25056
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/mrdoob/three-quake（跟 Run 走）

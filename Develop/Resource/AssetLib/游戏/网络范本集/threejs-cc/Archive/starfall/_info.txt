@@ -1,0 +1,5 @@
+source: github.com/e01-ai/starfall
+mode: clone
+date: 2026-11-18
+sizeKB: 14804
+license: MIT License  Copyright (c) 2026 e01.ai  Permission is hereby granted, free of charge, to any person obtaining a copy of

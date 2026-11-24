@@ -1,0 +1,6 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/e01-ai/starfall
+license: MIT License  Copyright (c) 2026 e01.ai  Permission is hereby granted, free of charge, to any person obtaining a copy of
+sizeKB(清洗后): 14804
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/e01-ai/starfall（跟 Run 走）
+优先重拉候选: 全程序化太空 RTS，无图片资产（2026-11-18 性价比筛选入选）

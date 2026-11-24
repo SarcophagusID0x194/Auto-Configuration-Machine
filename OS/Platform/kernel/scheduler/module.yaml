@@ -1,0 +1,16 @@
+# 模块档案 · scheduler
+id: scheduler
+layer: L3-调度层
+status: planned
+meaning: |
+  Task 生命周期与 Step 派发（OS:进程管理）。持有 Task/Step 状态机、
+  WIP 上限、重试与降级链；**含板载原生执行**（本地脚本/工具由本模块
+  直接 execa 调起——本地执行不是 AI 外设，无配对/唤醒语义，不建驱动）。
+  派发 AI 外设前必读能力位；验收遵循 Trigger 0 先验 artifact 与返回契约。
+source:
+  kind: original
+  note: 设计吸收 CCGS 错误恢复/OhMyGame job 模式/Pachat 幂等（见采纳台账）
+upgrade:
+  upstream_watch:
+    - { repo: Donchitos/Claude-Code-Game-Studios, last_checked: "2026-11-14", watch: monthly }
+    - { repo: WhiteTowerAI/ohmygame, last_checked: "2026-11-14", watch: monthly }

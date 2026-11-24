@@ -1,0 +1,11 @@
+# 文件夹档案 · Shell（外壳）
+group: shell
+meaning: 对外的交互与界面（OS 类比：桌面）。
+entries:
+  - { dir: 启动,    role: 启动器（module.yaml）——boot.mjs 核心 + 三平台薄壳；根目录唯一 启动.command 转发到此（Windows 原生双击 start-windows.bat） }
+  - { dir: console, role: 控制台（module.yaml）——零依赖 node:http 服务端 + 内联页面，面向用户 }
+  - { dir: cli,     role: 命令行外壳（二期，走 protocol） }
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

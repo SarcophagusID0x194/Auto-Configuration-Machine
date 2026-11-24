@@ -1,0 +1,156 @@
+# 事实单 · RUN-1118-011（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1118-011
+title: PaperTrails-Fighting
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1118-011
+status: cancelled
+verdict: ""
+round: 1
+started: "2026-11-18T13:16:14.190Z"
+finished: "2026-11-21T09:51:19.394Z"
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 混合输入（描述 5 行）
+  ref_art: 与参考游戏一致
+  note: ""
+flow:
+  version: "1.0.5"
+  steps: 9
+  bots: 8
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-18T13:16:14.194Z"
+    finished: "2026-11-18T13:17:15.970Z"
+    seconds: 62
+    retries: 0
+    error: ""
+  - id: plan
+    name: 需求策划
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-18T13:17:15.986Z"
+    finished: "2026-11-18T13:19:36.463Z"
+    seconds: 140
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序模块
+    bot: 首席程序
+    state: done
+    attempts: 4
+    engine: OpenMausBot
+    started: "2026-11-18T15:07:26.006Z"
+    finished: "2026-11-18T16:07:28.072Z"
+    seconds: 3602
+    retries: 1
+    error: ""
+  - id: art
+    name: 美术素材
+    bot: 美术官
+    state: done
+    attempts: 3
+    engine: OpenMausBot
+    started: "2026-11-18T16:09:13.634Z"
+    finished: "2026-11-18T16:22:30.578Z"
+    seconds: 797
+    retries: 1
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-18T16:22:30.580Z"
+    finished: "2026-11-18T16:22:30.798Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: cancelled
+    attempts: 0
+    engine: human
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: cancelled
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: "2026-11-18T14:12:30.488Z"
+    finished: "2026-11-18T14:38:30.540Z"
+    seconds: 1560
+    retries: 0
+    error: ""
+retries: 2
+repairs: 2
+expanded:
+  []
+work: ""
+usage: ""
+tuning:
+  turns_me: 0
+  understand: 0
+  changes: 0
+  changed_ok: 0
+  debug_log_lines: 0
+  frames: 0
+  picks: 0
+reviews:
+  []
+rework: ""
+repair:
+  action: retry
+  targets:
+    - code
+    - art
+  note: "诊断：两个节点失败原因不同——首席程序是通道占用（exit=125「岗位忙」等 1503 s）；美术官是通道内部错（Cannot read properties of undefined）且瞬间退出，美术本岗没动过。另有一个更硬的集成缺口：assets/ 里 27 件 PNG 与能跑的游戏之间没有接上（入口只请求 3 "
+products:
+  game_html_kb: 11710.4
+  asset_files: 29
+  manifests:
+    art: 0
+  resource_objects:
+    []
+  docs:
+    - contract
+    - gdd
+    - structure.json
+generated: "2026-11-23T09:09:08.504Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

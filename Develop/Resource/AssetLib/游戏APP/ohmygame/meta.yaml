@@ -1,0 +1,17 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: ohmygame
+type: project-snapshot
+category: 游戏APP
+star: 0
+tags: [仓库, agent技能]
+version: "2026-11-17"
+source:
+  origin: 黄页同步（来源待补）
+  url: 待补 ⚠️
+  license: 未核 ⚠️
+location: Origin/（实体待归位；本包为页面信息骨架）
+meaning: |
+  同赛道开源游戏工作室：插件贡献/双向 Agent 集成/试玩验证协议
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: auto:管理台生成，回访节奏待定, watch: manual, last_checked: "2026-11-17" }

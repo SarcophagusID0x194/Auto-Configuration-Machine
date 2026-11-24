@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="素材卡" data-card="游戏素材类" data-id="jsfxr" data-status="candidate" data-source="AssetLib/网站记录/gamedev-nav" data-captured="2026-11-18" data-md="真源.md" data-hash="8fe59b2f" data-major="音频" data-sub="音效" data-intent="素材源导航" data-content="8-bit 音效/程序化生成" data-tags="" data-dim="2d" data-tech="WebAudio/程序化生成" data-traits="">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#1971c2" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#1971c2"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#1971c2"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">素材卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="17" fill="#1971c2" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">音频 / 音效</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">jsfxr</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一句话</text>
+<text x="24" y="180" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">sfxr 的 JS 移植家族：参数化程序生成 8-bit 音效（攻击/爆炸</text>
+<text x="24" y="200" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">/拾取/随机滑块）——audio-recipe 的工业化补充。</text>
+<text x="24" y="216" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">意图</text>
+<rect x="24" y="231" width="75.4" height="20" rx="10" fill="#1971c21a"/><text x="61.7" y="244.96" font-size="11" fill="#1971c2" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">素材源导航</text>
+<text x="24" y="279" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">8-bit 音效 · 程序化生成</text>
+<text x="24" y="299" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">配方点</text>
+<text x="24" y="332" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">方向级：把 jsfxr 的参数域（频率扫描/包络/噪声混合）浓缩成 au</text>
+<text x="24" y="351" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">dio-recipe 事件动机表的扩展；按许可选实现（多为 MIT 系）。</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/网站记录/gamedev-nav</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">2026-11-18</text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

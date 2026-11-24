@@ -1,0 +1,17 @@
+# 资源档案 · 逐层自描述
+id: openmausbot-team-format
+type: spec
+category: 引擎与管家
+tags: [编译靶, team格式, yaml-frontmatter]
+version: "2026-11-14"
+source:
+  repo: milind-soni/openmausbot-teams（FORMAT.md）
+  url: https://github.com/milind-soni/openmausbot-teams
+  license: 开源仓库
+location: Origin/team-sharing.md（实体）
+used_by: [App 开发期生成使用源（build/openmausbot/team.md 靶格式）]
+meaning: |
+  openmausbot 编译器的目标格式：team 导入 .md（YAML frontmatter + playbook，
+  Chief of Staff + bots + channels，routines 暂停、不带凭证）——真源 flow.yaml 渲染为此格式，驱动 apply。
+upgrade:
+  upstream_watch: { repo: milind-soni/openmausbot-teams, path: FORMAT.md, watch: monthly, last_checked: "2026-11-14" }

@@ -1,0 +1,5 @@
+source: github.com/jeantimex/tokyo
+mode: clone
+date: 2026-11-18
+sizeKB: 4640
+license: MIT License  Copyright (c) 2026 Yong Su  Permission is hereby granted, free of charge, to any person obtaining a copy of

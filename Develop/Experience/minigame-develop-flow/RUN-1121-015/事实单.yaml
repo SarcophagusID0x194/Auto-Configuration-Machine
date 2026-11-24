@@ -1,0 +1,226 @@
+# 事实单 · RUN-1121-015（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1121-015
+title: PaperTrails-Fighting
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1121-015
+status: cancelled
+verdict: ""
+round: 1
+started: "2026-11-21T06:27:57.402Z"
+finished: "2026-11-21T06:28:49.806Z"
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 与参考游戏一致
+  ref_art: 与参考游戏一致
+  note: ""
+flow:
+  version: "1.1.1"
+  steps: 16
+  bots: 15
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: cancelled
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-21T06:27:57.410Z"
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: plan
+    name: 需求策划
+    bot: 策划官
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序总装
+    bot: 首席程序
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art
+    name: 画面资产
+    bot: 美术官
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-fx
+    name: 特效模块
+    bot: 特效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-audio
+    name: 音频模块
+    bot: 音效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-a
+    name: 模块工位A
+    bot: 模块工一
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-b
+    name: 模块工位B
+    bot: 模块工二
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-c
+    name: 模块工位C
+    bot: 模块工三
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-tool
+    name: 工具资产
+    bot: 工具师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: cancelled
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: autoplay
+    name: 试玩体检
+    bot: 试玩员
+    state: cancelled
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: cancelled
+    attempts: 0
+    engine: human
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: cancelled
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+retries: 0
+repairs: 0
+expanded:
+  []
+work: ""
+usage: ""
+tuning:
+  turns_me: 0
+  understand: 0
+  changes: 0
+  changed_ok: 0
+  debug_log_lines: 0
+  frames: 0
+  picks: 0
+reviews:
+  []
+rework: ""
+repair: ""
+products:
+  game_html_kb: ""
+  asset_files: 0
+  manifests:
+
+  resource_objects:
+    []
+  docs:
+    - contract
+generated: "2026-11-23T09:09:08.517Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

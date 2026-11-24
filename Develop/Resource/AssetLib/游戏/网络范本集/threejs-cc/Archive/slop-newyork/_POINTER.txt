@@ -1,0 +1,5 @@
+pointer: 性价比瘦身淘汰（2026-11-18），留网址
+url: https://github.com/mrdoob/slop-newyork
+license: MIT License  Copyright (c) 2026 Mr.doob  Permission is hereby granted, free of charge, to any person obtaining a copy of
+sizeKB(清洗后): 18760
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/mrdoob/slop-newyork（跟 Run 走）

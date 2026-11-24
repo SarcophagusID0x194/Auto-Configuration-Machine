@@ -1,0 +1,26 @@
+# 模块档案 · PixelPerfect（像素图完美化）
+id: pixel-perfect
+name: 像素图完美化（伪像素 → 完美像素）
+layer: L2-应用层
+type: tool                      # tool=无工作流；仅 flow 型 App 才有 flow.yaml
+status: work-migrated           # 初版实现已从旧项目迁入本工作区（M1 首个真实 App）
+meaning: |
+  平台原生确定性图像工具（非 AI）：把 AI 生图的「伪像素」（网格不对齐/
+  抗锯齿杂色/放大糊）转成「完美像素画」（网格对齐/有限调色板/无抗锯齿/
+  整数倍不糊），游戏资产可用。五步算法：网格识别（梯度能量，auto 含
+  相位修正）→ 每格主色吸附（众数，不混出图里没有的颜色）→ 调色板量化
+  （median-cut 或指定调色板）→ 去抗锯齿（alpha 阈值）→ 整数倍最近邻导出。
+  单图/文件夹批量；人读输出 + 末行 JSON 报告。零 npm 依赖，Node ≥18，
+  全程本机运行不上传数据。承接旧项目 XX_MiniGame 续412–503 实现。
+flow: null                      # tool 型无工作流；人用操作界面 = app/ui.html（本目录即工作区）
+entry: app/run.mjs              # CLI 入口（run.mjs 单文件自包含）；服务入口 app/server.mjs
+source:
+  kind: derived
+  derived_from:
+    - take: 代码
+      from: 本地旧项目 XX_MiniGame/Temp/像素图完美化（自研，续412–503）
+      license: 自研自有
+      resource: pixel-perfect-kit
+dev_log: Develop/App/pixel-perfect/DevLog/  # 改造记录与补丁（每次修改一份日期文档，只增不改；目录名与 OS/App 工作区严格一致）
+upgrade:
+  upstream_watch: []            # 自研无上游；改造记录见 dev_log

@@ -1,0 +1,5 @@
+source: github.com/MervinR07/open-anatomy-3d
+mode: clone
+date: 2026-11-18
+sizeKB: 16168
+license: MIT License  Copyright (c) 2026 MervinR07  Permission is hereby granted, free of charge, to any person obtaining a copy

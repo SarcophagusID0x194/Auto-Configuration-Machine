@@ -1,0 +1,2 @@
+pointer: papertrails 已提为正式 item —— AssetLib/游戏/JS范本/papertrails（单份原则，2026-11-18）
+upstream: https://github.com/xikhar/papertrails

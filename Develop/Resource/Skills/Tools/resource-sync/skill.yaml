@@ -1,0 +1,24 @@
+# 技能档案 · resource-sync
+id: resource-sync
+name: 黄页→项目库刷新
+type: tool
+category: 工具与采集
+version: "1.0.0"
+description: 按黄页勾选集刷新 Develop/Resource（替换语义：同步派生字段+移除未勾选包）。dry 预览后 --yes 执行。
+params:
+  - name: confirm
+    kind: select
+    required: false
+    default: dry
+    options: [dry, yes]
+    description: dry=只预览；yes=执行（含移除未勾选包）
+entry:
+  script: scripts/sync.mjs
+source:
+  origin: 无（自研）
+  license: 无（自研）
+location: scripts/sync.mjs
+meaning: 资料整理三库漏斗的"整理库→项目库"自动化一环；黄页为唯一真源，Resource 为派生使用面。
+used_by: [管理台, 网络资源库]
+upgrade:
+  upstream_watch: []

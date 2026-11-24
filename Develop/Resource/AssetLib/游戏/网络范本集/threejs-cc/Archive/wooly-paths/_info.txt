@@ -1,0 +1,5 @@
+source: github.com/ekimroyrp/260523_WoolyPaths
+mode: clone
+date: 2026-11-18
+sizeKB: 168
+license: MIT License  Copyright (c) 2026 ekim  Permission is hereby granted, free of charge, to any person obtaining a copy of th

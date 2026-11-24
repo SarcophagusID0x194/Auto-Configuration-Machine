@@ -1,0 +1,21 @@
+# 资源档案 · 逐层自描述（自研内部专项）
+id: jimao-engine
+type: project-snapshot
+category: JS游戏范本
+tags: [几猫, 渲染, LookDev, PBR, 自研, 战魂]
+version: "2026-11-15"
+source:
+  origin: 本地内部专项 A-ZhanHun/Develop/8-探讨-新战魂/InnerTool-FastRenderer-JiMao
+  url: 无（自研内部专项）；参考-几猫原件来自微信文件传输（本地路径与 SHA-256 见 Origin/参考-几猫/README.md）
+  license: 自有/内部
+location: Origin/（参考-几猫 + 方法论文档；LookDev 测试场 272M 已于 2026-11-15 移入废纸篓，回指 source.origin 拷贝源，node_modules 可 npm install 重建）
+used_by: [渲染相关 App 候选, Study 学习线]
+meaning: |
+  《英雄战魂》几猫方法论、代码化资源与现代 PBR 渲染验证的统一专项：
+  参考几猫源码分析（参考-几猫/analysis）+ LookDev-ZhanHun-TagVillage 落地实现
+  （65 物品全量复原 / 2541 实例新手村回放 / 几猫风格电影化光影与控制面板）。
+  核心结论：几猫有价值的是生产方法（DSL 定义环境资产+构建期烘焙+统一光照），
+  不是 Three.js 运行时。
+upgrade:
+  upstream_watch: { repo: 本地内部专项（来源路径见 source.origin）, watch: manual, last_checked: "2026-11-15" }
+  how: 来源专项更新 → 重拷 Origin（排除 node_modules）→ bump version → Study/ 追加学习

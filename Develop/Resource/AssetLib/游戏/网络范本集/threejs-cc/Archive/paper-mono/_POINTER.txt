@@ -1,0 +1,5 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/paper-design/paper-mono
+license: Paper Mono Copyright (c) 2025 Lost Coast Labs, Inc. (Paper Design)  Based on Geist Mono Copyright (c) 2023 Vercel, in co
+sizeKB(清洗后): 6392
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/paper-design/paper-mono（跟 Run 走）

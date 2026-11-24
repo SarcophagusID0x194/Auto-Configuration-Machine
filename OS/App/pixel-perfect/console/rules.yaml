@@ -1,0 +1,6 @@
+# 控制台操作规则 · 像素图完美化
+# 本文件夹管理该 app 在控制台中的页面内容与操作规则（console 按此渲染）
+# 运行时（2026-11-16 定稿）：拖入即新建工作 Runtime/tasks/pixel-perfect/runs/<ts>/input/，
+# 「转化」在该工作目录就地执行（input/output/params.json/log.txt 同处）；无暂存区
+accepts: [png]
+entry: run.mjs

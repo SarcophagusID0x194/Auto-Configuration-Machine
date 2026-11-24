@@ -1,0 +1,5 @@
+source: github.com/gkjohnson/three-gpu-pathtracer
+mode: clone
+date: 2026-11-18
+sizeKB: 32472
+license: MIT License  Copyright (c) 2021 Garrett Johnson  Permission is hereby granted, free of charge, to any person obtaining a

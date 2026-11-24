@@ -1,0 +1,40 @@
+# 引擎档案 · OpenMausBot（本目录 = 唯一管家工作区，自包含：驱动对接与编译零件随引擎走）
+# 自动识别：管家代理（Platform/proxy）扫描 OS/Engine/*/engine.yaml 的本块（id/kind/detect/caps）即登记为可选引擎。
+id: openmausbot
+kind: butler                    # 管家型引擎（bot 代理宿主）：管理底层 agent（大脑=本机 claude/codex/grok CLI）
+name: OpenMausBot
+resource: openmausbot-source    # 资源档案：Develop/Resource/AssetLib/引擎与管家/openmausbot-source/（Snapshot 空=定调，源码实体只在 =本工作区）
+status: installed              # 2026-11-23 升级：源码树 = tag v0.1.177 快照（浅克隆 rsync，剔 enterprise/.git/演示媒体，engine.yaml 暂存回放）；
+                               #   运行实例 = 全局 CLI 0.1.177（lifecycle 经 PATH 拉起，pid 见 Runtime/server/butler.pid）。
+                               #   2026-11-17 升级至 0.1.165（源+CLI）；首次上线 2026-11-16（0.1.154 源 + 0.1.161 CLI）。
+provided: true                 # 管家由本项目提供（Resource→工作区；调试默认管家，换机零配置）
+designated: true               # 唯一指定管家（内部绑定，不提供运行时切换；换管家=治理动作）
+serve_args: serve              # 无头常驻（serve 即无提示启动；--port/--data-dir 可选，默认 8799。无 --no-open 旗）
+
+# 交互归位（2026-11-16 二次拍板）：本目录 = 纯管家本体（升级=整包重拷，不掺我方代码）；
+# 与管家的一切上层交互（发现/在线/MCP 对接/装载）在 OS/Platform/proxy（管家代理）。
+
+# ── 探测与能力（device-manager 自动识别 + 能力位登记依据）────────────
+detect:
+  harness_port: 8799            # 127.0.0.1 harness server（agent 进程属主）
+  webhook_port: 8800            # 触发器接收器（端口规划专用，勿占）
+  command: openmausbot          # 无头 CLI 命令名（serve 常驻；0.1.165 serve 无 --no-open 旗）
+caps: [multi-bot, channels, mcp-stdio, headless, triggers, per-bot-model, team-import]
+
+update: |
+  月度回访（见采纳台账）。Resource 拉新版并登记版本 → 重拷本工作区（纯本体；
+  本 engine.yaml 是我方档案文件、不在上游树——rsync --delete 前先暂存、拷后回放，
+  2026-11-17 曾被误删后重建）→ 升级全局 CLI → lifecycle 重拉 → 契约测试 + 冒烟 → 完成。
+  改造过程记录在 Develop/Engine/OpenMausBot/DevLog/（每次修改一份日期文档）。
+external_services:              # 可选外部服务——默认全部关闭（自包含无外部依赖要求）
+  - { name: Boat 云电脑,   note: 第三方付费，默认关闭 }
+  - { name: Composio,     note: 可选连接应用，默认关闭 }
+  - { name: ElevenLabs/Fish Audio, note: 可选语音，默认关闭 }
+  - { name: 匿名统计,      note: Settings 可关闭 }
+notes: |
+  自包含要求：BYOK 密钥本地（config 0600/OS 加密）；webhook 接收器
+  127.0.0.1:8800；MCP stdio 由管家代理（proxy）对接；enterprise/ 目录拉源时剔除。
+  使用源格式：team 导入 .md（规范 = Resource/openmausbot-team-format），
+  由 App 在开发期生成于 build/openmausbot/（运行期零编译）。
+  契约锚点（0.1.165 实测）：list_available_models 实例 = instanceId/snapshot.state
+  （available|unavailable）/顶层 models.default；list_bots = busy 位 + modelSelection。

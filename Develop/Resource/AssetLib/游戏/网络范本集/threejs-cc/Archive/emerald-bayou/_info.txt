@@ -1,0 +1,5 @@
+source: github.com/Vheissu/emerald-bayou
+mode: clone
+date: 2026-11-18
+sizeKB: 27028
+license: MIT License  Copyright (c) 2026 Dwayne Charrington  Permission is hereby granted, free of charge, to any person obtainin

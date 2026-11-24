@@ -1,0 +1,6 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/Vheissu/emerald-bayou
+license: MIT License  Copyright (c) 2026 Dwayne Charrington  Permission is hereby granted, free of charge, to any person obtainin
+sizeKB(清洗后): 27028
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/Vheissu/emerald-bayou（跟 Run 走）
+优先重拉候选: 汽船游戏：16 jobs/电台对话/天气系统（2026-11-18 性价比筛选入选）

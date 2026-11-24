@@ -1,0 +1,18 @@
+# 技能档案 · asset-carding
+id: asset-carding
+name: 资源素材化整理·素材库更新
+type: flow
+category: 工具与采集
+version: "1.0.0"
+description: 把 AssetLib 游戏资源按 33 类 cardType 盘点素材（item 留 Core/素材清单.md），高价值素材点提炼成卡随项目（item Cards/<主类型>/，App 进货口）；含素材库维护（verified 晋升/类型增删/lint 体检）。
+params: []
+entry:
+  manual: SKILL.md
+source:
+  origin: 无（自研）
+  license: 无（自研）
+location: SKILL.md
+meaning: 配方复利「积累」环节的作业流程——item 素材化出卡供 App 运行挑选；verified 晋升=「沉淀」出口。协议真源=Develop/1-项目开发/游戏素材化/00-游戏素材特征标准.md。
+used_by: [资源工作台会话, resource-ops]
+upgrade:
+  upstream_watch: []

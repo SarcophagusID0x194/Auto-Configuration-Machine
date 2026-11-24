@@ -1,0 +1,6 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/norio/speedball-gi
+license: MIT License  Copyright (c) 2026 m3org Copyright (c) 2026 norio  Permission is hereby granted, free of charge, to any per
+sizeKB(清洗后): 27880
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/norio/speedball-gi（跟 Run 走）
+优先重拉候选: 运动游戏（双仓小版）（2026-11-18 性价比筛选入选）

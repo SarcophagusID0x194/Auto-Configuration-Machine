@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+/**
+ * runner · 小游戏全自动流水线执行器（薄入口：装配上下文 + 主循环；专项逻辑在 runner/ 模块组）
+ * 调用：node runner.mjs --run <runDir>（控制台 detached 派生；状态真源 = run 目录文件，runner 可被随时重启续跑）
+ * 模型：
+ *   - steps 状态机：pending → running → done | failed | needs-human（词表对齐需求文档 §6.5）
+ *   - needs（+ 分隔）全满足才可运行；accept 后按验收结论分流：verdict=accept→publish / reject→rework→回灌重整
+ *   - 通信即文件：每步骤 brief.md 任务书 + WorkSpace 工作目录 + log.txt；events.ndjson 是唯一事件与通信记录
+ *   - 板载 bot = spawn App 内 workers；管家 bot = 经管家代理（Platform/proxy）把任务书交给管家执行
+ *   - 失败出口：步骤重试 1 次，仍败则整线 failed 停走；人工闸口（accept）置 needs-human 后 runner 退出待命
+ * 模块组（2026-11-18 模块化重构，行为与单文件版等价）：
+ *   runner/yamlmini.mjs  轻量解析（parseFlow/parseFlat/parseAssets）
+ *   runner/ledger.mjs    账本（state.json 原子换 + events.ndjson 追加 + 步骤/消息事件）
+ *   runner/cards.mjs     素材卡货架（frontmatter 解析 + 类型目录扫描）
+ *   runner/refs.mjs      参考源（URL 预抓快照 + 本地路径分流收集）
+ *   runner/schedule.mjs  调度（needs 依赖 + 可运行计算）
+ *   runner/brief.mjs     任务书装配（knowledge/参考资料/素材卡/参考源/上游内联/执行环境）
+ *   runner/steps.mjs     步骤执行（双通道 spawn/dispatch + 契约验收 + 返工回灌）
+ * 扩充约定：新逻辑 = 新专项模块或在既有模块内加导出函数；模块间只经 ctx（可变 state + 路径闭包）通信，禁反向 import 入口。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseFlow, parseFlat } from './runner/yamlmini.mjs';
+import { iso, save, ev, setStep, botMsg } from './runner/ledger.mjs';
+import { primeRefs } from './runner/refs.mjs';
+import { computeReady } from './runner/schedule.mjs';
+import { runStep } from './runner/steps.mjs';
+import { finalizeUsage, attachButlerUsage } from './runner/usage.mjs';
+import { writeFacts } from './runner/facts.mjs';
+
+const arg = (k) => { const i = process.argv.indexOf('--' + k); return i > -1 ? process.argv[i + 1] : null; };
+const runDir = path.resolve(arg('run') || '.');
+/* 自定位（改名免改代码）：runner 住在 App 目录 → APP=自身所在目录；ROOT=OS/App/<app> 上三级（离根 3 层） */
+const APP = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(APP, '..', '..', '..');
+const S = (p) => path.join(runDir, p);
+/* WorkSpace = 工作空间（2026-11-17 拍板）：做游戏的所有东西都在这，每个 bot 都在这里操作。
+   各步骤交付（flow.yaml out）一律相对 WorkSpace；旧布局 Run（无 WorkSpace，交付在 stages/<step>/work/）续跑时兜底建之。 */
+const WS = S('WorkSpace');
+fs.mkdirSync(WS, { recursive: true });
+const wsOf = (p) => path.join(WS, p);
+
+/* ── 真源读取 ── */
+const flow = parseFlow(fs.readFileSync(S('flow.yaml'), 'utf8'));
+const meta = parseFlat(S('run.yaml'));
+const state = JSON.parse(fs.readFileSync(S('state.json'), 'utf8'));
+const bindings = JSON.parse(fs.readFileSync(S('bindings.json'), 'utf8'));
+/* 工位扩编单恢复（S2）：intake 已写 docs/expand.json 的续跑/重启直接载入；未写=全关（小游戏默认不扩编） */
+try { state.expand = JSON.parse(fs.readFileSync(path.join(WS, 'docs/expand.json'), 'utf8')); }
+catch { state.expand = state.expand || {}; }
+const BOT = Object.fromEntries(flow.bots.map((b) => [b.id, b]));
+const STEP = Object.fromEntries(flow.steps.map((s) => [s.id, s]));
+/* 统一素材卡货架地址（卡片层；App 引用运行挑选，协议见卡库 README）+ 本地技能库索引源（S1，| 分隔，ROOT 相对） */
+const assetCards = parseFlat(path.join(APP, 'APP.yaml')).assetCards || '';
+const skillLibs = parseFlat(path.join(APP, 'APP.yaml')).skillLibs || '';
+
+/* ── 上下文：全模块共享（state 为可变引用，账本函数直接改写并落盘；模块间禁反向 import 入口） ── */
+const ctx = { runDir, APP, ROOT, S, WS, wsOf, flow, meta, state, bindings, BOT, STEP, assetCards, skillLibs };
+
+/* ── 主循环 ── */
+(async () => {
+  /* 崩溃恢复：上次 runner 中断遗留的 running 步骤回到 pending（attempt 保留，重试上限仍生效） */
+  for (const step of flow.steps) {
+    const st = state.steps[step.id];
+    if (st && st.state === 'running') { st.state = 'pending'; }
+  }
+  if (state.status === 'ready') { state.started_at = iso(); ev(ctx, { kind: 'run', from: 'ready', to: 'running' }); }
+  state.status = 'running';
+  state.runner_pid = process.pid;
+  save(ctx);
+  await primeRefs(ctx);   /* 参考源预处理：refs 里 URL 行开工即预抓成快照文件（确定性活归 local-exec，大脑不必有网） */
+
+  for (;;) {
+    if (['done', 'failed', 'cancelled', 'needs-human'].includes(state.status)) break;
+    const ready = computeReady(ctx);
+    if (!ready.length) {
+      if (state.steps.publish?.state === 'done') {
+        state.status = 'done'; state.finished_at = iso();
+        save(ctx);
+        const p = state.progress || { done: 0, total: 0 };
+        ev(ctx, { kind: 'run', from: 'running', to: 'done', progress: p.done + '/' + p.total, rounds: state.round });
+        break;
+      }
+      const failedStep = flow.steps.find((s) => state.steps[s.id]?.state === 'failed');
+      if (failedStep) {
+        state.status = 'failed'; state.finished_at = iso();
+        save(ctx); ev(ctx, { kind: 'run', from: 'running', to: 'failed', step: failedStep.id, error: state.steps[failedStep.id].error || '' });
+        break;
+      }
+      /* 无可跑、无失败、未完成：只剩分流等待（accept 已 done 等人工结论）——退出待命，控制台 action 后重启 */
+      ev(ctx, { kind: 'note', text: '无可运行步骤（等待人工结论/外部事件），runner 退出待命' });
+      break;
+    }
+    /* 人工闸口单独处理：置 needs-human 后退出（控制台 accept/reject 负责续跑）。
+       2026-11-21 修：机器步优先——返工重开后 code 与 accept 同时 ready，旧逻辑 human 先命中
+       直接停线，重做的步骤永远轮不到跑（016 round=2 实录）；改为人机共存时先跑机器步。 */
+    const human = ready.find((s) => s.mode === 'human');
+    const machine = ready.filter((s) => s.mode !== 'human');
+    if (human && !machine.length) {
+      state.status = 'needs-human';
+      state.review.pending = true; state.review.since = iso();
+      setStep(ctx, human.id, { state: 'needs-human' });
+      botMsg(ctx, human.bot, '等待验收：试玩 output/game.html，通过或驳回（附原因）');
+      /* v1.2.0 用法账：到验收闸先汇总一次（卡/技能/缺口/token）——人工调教后发布时再汇总一次 */
+      try { finalizeUsage(ctx); await attachButlerUsage(ctx); } catch (e) { ev(ctx, { kind: 'note', text: '用法账汇总失败（不阻塞）：' + (e?.message || e) }); }
+      /* v1.2.0 事实单：经验库 Develop/Experience/<app>/<RUN>/事实单.yaml（零 AI；「写总结」的认知层以它为准） */
+      try { const p = writeFacts(runDir, ROOT); ev(ctx, { kind: 'note', text: '事实单已生成：' + path.relative(ROOT, p) }); } catch (e) { ev(ctx, { kind: 'note', text: '事实单生成失败（不阻塞）：' + (e?.message || e) }); }
+      break;
+    }
+    const results = await Promise.all(ready.map((s) => runStep(ctx, s)));
+    if (results.includes(false)) {
+      /* v1.0.4 失败路由：不直接停线——triage 待命且裁决预算未尽 → 回主循环由优化策划故障裁决接管 */
+      const t = state.steps.triage;
+      const canTriage = !!ctx.STEP.triage && t && t.state === 'pending' && (state.repair_count || 0) < 2;
+      if (!canTriage) {
+        const failedStep = flow.steps.find((s) => state.steps[s.id]?.state === 'failed');
+        state.status = 'failed'; state.finished_at = iso();
+        save(ctx); ev(ctx, { kind: 'run', from: 'running', to: 'failed', step: failedStep?.id || '?', error: failedStep ? (state.steps[failedStep.id].error || '') : '' });
+        break;
+      }
+      ev(ctx, { kind: 'note', text: '步骤失败 → 移交优化策划故障裁决（第 ' + ((state.repair_count || 0) + 1) + ' 次/上限 2）' });
+    }
+  }
+  process.exit(0);
+})().catch((e) => {
+  ev(ctx, { kind: 'run', from: state.status, to: 'failed', error: 'runner 异常：' + (e?.message || e) });
+  state.status = 'failed'; state.error = String(e?.message || e); save(ctx);
+  process.exit(1);
+});

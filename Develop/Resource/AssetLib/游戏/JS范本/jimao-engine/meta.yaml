@@ -1,0 +1,20 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: jimao-engine
+type: project-snapshot
+category: 游戏
+star: 0
+tags: [几猫, PBR, 程序化生成, 渲染, 自研, 战魂]
+version: "2026-11-20"
+source:
+  origin: 自研内部专项 A-ZhanHun/Develop/8-探讨-新战魂/InnerTool-FastRenderer-JiMao（实体家 345M：方法论文档 410 行+LookDev 实现+参考几猫分析）
+  url: 无（自研内部专项）；几猫原件来自微信传输
+  license: 自有/内部
+location: Snapshot/（几猫原件单文件 1.4M）；实体家=外部源专项（回指，单份原则不搬；LookDev 测试场 272M 已于 2026-11-15 入废纸篓）
+meaning: |
+  几猫方法论与战魂现代化验证专项（2026-11-20 再调研）：核心结论=几猫有价值的是生产方法
+  （代码定义资产+统一光照材质规则+简单几何高级观感+确定性迭代），不是 Three.js 运行时。
+  六个可拿走资产点已出 6 卡（资产语法/视觉配方/实例回放/确定性迭代/场景数据契约/受控复刻增强）。
+  LookDev 实绩=65 物品审核（A 中间几何 vs B source-replica/程序化对照）+2541 实例新手村回放。
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: 实体家=外部源专项，更新后重跑再调研, watch: manual, last_checked: "2026-11-20" }

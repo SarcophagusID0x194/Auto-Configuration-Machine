@@ -1,0 +1,5 @@
+source: github.com/Kevin-Liu-01/Claude-of-Tanks
+mode: clone
+date: 2026-11-18
+sizeKB: 4
+license: unknown

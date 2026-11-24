@@ -1,0 +1,5 @@
+source: three.js MIT examples/webgpu_ocean
+mode: official
+date: 2026-11-18
+sizeKB: 8
+license: unknown

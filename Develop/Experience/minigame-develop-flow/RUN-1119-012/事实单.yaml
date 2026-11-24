@@ -1,0 +1,152 @@
+# 事实单 · RUN-1119-012（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1119-012
+title: 契约验证场
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1119-012
+status: cancelled
+verdict: ""
+round: 1
+started: "2026-11-19T04:56:59.319Z"
+finished: "2026-11-21T09:51:23.111Z"
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 与参考游戏一致
+  ref_art: 与参考游戏一致
+  note: M1 代码层框架首跑：验证四层契约+骨架卡选择+structure.json 五交付制
+flow:
+  version: "1.0.6"
+  steps: 9
+  bots: 8
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-19T04:56:59.322Z"
+    finished: "2026-11-19T04:57:46.575Z"
+    seconds: 47
+    retries: 0
+    error: ""
+  - id: plan
+    name: 需求策划
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-19T04:57:46.588Z"
+    finished: "2026-11-19T04:59:47.533Z"
+    seconds: 121
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序模块
+    bot: 首席程序
+    state: done
+    attempts: 2
+    engine: OpenMausBot
+    started: "2026-11-19T05:59:48.788Z"
+    finished: "2026-11-19T06:59:49.121Z"
+    seconds: 3600
+    retries: 1
+    error: ""
+  - id: art
+    name: 美术素材
+    bot: 美术官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-19T04:59:47.544Z"
+    finished: "2026-11-19T05:04:53.819Z"
+    seconds: 306
+    retries: 0
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-19T06:59:49.124Z"
+    finished: "2026-11-19T06:59:49.223Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: cancelled
+    attempts: 0
+    engine: human
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: cancelled
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: cancelled
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+retries: 1
+repairs: 0
+expanded:
+  []
+work: ""
+usage: ""
+tuning:
+  turns_me: 1
+  understand: 6
+  changes: 1
+  changed_ok: 1
+  debug_log_lines: 1
+  frames: 0
+  picks: 4
+reviews:
+  []
+rework: ""
+repair: ""
+products:
+  game_html_kb: 307.8
+  asset_files: 49
+  manifests:
+    art: 48
+  resource_objects:
+    []
+  docs:
+    - contract
+    - gdd
+    - scene-map.json
+    - structure.json
+generated: "2026-11-23T09:09:08.508Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

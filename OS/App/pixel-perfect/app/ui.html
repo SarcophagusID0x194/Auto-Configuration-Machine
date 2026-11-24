@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>像素图完美化</title>
+<style>
+  /* 布局与视觉对齐平台工具页（App/Client/pages/tools.mjs 像素图完美化面板）：统一窗壳 + 半区头/棋盘身/两行信息层 + 右侧配置栏（配置|说明页签） */
+  :root { --line:#e2e5e9; --acc:#5b4b8a; --mut:#57606a; --ink:#26262e; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; display:flex; flex-direction:column; gap:8px; padding:12px 16px 10px; font:14px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); background:#f3f3f7; overflow:hidden; }
+  header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:none; }
+  h1 { font-size:15px; margin:0; white-space:nowrap; }
+  #status { font-size:12px; color:var(--mut); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #status.ok { color:#24713c; } #status.err { color:#a33; } #status.run { color:#9a6a00; }
+  .spacer { flex:1; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 13px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .btn.primary { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .hint { color:var(--mut); font-size:12px; margin:0; flex:none; }
+  main { flex:1; min-height:0; display:flex; gap:10px; }
+  /* 统一窗口：外壳在 #stage，半区只管布局 */
+  #stage { flex:1; display:flex; min-width:320px; border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
+  .half { display:flex; flex-direction:column; min-height:0; min-width:150px; overflow:hidden; }
+  .half.over { box-shadow:0 0 0 2px rgba(91,75,138,.16) inset; background:rgba(91,75,138,.03); }
+  .half-head { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:6px 8px; flex:none; flex-wrap:wrap; background:#fff; }
+  .half-head b { font-size:12.5px; white-space:nowrap; }
+  .htools { display:inline-flex; gap:8px; align-items:center; min-width:0; margin-left:auto; }
+  .hintname { font-size:11px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; max-width:200px; }
+  .pager { display:inline-flex; gap:3px; align-items:center; font-size:11px; color:var(--mut); white-space:nowrap; }
+  .pager button { width:20px; height:20px; border:1px solid var(--line); background:#fff; border-radius:5px; cursor:pointer; font-size:12px; line-height:1; padding:0; }
+  .pager button:disabled { opacity:.35; cursor:default; }
+  .zoombar { display:inline-flex; gap:3px; align-items:center; }
+  .zoombar button { font-size:10.5px; padding:1px 7px; border:1px solid var(--line); background:#fff; border-radius:5px; cursor:pointer; color:#444; }
+  .zoombar button.active { border-color:var(--acc); color:var(--acc); font-weight:600; }
+  .zoombar .zn { font-size:10.5px; color:var(--mut); min-width:46px; text-align:center; }
+  .zoombar label { display:inline-flex; gap:3px; align-items:center; font-size:10.5px; color:var(--mut); cursor:pointer; white-space:nowrap; }
+  .half-body { flex:1; min-height:0; overflow:auto; position:relative; display:flex; padding:10px; background:repeating-conic-gradient(#ececF2 0 25%, #f8f8fa 0 50%) 0 0/16px 16px; background-color:#fff; } /* 棋盘底铺满，内容居中（超出贴边可滚） */
+  .half-body > * { margin:auto; flex:none; }
+  canvas.img { display:block; image-rendering:pixelated; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
+  .drophint { border:2px dashed #c9ced6; border-radius:10px; padding:26px 20px; text-align:center; color:var(--mut); font-size:13px; display:grid; gap:8px; justify-items:center; cursor:pointer; background:rgba(255,255,255,.92); }
+  .drophint:hover, .half.over .drophint { border-color:var(--acc); background:rgba(246,243,252,.96); }
+  .linkish { color:var(--acc); background:none; border:none; font:inherit; font-size:12.5px; cursor:pointer; text-decoration:underline; padding:0; }
+  .pempty { color:#98a1ab; font-size:12px; background:rgba(255,255,255,.88); border:1px dashed #c9ced6; border-radius:10px; padding:22px 18px; text-align:center; max-width:260px; }
+  .pempty.fail { color:#a33; border-color:#e3b8b8; background:#fdf6f6; }
+  /* 画布下信息层：固定两行（两栏等高），「更多」展开 */
+  .half-foot { flex:none; border-top:1px solid var(--line); padding:6px 10px; display:grid; gap:4px; align-content:start; font-size:11px; color:var(--mut); background:#fff; height:50px; overflow:hidden; }
+  .half-foot.open { height:auto; max-height:46%; overflow:auto; }
+  .frow { display:flex; gap:8px; align-items:baseline; min-width:0; white-space:nowrap; overflow:hidden; line-height:16px; }
+  .frow > * { flex:none; }
+  .frow .grow { flex:1 1 auto !important; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .frow .name { color:var(--ink); }
+  .frow .act { color:var(--acc); text-decoration:underline; cursor:pointer; background:none; border:none; font:inherit; font-size:11px; padding:0; }
+  .frow .more { margin-left:auto; }
+  .fextra { display:none; }
+  .half-foot.open .fextra { display:grid; gap:4px; }
+  .fextra pre { font:10.5px ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-all; background:rgba(127,127,127,.06); border-radius:6px; padding:5px 7px; max-height:110px; overflow:auto; margin:0; }
+  /* 配置栏分隔条（pointer 捕获；配置栏在条右侧→位移镜像） */
+  .v-split { flex:none; width:10px; align-self:stretch; cursor:col-resize; display:flex; justify-content:center; z-index:5; touch-action:none; user-select:none; }
+  .v-split::before { content:''; width:2px; border-radius:2px; background:var(--line); margin:6px 0; }
+  .v-split.in::before { margin:0; border-radius:0; } /* 展示台窗内分隔=通高细线（两栏画布的窗格界） */
+  .v-split:hover::before, .v-split.drag::before { background:var(--acc); }
+  #cfg { width:270px; min-width:180px; max-width:520px; flex:none; border:1px solid var(--line); border-radius:10px; display:flex; flex-direction:column; overflow:hidden; background:#fff; }
+  .tabs { display:flex; border-bottom:1px solid var(--line); flex:none; }
+  .tabs button { flex:1; border:0; background:transparent; padding:9px 0 7px; font-size:12.5px; color:var(--mut); cursor:pointer; border-bottom:2px solid transparent; font-family:inherit; }
+  .tabs button:hover { color:var(--acc); }
+  .tabs button.active { color:var(--acc); border-bottom-color:var(--acc); font-weight:600; }
+  .cfg-body { flex:1; overflow:auto; padding:12px; display:grid; gap:10px; align-content:start; min-height:0; }
+  .fld { display:grid; gap:3px; font-size:12px; color:var(--mut); }
+  .fld input { border:1px solid var(--line); border-radius:6px; padding:5px 8px; font:inherit; font-size:12.5px; width:100%; }
+  .fld input:focus { outline:none; border-color:var(--acc); }
+  details.adv { font-size:12px; color:var(--mut); }
+  details.adv summary { cursor:pointer; user-select:none; list-style:none; }
+  details.adv summary::before { content:'▸ '; }
+  details.adv[open] summary::before { content:'▾ '; }
+  details.adv .advbody { display:grid; gap:10px; padding-top:8px; }
+  #inbox { display:flex; flex-wrap:wrap; gap:6px; border-top:1px dashed var(--line); padding-top:8px; }
+  .chip { display:inline-flex; align-items:center; gap:5px; background:rgba(127,127,127,.08); border-radius:999px; padding:2px 8px; font-size:11px; color:#444; max-width:100%; }
+  .chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip a { color:var(--mut); cursor:pointer; text-decoration:none; flex:none; }
+  #doc { display:none; gap:8px; }
+  #doc p { margin:0; font-size:11.5px; color:var(--mut); line-height:1.6; }
+  #doc b { font-size:12px; color:var(--ink); }
+  #doc ol { margin:0; padding-left:18px; font-size:11.5px; color:var(--mut); display:grid; gap:3px; line-height:1.5; }
+  footer { flex:none; text-align:center; color:#b5b5c0; font-size:11px; }
+  @media (max-width:900px) { main { flex-direction:column; } #cfg { width:auto !important; flex:none; max-height:42%; } .v-split { display:none; } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>◇ 像素图完美化</h1>
+    <span id="status">● 待载入——把 PNG 拖进左栏，或点击左栏选取</span>
+    <span class="spacer"></span>
+    <button class="btn" id="demo">载入示例</button>
+    <button class="btn primary" id="go" disabled>▶ 开始处理</button>
+  </header>
+  <p class="hint">伪像素 → 完美像素：网格识别（尺寸+相位）→ 每格主色吸附 → 调色板量化 → 去抗锯齿 → 整数倍导出 · 确定性处理，全程本机，产物另存 output/</p>
+
+  <main>
+    <div id="stage">
+      <section class="half" id="half-b" style="flex:none;width:50%;">
+        <div class="half-head">
+          <b>处理前 · 原始</b>
+          <span class="htools">
+            <span class="hintname" id="hn-b">拖入或点击选取</span>
+            <span class="pager" id="pg-b"></span>
+            <span class="zoombar" id="zb-b"></span>
+          </span>
+        </div>
+        <div class="half-body" id="body-b"></div>
+        <div class="half-foot" id="foot-b"></div>
+      </section>
+      <div class="v-split in" id="vsplit-ba" title="拖动调整两栏占比；双击复位对半"></div>
+      <section class="half" id="half-a" style="flex:1 1 0;">
+        <div class="half-head">
+          <b>处理后 · 完美像素</b>
+          <span class="htools">
+            <span class="hintname" id="hn-a">—</span>
+            <span class="pager" id="pg-a"></span>
+            <span class="zoombar" id="zb-a"></span>
+          </span>
+        </div>
+        <div class="half-body" id="body-a"></div>
+        <div class="half-foot" id="foot-a"></div>
+      </section>
+    </div>
+    <div class="v-split" id="vsplit" title="拖动调整配置栏宽度"></div>
+    <aside id="cfg">
+      <div class="tabs">
+        <button class="active" data-tab="params">配置</button>
+        <button data-tab="doc">说明</button>
+      </div>
+      <div class="cfg-body">
+        <div id="cfgp" style="display:grid;gap:10px;">
+          <label class="fld">网格像素 <span style="font-size:11px;">· auto=自动识别块尺寸并对齐相位</span>
+            <input id="p-size" placeholder="auto / 16"></label>
+          <label class="fld">调色板色数 <span style="font-size:11px;">· 0=不量化</span>
+            <input id="p-colors" placeholder="128"></label>
+          <label class="fld">输出倍数 <span style="font-size:11px;">· 1=原格尺寸 / orig=回原图尺寸</span>
+            <input id="p-scale" placeholder="1"></label>
+          <label class="fld">alpha 阈值 <span style="font-size:11px;">· 低于此透明度视为杂边</span>
+            <input id="p-alpha" placeholder="128"></label>
+          <details class="adv">
+            <summary>高级 · 调色板文件</summary>
+            <div class="advbody">
+              <label class="fld">调色板 PNG <span style="font-size:11px;">· 可选，取其不透明色集强制配色</span>
+                <input type="file" id="p-palette" accept=".png,image/png" style="font-size:11.5px;"></label>
+            </div>
+          </details>
+          <div id="inbox"></div>
+        </div>
+        <div id="doc">
+          <p>把 AI 生成的伪像素图（块大小漂移、边缘虚化）转成完美像素画。确定性算法、非 AI、不上传数据。</p>
+          <b>处理顺序</b>
+          <ol>
+            <li><b>网格识别</b>：梯度能量找块尺寸与相位（auto），分片微调抵消 AI 块漂移；手填 px 也会自动对相位</li>
+            <li><b>主色吸附</b>：每格取众数色，不混出图里没有的颜色（虚化边的根源）；比一格小的细节会被吸收（报告「跨块 N」）</li>
+            <li><b>调色板量化</b>：median-cut 到 N 色；0=不量化保留每格原色</li>
+            <li><b>去抗锯齿</b>：半透明杂边按 alpha 阈值剔除，不参与取色</li>
+            <li><b>整数倍导出</b>：1=格尺寸；orig=放大回原图尺寸</li>
+          </ol>
+          <p>产物下载后另在包内 <code>output/run-时间戳/</code> 留档；agent/程序调用见 AGENTS.md。</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer>独立工具包 · 人看 README.md · agent 调用 AGENTS.md</footer>
+  <input type="file" id="fpick" multiple accept=".png,image/png" style="display:none">
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ZL = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32]; // ×N = 每【原图像素】N 屏幕像素（两边统一，同倍率等大）
+
+const st = {
+  items: [],   // {name, data(base64), img(HTMLImageElement), w, h} 待处理清单（新拖入=整组替换）
+  outs: [],    // 与 items 对齐：null=未处理 / {ok:false,error} / {o:报告件, img:产物图}
+  report: null,
+  cur: 0,
+  footOpen: { b: false, a: false },
+};
+// 每栏独立查看态（互不影响）：fit=true 适应（联动取两栏 contain 最小值）｜×N；网格默认关
+const zoom = { b: { fit: true, n: 1, grid: false }, a: { fit: true, n: 1, grid: false } };
+let fitN = 1; // 本轮渲染的适应倍率（两栏共用，联动）
+
+/* ---------- 参数记忆 ---------- */
+const PK = 'pp-pack-params-v2';
+for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(PK) || '{}'))) { const el = $(k); if (el && el.type !== 'file') el.value = v; }
+const saveParams = () => localStorage.setItem(PK, JSON.stringify({ '#p-size': $('#p-size').value, '#p-colors': $('#p-colors').value, '#p-scale': $('#p-scale').value, '#p-alpha': $('#p-alpha').value }));
+
+/* ---------- 状态行 ---------- */
+const setStatus = (t, cls) => { const el = $('#status'); el.textContent = t; el.className = cls || ''; };
+
+/* ---------- 载入清单（拖入/选择=整组替换，对齐平台收件语义） ---------- */
+const mkItem = async (name, blob) => {
+  const data = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(blob); });
+  const url = URL.createObjectURL(blob);
+  const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('图片解码失败')); im.src = url; });
+  return { name, data, img, w: img.naturalWidth, h: img.naturalHeight };
+};
+const setItems = (items) => {
+  st.items = items; st.outs = items.map(() => null); st.report = null; st.cur = 0;
+  zoom.b = { fit: true, n: 1, grid: zoom.b.grid }; zoom.a = { fit: true, n: 1, grid: zoom.a.grid };
+  $('#go').disabled = !items.length;
+  renderInbox(); renderAll();
+  setStatus(items.length ? `● 已收 ${items.length} 件——参数默认即可，点「▶ 开始处理」` : '● 待载入——把 PNG 拖进左栏，或点击左栏选取');
+};
+const addFiles = async (list) => {
+  const items = [];
+  for (const f of list) {
+    if (!/\.png$/i.test(f.name)) { setStatus(`跳过非 PNG：${f.name}`, 'err'); continue; }
+    try { items.push(await mkItem(f.name, f)); } catch (e) { setStatus(`${f.name}：${e.message}`, 'err'); }
+  }
+  if (items.length) setItems(items);
+};
+$('#fpick').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
+const stageEl = $('#stage');
+['dragenter', 'dragover'].forEach((t) => stageEl.addEventListener(t, (e) => { e.preventDefault(); $('#half-b').classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => stageEl.addEventListener(t, (e) => { e.preventDefault(); if (t === 'dragleave' && e.target.closest?.('#stage')) return; $('#half-b').classList.remove('over'); }));
+stageEl.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => e.preventDefault());
+$('#body-b').addEventListener('click', (e) => { if (e.target.closest('.drophint')) $('#fpick').click(); });
+$('#demo').onclick = async () => {
+  const items = [];
+  for (const n of ['sample-1.png', 'sample-2.png']) {
+    const r = await fetch(`/samples/${n}`);
+    if (r.ok) { try { items.push(await mkItem(n, await r.blob())); } catch {} }
+  }
+  if (items.length) { setItems(items); setStatus(`● 已载入 ${items.length} 张示例图——点「▶ 开始处理」`); }
+  else setStatus('示例图不存在', 'err');
+};
+
+/* ---------- 处理 ---------- */
+$('#go').onclick = async () => {
+  if (!st.items.length) return;
+  saveParams();
+  const pal = $('#p-palette').files[0];
+  let palette = null;
+  if (pal) palette = { name: pal.name, data: await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(pal); }) };
+  $('#go').disabled = true;
+  setStatus(`◐ 运行中…… ${st.items.length} 件`, 'run');
+  try {
+    const r = await fetch('/api/process', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        files: st.items.map((it) => ({ name: it.name, data: it.data })), palette,
+        params: { size: $('#p-size').value, colors: $('#p-colors').value, scale: $('#p-scale').value, alpha: $('#p-alpha').value },
+      }),
+    });
+    const j = await r.json();
+    if (j.error) { setStatus(`失败：${j.error}`, 'err'); return; }
+    st.report = j.report;
+    const byName = new Map((j.files || []).map((f) => [f.name, f.base64]));
+    st.outs = await Promise.all(st.items.map(async (it) => {
+      const o = j.report.outputs.find((x) => x.name === it.name);
+      if (!o) { const f = j.report.failures.find((x) => x.name === it.name); return { ok: false, error: f?.error || '无结果' }; }
+      const b64 = byName.get(o.outName);
+      const img = await new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.src = `data:image/png;base64,${b64}`; }); // 等 onload，否则 drawImage 静默空白
+      return { ok: true, o, img, b64 };
+    }));
+    st.cur = 0; st.footOpen = { b: false, a: false };
+    renderAll();
+    const { ok, failed } = j.report.summary;
+    setStatus(`● 完成 ${ok}/${j.report.summary.total}（${j.report.savedDir ? `留档 ${j.report.savedDir}/` : ''}）${failed ? ` · 失败 ${failed} 件（见信息层）` : ''}`, failed ? 'err' : 'ok');
+  } catch (e) {
+    setStatus(`请求失败：${e.message}（服务是否还在运行？）`, 'err');
+  } finally { $('#go').disabled = false; }
+};
+
+/* ---------- 渲染 ---------- */
+const unitOf = (o) => (o.grid.size || 1) / (o.scale || 1); // 每输出像素=多少原图像素
+const natOf = (side, o, it) => side === 'b'
+  ? { w: it.w, h: it.h }
+  : { w: o.out.w * unitOf(o), h: o.out.h * unitOf(o) }; // 统一到原图像素：×N 两边等大
+
+function renderAll() {
+  renderHeads(); renderBody('b'); renderBody('a'); renderFoot('b'); renderFoot('a');
+}
+function renderHeads() {
+  const n = st.items.length, i = st.cur;
+  const pager = n > 1 ? `<button data-pg="-1" ${i <= 0 ? 'disabled' : ''}>‹</button><span>${i + 1}/${n}</span><button data-pg="1" ${i >= n - 1 ? 'disabled' : ''}>›</button>` : '';
+  $('#pg-b').innerHTML = pager; $('#pg-a').innerHTML = pager;
+  const it = st.items[i];
+  $('#hn-b').textContent = it ? it.name : '拖入或点击选取';
+  const out = st.outs[i];
+  $('#hn-a').textContent = !it ? '—' : st.outs.some(Boolean) ? (out?.ok ? out.o.outName : out && !out.ok ? '本件失败' : '待处理') : '待处理';
+  for (const side of ['b', 'a']) {
+    const z = zoom[side];
+    $('#zb-' + side).innerHTML = `
+      <button data-z="out" data-side="${side}">−</button>
+      <span class="zn" id="zn-${side}"></span>
+      <button data-z="in" data-side="${side}">＋</button>
+      <button data-z="fit" data-side="${side}" class="${z.fit ? 'active' : ''}">适应</button>
+      <label><input type="checkbox" data-grid="${side}" ${z.grid ? 'checked' : ''}>像素网格</label>`;
+  }
+}
+function fitScaleOf() {
+  const it = st.items[st.cur]; if (!it) return 1;
+  const vb = $('#body-b').getBoundingClientRect(), va = $('#body-a').getBoundingClientRect();
+  let m = Math.min((vb.width - 30) / it.w, (vb.height - 30) / it.h);
+  const out = st.outs[curOk()];
+  if (out?.ok) { const nat = natOf('a', out.o, it); m = Math.min(m, (va.width - 30) / nat.w, (va.height - 30) / nat.h); }
+  return Math.max(0.05, m);
+}
+const curOk = () => Math.min(st.cur, Math.max(0, st.items.length - 1));
+function renderBody(side) {
+  const body = $(`#body-${side}`), it = st.items[st.cur];
+  if (!it) {
+    body.innerHTML = side === 'b'
+      ? `<div class="drophint"><div style="font-size:14.5px;color:var(--ink);">把 PNG 拖到这里</div><div>或</div><div><button class="linkish" id="pick2">点击选取文件</button> · <button class="linkish" id="demo2">载入示例图</button></div></div>`
+      : `<div class="pempty">处理后的结果将显示在这里</div>`;
+    body.querySelector('#pick2')?.addEventListener('click', () => $('#fpick').click());
+    body.querySelector('#demo2')?.addEventListener('click', () => $('#demo').click());
+    return;
+  }
+  const out = st.outs[st.cur];
+  if (side === 'a' && (!out || !out.ok)) {
+    body.innerHTML = out && !out.ok
+      ? `<div class="pempty fail">本件失败：${esc(out.error)}</div>`
+      : `<div class="pempty">▶ 开始处理后，完美像素结果显示在这里</div>`;
+    return;
+  }
+  // 适应倍率两栏联动（contain 最小值），×N=每原图像素 N 屏幕像素
+  fitN = fitScaleOf();
+  const z = zoom[side];
+  const n = z.fit ? fitN : z.n;
+  const img = side === 'b' ? it.img : out.img;
+  const nat = natOf(side, out?.ok ? out.o : { grid: { size: 1 }, scale: 1 }, it);
+  const dw = Math.max(1, Math.round(nat.w * n)), dh = Math.max(1, Math.round(nat.h * n));
+  body.innerHTML = '';
+  const cv = document.createElement('canvas');
+  cv.className = 'img'; cv.width = dw; cv.height = dh;
+  cv.style.width = dw + 'px'; cv.style.height = dh + 'px';
+  body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, 0, dw, dh);
+  // 像素网格：处理前=识别网格（步长 size×n、相位 ox×n）；处理后=每输出像素（步长 unit×n）
+  if (z.grid) {
+    const o = out?.ok ? out.o : null;
+    const step = side === 'b' ? (o ? o.grid.size : 1) * n : (o ? unitOf(o) : 1) * n;
+    if (step >= 3) {
+      const off0 = side === 'b' && o ? ((o.grid.ox % o.grid.size) * n) % step : 0;
+      const off0y = side === 'b' && o ? ((o.grid.oy % o.grid.size) * n) % step : 0;
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = off0; x <= dw; x += step) { ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, dh); }
+      for (let y = off0y; y <= dh; y += step) { ctx.moveTo(0, Math.round(y) + .5); ctx.lineTo(dw, Math.round(y) + .5); }
+      ctx.stroke();
+    }
+  }
+  $(`#zn-${side}`).textContent = z.fit ? `适应×${n >= 10 ? Math.round(n) : n.toFixed(1)}` : `×${n}`;
+  $(`#zb-${side}`).querySelector('[data-z="fit"]').classList.toggle('active', z.fit);
+}
+function renderFoot(side) {
+  const foot = $(`#foot-${side}`), it = st.items[st.cur];
+  if (!it) { foot.innerHTML = ''; return; }
+  const out = st.outs[st.cur], open = st.footOpen[side];
+  const o = out?.ok ? out.o : null;
+  let r1, r2;
+  if (side === 'b') {
+    r1 = `<span class="name grow">${esc(it.name)}</span><span>${it.w}×${it.h}</span>`;
+    r2 = o ? `<span>网格 ${o.grid.size}px[${esc(o.grid.mode)}]@(${o.grid.ox},${o.grid.oy}) · ${o.cells.x}×${o.cells.y} 格 · 跨块 ${o.splitCells}</span>` : `<span>${st.outs.some(Boolean) ? '' : '待处理'}</span>`;
+  } else if (o) {
+    r1 = `<span class="name grow">${esc(o.outName)}</span><a class="act" download="${esc(o.outName)}" href="data:image/png;base64,${out.b64}">⬇ 下载</a><span>${o.out.w}×${o.out.h}</span>`;
+    r2 = `<span>网格 ${o.grid.size}px[${esc(o.grid.mode)}] · ${o.cells.x}×${o.cells.y} 格 · 调色板 ${esc(o.paletteMode)}:${o.paletteColors} 色 · ${o.ms}ms</span>`;
+  } else {
+    r1 = `<span class="name grow">${esc(it.name)}</span>`;
+    r2 = `<span>${out && !out.ok ? `<span style="color:#a33;">失败：${esc(out.error)}</span>` : '待处理'}</span>`;
+  }
+  foot.className = `half-foot${open ? ' open' : ''}`;
+  foot.innerHTML = `<div class="frow">${r1}<button class="act more" data-more="${side}">${open ? '收起' : '更多'}</button></div><div class="frow">${r2}</div>`
+    + (open ? `<div class="fextra"><pre>${esc(JSON.stringify(o ?? out ?? { name: it.name }, null, 2))}</pre>${st.report ? `<pre>${esc(JSON.stringify(st.report, null, 2))}</pre>` : ''}</div>` : '');
+}
+const renderInbox = () => {
+  $('#inbox').innerHTML = st.items.length
+    ? `输入 ${st.items.length} 件：` + st.items.map((it, i) => `<span class="chip"><span>${esc(it.name)}</span><a data-rm="${i}" title="移除">✕</a></span>`).join('')
+    : '';
+};
+
+/* ---------- 事件（委托） ---------- */
+$('#stage').addEventListener('click', (e) => {
+  const pg = e.target?.dataset?.pg;
+  if (pg) { st.cur = Math.min(st.items.length - 1, Math.max(0, st.cur + Number(pg))); return renderAll(); }
+  const more = e.target?.dataset?.more;
+  if (more) { st.footOpen[more] = !st.footOpen[more]; return renderFoot(more); }
+  const z = e.target?.dataset?.z;
+  if (z) {
+    const side = e.target.dataset.side, zs = zoom[side];
+    if (z === 'fit') { zs.fit = true; zs._init = false; }
+    else if (z === 'in') {
+      if (zs.fit) { zs.n = ZL.find((k) => k > fitN) ?? ZL[ZL.length - 1]; zs.fit = false; } // ＋从适应取第一个更大的档
+      else { const i = ZL.indexOf(zs.n); zs.n = ZL[Math.min(ZL.length - 1, (i < 0 ? 0 : i) + 1)]; }
+    }
+    else if (z === 'out') { // −不比适应小：回适应
+      if (zs.fit) return;
+      const i = ZL.indexOf(zs.n); const prev = i > 0 ? ZL[i - 1] : null;
+      if (prev == null || prev <= fitN) zs.fit = true; else zs.n = prev;
+    }
+    return renderHeads(), renderBody('b'), renderBody('a'); // heads 先重建骨架，body 再填比例标签（顺序反了标签会被清空）
+  }
+});
+$('#stage').addEventListener('change', (e) => {
+  const g = e.target?.dataset?.grid;
+  if (g) { zoom[g].grid = e.target.checked; renderBody(g); }
+});
+$('#inbox').addEventListener('click', (e) => {
+  const i = e.target?.dataset?.rm;
+  if (i != null) { const items = st.items.slice(); items.splice(Number(i), 1); setItems(items); }
+});
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  $('#cfgp').style.display = b.dataset.tab === 'params' ? 'grid' : 'none';
+  $('#doc').style.display = b.dataset.tab === 'doc' ? 'grid' : 'none';
+});
+
+/* ---------- 两栏占比分隔条（窗内通高细线；pointer 捕获；双击复位） ---------- */
+{
+  const bar = $('#vsplit-ba'), halfB = $('#half-b'), stg = $('#stage');
+  const refit = () => { if (zoom.b.fit || zoom.a.fit) { renderBody('b'); renderBody('a'); } };
+  const apply = (pct) => { halfB.style.width = pct + '%'; refit(); };
+  apply(Math.min(80, Math.max(20, Number(localStorage.getItem('pp-split-ba')) || 50)));
+  let dragging = false;
+  bar.addEventListener('pointerdown', (e) => { dragging = true; bar.setPointerCapture(e.pointerId); bar.classList.add('drag'); });
+  bar.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const r = stg.getBoundingClientRect(); // 被控栏（处理前）在条左侧→占比=直接按指针位置，不镜像
+    apply(Math.min(80, Math.max(20, ((e.clientX - r.left) / r.width) * 100)));
+  });
+  const done = () => {
+    if (!dragging) return;
+    dragging = false; bar.classList.remove('drag');
+    localStorage.setItem('pp-split-ba', String(parseFloat(halfB.style.width) || 50));
+  };
+  bar.addEventListener('pointerup', done);
+  bar.addEventListener('pointercancel', done);
+  bar.addEventListener('dblclick', () => { apply(50); localStorage.setItem('pp-split-ba', '50'); });
+}
+
+/* ---------- 配置栏宽度（pointer 捕获；配置栏在条右侧→位移镜像） ---------- */
+{
+  const bar = $('#vsplit'), cfg = $('#cfg');
+  cfg.style.width = (localStorage.getItem('pp-cfgw') || 270) + 'px';
+  let w0 = 0, x0 = 0;
+  bar.addEventListener('pointerdown', (e) => {
+    w0 = cfg.getBoundingClientRect().width; x0 = e.clientX;
+    bar.setPointerCapture(e.pointerId); bar.classList.add('drag');
+  });
+  bar.addEventListener('pointermove', (e) => {
+    if (!bar.classList.contains('drag')) return;
+    const w = Math.min(520, Math.max(180, w0 + (x0 - e.clientX))); // 镜像：配置栏在右侧，往左拖=加宽
+    cfg.style.width = w + 'px';
+  });
+  const done = () => { if (bar.classList.contains('drag')) { bar.classList.remove('drag'); localStorage.setItem('pp-cfgw', String(cfg.getBoundingClientRect().width)); } };
+  bar.addEventListener('pointerup', done);
+  bar.addEventListener('pointercancel', done);
+}
+
+/* ---------- 窗口变化：适应态重算 ---------- */
+let rT;
+window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (zoom.b.fit || zoom.a.fit) { renderBody('b'); renderBody('a'); } }, 120); });
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+source: three.js MIT examples/webgpu_lights_clustered
+mode: official
+date: 2026-11-18
+sizeKB: 12
+license: unknown

@@ -1,0 +1,17 @@
+# 资源档案 · 逐层自描述（自研资产）
+id: pixel-perfect-kit
+type: asset
+category: 美术与音景
+tags: [自研, 图像工具, 零依赖]
+version: "2026-11-15"
+source:
+  origin: 本地旧仓 XX_MiniGame（自研，续412–503）
+  url: 无（自研资产，本地旧仓拷贝）
+  license: 自有
+location: Origin/像素图完美化-旧仓（实体，自研旧仓拷贝）
+used_by: [OS/App/pixel-perfect]
+meaning: |
+  像素图完美化工具的本体来源：PNG 编解码 + 五步算法（网格识别/主色吸附/调色板量化/
+  去抗锯齿/整数倍导出），468 行单文件零依赖。
+upgrade:
+  upstream_watch: []

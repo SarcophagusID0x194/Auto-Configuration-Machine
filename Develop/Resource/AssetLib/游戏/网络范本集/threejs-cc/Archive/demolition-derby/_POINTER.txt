@@ -1,0 +1,5 @@
+pointer: 全指针化（2026-11-18 终版拍板：不保留代码，分析文档+网址足够）
+url: https://github.com/drcollect/demolition-derby
+license: MIT License  Copyright (c) 2026 Patrick Hable  Permission is hereby granted, free of charge, to any person obtaining a c
+sizeKB(清洗后): 9492
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/drcollect/demolition-derby（跟 Run 走）

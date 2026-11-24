@@ -1,0 +1,17 @@
+# 文件夹档案 · Develop/Resource（中央资源库）
+group: resources
+meaning: >
+  长期收藏的网络资源库（逐层自描述，无中央登记表）：
+  双重身份 = 开发的拷贝源 + 「网络资源库」App 的数据源（App 只读）。
+  每份资源一个目录 = 资源 id：meta.yaml（资源档案：意义/来源/升级）+
+  Origin/（原始资源实体，pristine 不手改；未本地化的留空标 pending）+
+  Icon/（展示面：icon + tags.yaml + intro.md ≤3 句 + page.html 抓重点）+
+  Study/（拓展学习：对原始资源的学习/分析/心得，只增不改）。
+  收录机制与 AI 提示词见 画像/11-资源收录规范。
+  单份原则（2026-11-17）：本源一份使用靠拷贝——实体唯一份在本库 Origin/，
+  晋级时从 0-调研/快照 MOVE 而来（原位留指针）；Icon 页面信息源 = 2-资料整理 的整理条目。
+source:
+  kind: original
+upgrade:
+  upstream_watch:
+    - { note: "各资源回访节奏在各自 meta.yaml 的 upgrade.upstream_watch", last_checked: "2026-11-15", watch: monthly }

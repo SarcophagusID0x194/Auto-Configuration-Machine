@@ -1,0 +1,26 @@
+# 模块档案 · 小游戏开发流（M1 首个 flow 型 App：flow.yaml 真源 schema 的第一个实例）
+id: minigame-develop-flow
+name: 小游戏开发流
+layer: L2-应用层
+type: flow                      # flow 型：有 flow.yaml 编排真源；tool 型无（见 pixel-perfect）
+status: work                    # 首版已可用（2026-11-15）：六段产线 + 板载 bot 全链真执行 + 人工验收/驳回返工闭环
+meaning: |
+  一条「策划 → 并行制作（程序 ∥ 美术）→ 整合打包 → 人工验收 → 发布/返工」的全自动
+  小游戏产线，按 bot 模式编排：每个岗位一个 bot——默认板载 workers（确定性脚本，
+  零成本稳定），发起向导也可把 AI 岗位绑到管家 OpenMausBot（任务书经管家代理下发、
+  产物按契约验收，大脑白名单 + 死脑降级链）。通信即文件：任务书 brief.md / 交付物 /
+  驳回原因都在 Runtime/tasks/minigame-develop-flow-RUN-<id>/WorkSpace/ 工作空间内
+  流转（工作空间内部布局由本 App 的 flow.yaml 产物契约定义，各 App 各不相同），
+  events.ndjson 是唯一事件与通信记录；验收是 needs-human 一等原语，驳回原因会变成
+  返工 bot 的输入，改参后重走 程序→美术→整合 闭环。最终产物 output/game.html 为单
+  文件可玩小游戏。
+entry: runner.mjs               # 流程执行器（控制台 spawn，detached，状态真源在 run 目录）
+source:
+  kind: original
+  note: 六段产线与岗位编制参考 ccgs-roles 三层工作室 + 本项目需求文档 flow 八要素；交互样式对齐 Develop/Shell/原型
+dev_log: Develop/App/minigame-develop-flow/DevLog/  # 改造记录与补丁（每次修改一份日期文档，只增不改；目录名与 OS/App 工作区严格一致）
+# assetCards 字段已退役（2026-11-20 集中货架删除；甄选走 scanProjectCards 扫 AssetLib 各项目 Cards/）
+skillLibs: Develop/App/Skills | OS/App/minigame-develop-flow/Skills | Develop/Resource/AssetLib/技能库 | Develop/Resource/AssetLib/游戏技能库   # 本地技能库索引源（S1 · 2026-11-19；ROOT 相对 | 分隔）：任务书注入技能索引（SKILL.md 自动提 name+desc，工具卡=点名精修层——00 标准第十二节；运行期只读）
+eyes: measure   # 长眼睛（v1.2.0 · 2026-11-23）：试玩员真开浏览器截帧——off 关 / measure 量数（零 token，默认）/ vision 看图（每单 ≤3 张，花 token）；发起向导可逐单覆盖（写进 run.yaml）
+upgrade:
+  upstream_watch: []

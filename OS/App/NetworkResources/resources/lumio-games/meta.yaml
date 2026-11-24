@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: lumio-games
+type: reference
+category: 项目结构化参考
+tags: [AI-native游戏,体素,Agent规矩书]
+version: "2026-10-27"
+source:
+  origin: GitHub LumioGames 组织 + lumiogames.cn + agent-plugins.org
+  url: https://github.com/LumioGames ｜ https://lumiogames.cn ｜ https://agent-plugins.org
+  license: 自有笔记｜上游归原作者
+location: Origin/（实体，知识档案）
+used_by: [AI-native 框架参考]
+meaning: |
+  LumioGames 组织知识档案：AI-native 游戏框架（体素/专用服务器/Agent 规矩书/BYOA/Agent Plugins 规范），组织月龄约两个月（2026-10-27 评估）。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

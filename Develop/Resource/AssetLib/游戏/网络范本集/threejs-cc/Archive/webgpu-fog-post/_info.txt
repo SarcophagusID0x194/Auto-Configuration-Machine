@@ -1,0 +1,5 @@
+source: three.js MIT examples/webgpu_postprocessing_fog
+mode: official
+date: 2026-11-18
+sizeKB: 20
+license: unknown

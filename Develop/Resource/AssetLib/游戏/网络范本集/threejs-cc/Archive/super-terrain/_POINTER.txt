@@ -1,0 +1,5 @@
+pointer: 指针 >100M（批处理期自动转，2026-11-18）
+url: https://github.com/vibe-stack/super-terrain
+license: unknown
+sizeKB(清洗后): 4
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/vibe-stack/super-terrain（跟 Run 走）

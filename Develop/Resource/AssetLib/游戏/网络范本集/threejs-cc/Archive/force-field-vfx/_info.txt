@@ -1,0 +1,5 @@
+source: github.com/lejrimostfa/force-field-vfx-threejs
+mode: clone
+date: 2026-11-18
+sizeKB: 148
+license: MIT License  Copyright (c) 2026 lejrimostfa  Permission is hereby granted, free of charge, to any person obtaining a cop

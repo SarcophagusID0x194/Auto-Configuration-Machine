@@ -1,0 +1,15 @@
+# 模块档案 · protocol
+id: protocol
+layer: L5-协议层
+status: planned
+meaning: |
+  对外系统调用面（OS:syscall）：MCP Server（固定公开工具表）+ CLI。
+  外部 agent 由此驱动本项目：技能发现/启动/状态/反馈/产物/人工请求。
+  遵循 OhMyGame outbound 三层一合同：server=能力、skill=工作流教学。
+source:
+  kind: original
+  note: 设计吸收 OhMyGame external-agents.md；SDK 用 @modelcontextprotocol/typescript-sdk
+upgrade:
+  upstream_watch:
+    - { repo: WhiteTowerAI/ohmygame, path: docs/external-agents.md, last_checked: "2026-11-14", watch: monthly }
+    - { repo: modelcontextprotocol/typescript-sdk, last_checked: "2026-11-14", watch: monthly }

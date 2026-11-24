@@ -1,0 +1,5 @@
+pointer: 性价比瘦身淘汰（2026-11-18），留网址
+url: https://github.com/brain-atlas/brain-atlas.github.io
+license: GNU AFFERO GENERAL PUBLIC LICENSE                        Version 3, 19 November 2007   Copyright (C)
+sizeKB(清洗后): 44152
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/brain-atlas/brain-atlas.github.io（跟 Run 走）

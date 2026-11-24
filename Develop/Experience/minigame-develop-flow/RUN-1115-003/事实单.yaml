@@ -1,0 +1,134 @@
+# 事实单 · RUN-1115-003（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1115-003
+title: 霓虹速蛇
+app: game-autoflow
+archive: minigame-develop-flow/runs/RUN-1115-003
+status: done
+verdict: accept
+round: 2
+started: "2026-11-15T15:13:09.256Z"
+finished: "2026-11-15T15:14:35.605Z"
+template: 贪吃蛇 · 经典街机
+difficulty: 简单
+inputs:
+  ref_game: ""
+  ref_art: ""
+  note: ""
+flow:
+  version: "1.0.0"
+  steps: 7
+  bots: 7
+steps:
+  - id: plan
+    name: 需求策划
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-15T15:13:09.257Z"
+    finished: "2026-11-15T15:13:09.309Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序模块
+    bot: 首席程序
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-15T15:14:14.560Z"
+    finished: "2026-11-15T15:14:14.617Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: art
+    name: 美术素材
+    bot: 美术官
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-15T15:14:14.561Z"
+    finished: "2026-11-15T15:14:14.620Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-15T15:14:14.620Z"
+    finished: "2026-11-15T15:14:14.678Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: done
+    attempts: 0
+    engine: human
+    started: ""
+    finished: "2026-11-15T15:14:35.463Z"
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-15T15:14:35.549Z"
+    finished: "2026-11-15T15:14:35.604Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工修正
+    bot: 修正手
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-15T15:14:14.505Z"
+    finished: "2026-11-15T15:14:14.558Z"
+    seconds: 0
+    retries: 0
+    error: ""
+retries: 0
+repairs: 0
+expanded:
+  []
+work: ""
+usage: ""
+tuning:
+  turns_me: 0
+  understand: 0
+  changes: 0
+  changed_ok: 0
+  debug_log_lines: 0
+  frames: 0
+  picks: 0
+reviews:
+  - round: 1
+    verdict: reject
+    at: "2026-11-15T15:14:14.452Z"
+    reason: 画面太暗了，换成亮一点的配色
+  - round: 2
+    verdict: accept
+    at: "2026-11-15T15:14:35.463Z"
+    reason: ""
+rework: ""
+repair: ""
+products:
+  game_html_kb: ""
+  asset_files: 0
+  manifests:
+
+  resource_objects:
+    []
+  docs:
+    []
+generated: "2026-11-23T09:13:52.734Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

@@ -1,0 +1,35 @@
+# 工具参数真源 · 像素图完美化
+# 与旧项目 XX_MiniGame/App/Tools/pixel-perfect/manifest.json 同源移植（2026-11-15，见采纳台账）
+# console 操作视图按本文件渲染表单；调度器 M1 运行时以此为参数契约
+accepts: [png]
+params:
+  - key: size
+    label: 网格像素
+    kind: select
+    options: [auto, 8, 16, 32, 64, 128]
+    default: auto
+    help: auto=自动识别（能量候选+强边界落位择优；识别不出→真像素小图 1:1/照片≈64 格）；也可手动固定吸附网格
+  - key: colors
+    label: 调色板色数
+    kind: select
+    options: ['0', 8, 16, 32, 64, 128, 256]
+    default: 128
+    help: 自动量化色数（0=不量化，保留每格主色原色）；传 palette 时忽略
+  - key: scale
+    label: 输出尺寸
+    kind: select
+    options: [orig, 1, 2, 4, 8]
+    default: orig
+    help: orig=与原图同尺寸（网格修正，推荐）；1=原格尺寸（真像素最小图）；2/4/8=整数倍最近邻放大
+  - key: alpha
+    label: alpha 阈值
+    kind: select
+    options: ['0', 32, 64, 128, 192, 255]
+    default: 128
+    help: 格子均值 alpha 低于此值判全透明（去抗锯齿杂边）
+  - key: palette
+    label: 调色板
+    kind: text
+    default: ''
+    adv: true
+    help: 可选：调色板文件路径（.png 取其不透明色集 / .json 取 [[r,g,b],…]）；空=按 colors 自动量化

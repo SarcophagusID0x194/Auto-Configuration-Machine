@@ -1,0 +1,5 @@
+pointer: 性价比瘦身淘汰（2026-11-18），留网址
+url: https://github.com/majidmanzarpour/threejs-talking-avatar
+license: Apache License                            Version 2.0, January 2004                         http://www.apache.org/licens
+sizeKB(清洗后): 29392
+复用方式: 点名后单仓重拉 git clone --depth 1 https://github.com/majidmanzarpour/threejs-talking-avatar（跟 Run 走）

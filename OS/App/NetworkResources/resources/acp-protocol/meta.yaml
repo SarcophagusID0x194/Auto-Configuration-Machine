@@ -1,0 +1,16 @@
+# 资源档案 · 逐层自描述
+id: acp-protocol
+type: reference
+category: 引擎与管家
+tags: [ACP,协议,工人连接器]
+version: "2026-10-19"
+source:
+  origin: agentclientprotocol.com + GitHub 组织（实测 API 核实）
+  url: https://agentclientprotocol.com/ ｜ https://github.com/agentclientprotocol/agent-client-protocol
+  license: 自有笔记｜原文归原作者
+location: Origin/（实体，知识档案）
+used_by: [协议面研究, driver-aggregate-cli 参考]
+meaning: |
+  Agent Client Protocol 知识档案：协议摘要、调研对比、本项目设计与更新指引——工人连接器第三形态（acp）的协议基础。
+upgrade:
+  upstream_watch: { note: "来源与回访节奏见 Origin 内档案与采纳台账", watch: manual, last_checked: "2026-11-15" }

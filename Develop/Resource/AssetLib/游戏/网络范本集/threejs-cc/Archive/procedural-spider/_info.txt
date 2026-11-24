@@ -1,0 +1,5 @@
+source: github.com/majidmanzarpour/threejs-procedural-spider
+mode: clone
+date: 2026-11-18
+sizeKB: 244
+license: MIT License  Copyright (c) 2026 Majid Manzarpour  Permission is hereby granted, free of charge, to any person obtaining

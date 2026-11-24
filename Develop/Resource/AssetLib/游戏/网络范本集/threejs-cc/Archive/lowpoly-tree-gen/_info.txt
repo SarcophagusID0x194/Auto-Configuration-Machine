@@ -1,0 +1,5 @@
+source: github.com/pajama-studio/lowpoly-tree-generator
+mode: clone
+date: 2026-11-18
+sizeKB: 196
+license: MIT License  Copyright (c) 2026 Rand Monster contributors  Permission is hereby granted, free of charge, to any person o

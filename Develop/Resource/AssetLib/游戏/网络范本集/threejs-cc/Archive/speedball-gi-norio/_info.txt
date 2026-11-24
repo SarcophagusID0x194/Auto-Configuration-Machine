@@ -1,0 +1,5 @@
+source: github.com/norio/speedball-gi
+mode: clone
+date: 2026-11-18
+sizeKB: 27880
+license: MIT License  Copyright (c) 2026 m3org Copyright (c) 2026 norio  Permission is hereby granted, free of charge, to any per

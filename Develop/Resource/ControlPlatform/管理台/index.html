@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资源整理 · 管理台</title>
+<style>
+:root{ --bd:#e5e7eb; --tx:#1f2328; --sub:#57606a; --ac:#2563eb; --bg:#f5f6f8; }
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.6 -apple-system,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;color:var(--tx);background:var(--bg)}
+header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;padding:0 16px;height:48px;background:#fff;border-bottom:1px solid var(--bd)}
+.brand{font-weight:600;font-size:14px}
+nav{display:flex;gap:4px}
+nav button{border:1px solid transparent;background:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--sub)}
+nav button.on{background:#eef4ff;color:var(--ac);font-weight:600}
+#search{margin-left:auto;width:200px;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;font-size:12px}
+.right{display:flex;align-items:center;gap:8px}
+#dirty{width:10px;height:10px;border-radius:50%;background:#d0d7de}
+#dirty.on{background:#f59e0b}
+button{font-size:12px}
+.b{padding:4px 12px;border:1px solid #d0d7de;border-radius:6px;background:#fff;cursor:pointer}
+.b.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.b.danger{color:#cf222e;border-color:#f0c8cd}
+main{padding:14px 16px 60px;max-width:1220px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:8px}
+.card h2 .add{margin-left:auto;font-size:12px;padding:1px 8px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--sub);font-size:12px;padding:4px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:5px 8px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+td.name{font-weight:500;white-space:nowrap}
+td.val{color:#3a424d}
+td.ops{text-align:right;white-space:nowrap}
+td.ops button{border:none;background:none;color:var(--ac);cursor:pointer;padding:2px 4px}
+td.ops button.warn{color:#9a6700;margin-right:6px}
+td.inlib{text-align:center}
+td.inlib input{cursor:pointer}
+td.size{white-space:nowrap;color:var(--sub)}
+td.size.s-mid{color:#9a6700}
+td.size.s-big{color:#cf222e;font-weight:600}
+td.star{color:#f0a020;letter-spacing:1px;white-space:nowrap}
+td.usedby{color:#3a424d;font-size:12px}
+.chip{display:inline-block;margin:1px 3px 1px 0;padding:0 8px;border:1px solid #d5d9de;border-radius:999px;background:#fff;cursor:pointer;font-size:12px;line-height:20px;user-select:none}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.chip.t{background:#eef2ff;border-color:#e0e7ff;color:#3730a3;cursor:default}
+tr.edit td{background:#fbfcff}
+.fgrid{display:grid;grid-template-columns:1.2fr .8fr .8fr .8fr;gap:8px;margin-bottom:8px}
+.fgrid label{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:2px}
+.fgrid label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--tx);padding-top:20px}
+.fgrid .full{grid-column:1/-1}
+.fgrid input,.fgrid select{padding:4px 6px;border:1px solid var(--bd);border-radius:6px;font-size:13px}
+.fgrid input:focus,.fgrid select:focus{outline:2px solid #cfe0ff;border-color:var(--ac)}
+.lbl{font-size:12px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;max-height:96px;overflow:auto;border:1px solid #eef0f2;border-radius:6px;padding:4px;background:#fff}
+.btns{display:flex;justify-content:flex-end;gap:8px}
+#app.err{padding:60px 20px;text-align:center;color:var(--sub)}
+.vocab{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.vocab input{padding:3px 8px;border:1px solid var(--bd);border-radius:6px;font-size:12px;width:120px}
+.vocab .b{padding:3px 10px}
+.vocab .chip .x{margin-left:4px;opacity:.55}
+.hint{color:var(--sub);font-size:12px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#24292f;color:#fff;padding:7px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99}
+#toast.show{opacity:1}
+#toast.err{background:#8a1c26}
+#overlay{position:fixed;inset:0;background:rgba(15,20,30,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+#overlay[hidden]{display:none}
+#report{background:#fff;border-radius:10px;max-width:640px;width:92%;max-height:76vh;overflow:auto;padding:18px 20px}
+#report h3{margin:0 0 10px;font-size:15px}
+#report td,#report th{font-size:12px}
+.new{color:#1a7f37}.ref{color:var(--ac)}.skip{color:var(--sub)}.err2{color:#cf222e}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:5px 16px;font-size:11px;color:#8b949e}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">资源整理 · 管理台</div>
+  <nav id="tabs">
+    <button data-tab="huangye" class="on">黄页</button>
+    <button data-tab="cibiao">词表</button>
+    <button data-tab="taizhang">台账</button>
+    <button data-tab="cards">游戏素材卡</button>
+  </nav>
+  <input id="search" placeholder="搜索条目 / 价值 / 技术…">
+  <div class="right">
+    <span id="dirty" title="未保存更改"></span>
+    <button class="b" id="reload">重载</button>
+    <button class="b" id="sync">刷新项目库</button>
+    <button class="b primary" id="save">保存</button>
+  </div>
+</header>
+<main id="app"><div class="err">加载中…</div></main>
+<footer>管理范围：黄页.md · 词表.yaml · 台账.md · 游戏素材卡（只读，卡随项目）；「刷新项目库」生成/刷新到 Develop/Resource/（手写内容不覆盖）；「删除原始」= 调研档永久删除（无废纸篓），Resource 不动</footer>
+<div id="toast"></div>
+<div id="overlay" hidden><div id="report"></div></div>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function hash32(s) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = (((h << 5) + h + s.charCodeAt(i)) >>> 0);
+  return h.toString(36);
+}
+
+const state = {
+  tab: 'huangye',
+  dirty: false,
+  editing: null,
+  headerNote: '',
+  sections: [],           // [{title, rows:[{name,rid,form,uses[],techs[],value,loc,badges[],inLib}]}]
+  reportRaw: null,
+  cibiao: {},
+  cibiaoOps: [],
+  tzHead: '', tzRows: [],
+  tzPending: [],          // 本次会话新追加的台账行（保存时走追加，不再整写台账）
+  hyHash: '',             // 加载时黄页指纹——保存前校验，防外部修改被覆盖
+  cards: null,            // 游戏素材卡货架（只读视图，/api/cards 实时扫）
+  cview: 'list',          // 卡页签视图：list 索引 | wall 卡墙（SVG 名片）
+  sizes: {}, // 'si:ri' -> {research, resource}（派生数据，不落盘）
+};
+
+/* ---------- 解析：黄页（7 列，兼容旧 6 列） ---------- */
+function rowFromCells(c) {
+  const loc = (c[5] || '').split('·').map((s) => s.trim()).filter(Boolean);
+  const list = (s) => (s && s !== '—') ? s.split(/[,，]/).map((x) => x.trim()).filter(Boolean) : [];
+  const inLib = c.length >= 7 && c[6] === '✓';
+  const star = c.length >= 8 ? (c[7].match(/★/g) || []).length : 0;
+  return { name: c[0] === '—' ? '' : (c[0] || ''), rid: '', form: (c[1] === '—' ? '' : c[1]) || '', uses: list(c[2]), techs: list(c[3]), value: (c[4] === '—' ? '' : c[4]) || '', loc: loc[0] || '调研库', badges: loc.slice(1), inLib, star };
+}
+function parseHuangye(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  let i = 0; const head = [];
+  while (i < lines.length && !/^## /.test(lines[i])) head.push(lines[i++]);
+  const sections = []; let reportRaw = null;
+  while (i < lines.length) {
+    const m = lines[i].match(/^## (.+)$/);
+    const title = m ? m[1].trim() : lines[i];
+    let j = i + 1; const body = [];
+    while (j < lines.length && !/^## /.test(lines[j])) body.push(lines[j++]);
+    if (/^综合报告/.test(title)) {
+      reportRaw = { title, body: body.join('\n').replace(/\s+$/, '') };
+    } else {
+      const rows = [];
+      for (const line of body) {
+        if (!line.startsWith('|')) continue;
+        const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+        if (cells.length < 6 || cells[0] === '条目' || /^-+$/.test(cells[0])) continue;
+        rows.push(rowFromCells(cells));
+      }
+      sections.push({ title, rows });
+    }
+    i = j;
+  }
+  state.headerNote = head.join('\n').replace(/\s+$/, '');
+  state.sections = sections;
+  state.reportRaw = reportRaw;
+}
+function rowToText(r) {
+  const cl = (s) => String(s == null ? '' : s).replace(/\|/g, '／').trim();
+  const loc = [r.loc || '调研库'].concat(r.badges || []).join('·');
+  return `| ${cl(r.name) || '—'} | ${cl(r.form) || '—'} | ${r.uses.length ? cl(r.uses.join(', ')) : '—'} | ${r.techs.length ? cl(r.techs.join(', ')) : '—'} | ${cl(r.value) || '—'} | ${cl(loc)} | ${r.inLib ? '✓' : ''} | ${'★'.repeat(r.star || 0)} |`;
+}
+function serializeHuangye() {
+  const parts = [state.headerNote];
+  for (const s of state.sections) {
+    const body = ['| 条目 | 形态 | 用途 | 技术 | 一句话价值 | 位置 | 入库 | ★ |', '|---|---|---|---|---|---|---|---|']
+      .concat(s.rows.map(rowToText)).join('\n');
+    parts.push(`## ${s.title}\n\n${body}`);
+  }
+  if (state.reportRaw) parts.push(`## ${state.reportRaw.title}\n${state.reportRaw.body}`);
+  return parts.join('\n\n') + '\n';
+}
+
+/* ---------- 解析：词表 / 台账 ---------- */
+function parseCibiao(text) {
+  const dims = {}; let cur = null;
+  for (const line of text.split('\n')) {
+    const dm = line.match(/^([A-Za-z_]+)\s*:/);
+    if (dm) { cur = dm[1]; if (!dims[cur]) dims[cur] = []; continue; }
+    const vm = line.match(/^\s+-\s+(.+)$/);
+    if (vm && cur) { const v = vm[1].split('#')[0].trim(); if (v) dims[cur].push(v); }
+  }
+  state.cibiao = dims; state.cibiaoOps = [];
+}
+function parseTaizhang(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  let i = 0; const head = [];
+  while (i < lines.length && !lines[i].startsWith('|')) head.push(lines[i++]);
+  const headerRow = lines[i++] || ''; const sepRow = lines[i++] || '';
+  const rows = [];
+  while (i < lines.length) {
+    const line = lines[i++];
+    if (!line.startsWith('|')) continue;
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (cells.length >= 4 && cells[0] !== '日期') rows.push(cells.slice(0, 4));
+  }
+  state.tzHead = head.concat([headerRow, sepRow]).join('\n').replace(/\n+$/, '');
+  state.tzRows = rows;
+}
+function serializeTaizhang() {
+  return state.tzHead + '\n' + state.tzRows.map((r) => '| ' + r.map((c) => String(c).replace(/\|/g, '／')).join(' | ') + ' |').join('\n') + '\n';
+}
+
+/* ---------- 渲染 ---------- */
+function render() {
+  if (state.tab === 'huangye') renderHuangye();
+  else if (state.tab === 'cibiao') renderCibiao();
+  else if (state.tab === 'cards') renderCards();
+  else renderTaizhang();
+  const showSearch = state.tab === 'huangye' || state.tab === 'cards';
+  $('#search').style.display = showSearch ? '' : 'none';
+  $('#search').placeholder = state.tab === 'cards' ? '搜索素材卡 / 来源 / 技术…' : '搜索条目 / 价值 / 技术…';
+}
+function hit(r, q) {
+  return [r.name, r.value, r.form, r.loc, r.uses.join(' '), r.techs.join(' ')].join(' ').toLowerCase().includes(q);
+}
+function fmtSize(n) {
+  if (n == null) return '—';
+  if (n < 1024) return n + 'B';
+  if (n < 1048576) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + 'K';
+  if (n < 1073741824) return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + 'M';
+  return (n / 1073741824).toFixed(2) + 'G';
+}
+function sizeCell(si, ri) {
+  const s = state.sizes[si + ':' + ri];
+  if (!s || (s.research == null && s.resource == null)) return '<td class="size">—</td>';
+  const total = (s.research || 0) + (s.resource || 0);
+  const cls = total > 104857600 ? 's-big' : total > 10485760 ? 's-mid' : '';
+  const title = [
+    s.research != null ? '调研库 ' + fmtSize(s.research) : null,
+    s.resource != null ? '资源库 ' + fmtSize(s.resource) : null,
+  ].filter(Boolean).join(' · ');
+  return `<td class="size ${cls}" title="${esc(title)}">${fmtSize(total)}</td>`;
+}
+function rowView(si, ri) {
+  const r = state.sections[si].rows[ri];
+  const sz = state.sizes[si + ':' + ri];
+  const techs = r.techs.map((t) => `<span class="chip t">${esc(t)}</span>`).join('');
+  return `<tr>
+    <td class="inlib"><input type="checkbox" title="入项目库" data-lib="${si}:${ri}"${r.inLib ? ' checked' : ''}></td>
+    <td class="name">${esc(r.name) || '—'}</td><td class="star">${r.star ? '★'.repeat(r.star) : ''}</td><td>${esc(r.form) || '—'}</td>
+    <td>${esc(r.uses.join('、')) || '—'}</td><td>${techs || '—'}</td>
+    <td class="val">${esc(r.value) || '—'}</td>
+    <td>${esc([r.loc].concat(r.badges).join('·'))}</td>
+    ${sizeCell(si, ri)}
+    <td class="usedby" title="被哪些 App 引用（Resource meta.used_by）">${sz && sz.usedBy && sz.usedBy.length ? esc(sz.usedBy.join('、')) : '—'}</td>
+    <td class="ops"><button data-detail="${si}:${ri}">详情</button><button class="warn" data-delorig="${si}:${ri}">删除原始</button><button data-edit="${si}:${ri}">编辑</button></td></tr>`;
+}
+function chipGroup(containerId, dim, selected, max) {
+  const vals = state.cibiao[dim] || [];
+  const names = { 'e-uses': '用途（最多 2）', 'e-techs': '技术轴（可多选）', 'e-badges': '徽标（事实标记）' };
+  return `<div class="full"><span class="lbl">${names[containerId]}</span>
+    <div class="chips" id="${containerId}"${max ? ` data-max="${max}"` : ''}>
+    ${vals.map((v) => `<button type="button" class="chip${selected.includes(v) ? ' on' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+    </div></div>`;
+}
+function rowEdit(si, ri) {
+  const r = state.sections[si].rows[ri];
+  const formOpts = [''].concat(state.cibiao.form || []).map((v) => `<option value="${esc(v)}"${r.form === v ? ' selected' : ''}>${esc(v) || '—'}</option>`).join('');
+  const locOpts = ['调研库', '资源库', '雷达'].map((v) => `<option${r.loc === v ? ' selected' : ''}>${v}</option>`).join('');
+  return `<tr class="edit"><td colspan="11">
+    <div class="fgrid">
+      <label>条目<input id="e-name" value="${esc(r.name)}" placeholder="资源名"></label>
+      <label>形态<select id="e-form">${formOpts}</select></label>
+      <label>位置<select id="e-loc">${locOpts}</select></label>
+      <label>星标（重要性）<select id="e-star">${[0, 1, 2, 3, 4, 5].map((n) => `<option value="${n}"${(r.star || 0) === n ? ' selected' : ''}>${n ? '★'.repeat(n) : '无'}</option>`).join('')}</select></label>
+      <label>库 id（入库用，可空自动生成）<input id="e-rid" value="${esc(r.rid)}" placeholder="如 my-resource"></label>
+      <label class="ck"><input type="checkbox" id="e-inlib"${r.inLib ? ' checked' : ''}>入项目库</label>
+      <label class="full">一句话价值<input id="e-value" value="${esc(r.value)}" placeholder="是什么 + 对我们哪个零件有用"></label>
+      ${chipGroup('e-uses', 'use', r.uses, 2)}
+      ${chipGroup('e-techs', 'tech', r.techs, 0)}
+      ${chipGroup('e-badges', 'badge', r.badges, 0)}
+    </div>
+    <div class="btns">
+      <button class="b danger" data-del="${si}:${ri}">删除条目</button>
+      <button class="b" data-cancel="1">取消</button>
+      <button class="b primary" data-ok="${si}:${ri}">完成</button>
+    </div></td></tr>`;
+}
+function renderHuangye() {
+  const q = ($('#search').value || '').trim().toLowerCase();
+  let html = '';
+  state.sections.forEach((s, si) => {
+    const idx = s.rows.map((r, ri) => ({ r, ri })).filter(({ r }) => !q || hit(r, q));
+    if (q && !idx.length) return;
+    html += `<section class="card"><h2>${esc(s.title)}<button class="b add" data-add="${si}">＋ 新增条目</button></h2>
+      <table><thead><tr><th style="width:4%">入库</th><th style="width:12%">条目</th><th style="width:5%">★</th><th style="width:6%">形态</th><th style="width:8%">用途</th><th style="width:15%">技术</th><th>一句话价值</th><th style="width:7%">位置</th><th style="width:5%">大小</th><th style="width:7%">引用</th><th style="width:8%"></th></tr></thead><tbody>`;
+    for (const { ri } of idx) {
+      html += (state.editing && state.editing.si === si && state.editing.ri === ri) ? rowEdit(si, ri) : rowView(si, ri);
+    }
+    html += '</tbody></table></section>';
+  });
+  if (state.reportRaw) html += `<section class="card"><h2>${esc(state.reportRaw.title)}</h2><span class="hint">报告类条目为只读，如需调整请编辑黄页.md</span></section>`;
+  $('#app').innerHTML = html;
+}
+function renderCibiao() {
+  const labels = { category: '分类（单选）', form: '形态（单选）', use: '用途（1–2）', tech: '技术轴（多选）', badge: '徽标（事实）' };
+  let html = '';
+  for (const dim of ['category', 'form', 'use', 'tech', 'badge']) {
+    const vals = state.cibiao[dim] || [];
+    html += `<section class="card"><h2>${labels[dim]}<span class="hint" style="margin-left:8px">${vals.length} 值</span></h2>
+      <div class="vocab">
+        ${vals.map((v) => `<span class="chip t" data-vdel="${dim}" data-v="${esc(v)}">${esc(v)}<span class="x" title="删除">✕</span></span>`).join('')}
+        <input placeholder="新值" data-vnew="${dim}">
+        <button class="b" data-vadd="${dim}">添加</button>
+      </div></section>`;
+  }
+  html += `<section class="card"><span class="hint">规则：值先登记再使用；删除被引用的值不影响黄页内容。改动需点右上角保存。</span></section>`;
+  $('#app').innerHTML = html;
+}
+function renderTaizhang() {
+  const today = new Date().toISOString().slice(0, 10);
+  let html = `<section class="card"><h2>拍板记录簿（只增）</h2>
+    <table><thead><tr><th style="width:9%">日期</th><th style="width:22%">事项</th><th>决定</th><th style="width:22%">执行</th></tr></thead><tbody>`;
+  for (const r of state.tzRows) html += `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`;
+  html += `</tbody></table></section>
+  <section class="card"><h2>追加一行</h2><div class="fgrid">
+    <label>日期<input id="t-date" value="${today}"></label>
+    <label>事项<input id="t-matter" placeholder="拍板了什么"></label>
+    <label>执行<input id="t-exec" placeholder="落到哪"></label>
+    <label class="full">决定<input id="t-decide" placeholder="决定内容"></label>
+  </div><div class="btns"><button class="b primary" data-tzadd="1">追加</button></div></section>`;
+  $('#app').innerHTML = html;
+}
+
+/* ---------- 游戏素材卡（货架只读视图） ---------- */
+function renderCards() {
+  const cards = state.cards || [];
+  const q = $('#search').value.trim().toLowerCase();
+  const byType = new Map();
+  for (const c of cards) {
+    const hay = [c.id, c.type, c.source, c.status, (c.tech || []).join(' '), c.brief].join(' ').toLowerCase();
+    if (q && !hay.includes(q)) continue;
+    if (!byType.has(c.type)) byType.set(c.type, []);
+    byType.get(c.type).push(c);
+  }
+  let html = '<section class="card"><h2>素材卡索引 <span class="hint">' + cards.length + ' 张 · AssetLib 各实体 Cards/（v3 卡随实体） · 只读（出卡/晋升走 asset-carding 技能）</span>'
+    + '<button class="b" data-cview="list" style="margin-left:10px' + (state.cview !== 'wall' ? ';font-weight:700' : '') + '">索引</button>'
+    + '<button class="b" data-cview="wall" style="margin-left:6px' + (state.cview === 'wall' ? ';font-weight:700' : '') + '">卡墙</button></h2>';
+  if (!byType.size) html += '<p class="hint">无匹配卡片</p>';
+  if (state.cview === 'wall') {
+    /* 卡墙：每卡一张 SVG 名片（真源=同名 .md，点击看全文） */
+    for (const [type, list] of byType) {
+      html += '<h3 style="margin:14px 0 6px">' + esc(type) + ' <span class="hint">' + list.length + '</span></h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">';
+      for (const c of list) {
+        if (!c.file) continue;
+        const svgPath = /(^|\/)真源\./.test(c.file) ? c.file.replace(/(^|\/)真源\.[^.]*$/, '$1card.svg') : c.file.replace(/\.md$/, '.svg');
+        html += '<img data-card="' + esc(c.type + '/' + c.id) + '" loading="lazy" src="/api/card-svg?path=' + encodeURIComponent(svgPath) + '" title="' + esc(c.id) + '" style="width:100%;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);cursor:pointer">';
+      }
+      html += '</div>';
+    }
+    html += '</section>';
+    $('#app').innerHTML = html;
+    return;
+  }
+  for (const [type, list] of byType) {
+    html += '<h3 style="margin:14px 0 4px">' + esc(type) + ' <span class="hint">' + list.length + '</span></h3><table><tbody>';
+    for (const c of list) {
+      const badge = c.status === 'verified' ? '<span class="new">★已验证</span>' : '<span class="skip">候选</span>';
+      html += '<tr data-card="' + esc(c.type + '/' + c.id) + '" style="cursor:pointer"><td style="width:24%"><b>' + esc(c.id) + '</b> ' + badge + '</td><td style="width:20%">' + esc((c.tech || []).join(' / ')) + '</td><td>' + esc(c.brief) + '</td><td style="width:10%;color:#8b949e">' + esc(c.captured || '') + '</td></tr>';
+    }
+    html += '</tbody></table>';
+  }
+  html += '</section>';
+  $('#app').innerHTML = html;
+}
+$('#app').addEventListener('click', (e) => {
+  const vbtn = e.target.closest('[data-cview]');
+  if (vbtn && state.tab === 'cards') { state.cview = vbtn.dataset.cview; renderCards(); return; }
+  const row = e.target.closest('[data-card]');
+  if (!row || state.tab !== 'cards') return;
+  const key = row.dataset.card;
+  const c = (state.cards || []).find((x) => x.type + '/' + x.id === key);
+  if (!c) return;
+  $('#report').innerHTML = '<h3>' + esc(c.id) + ' <span class="hint">' + esc(c.type) + ' · ' + esc(c.status) + ' · source=' + esc(c.source || '') + ' · ' + esc(c.captured || '') + '</span> <button class="b close" style="float:right">关闭</button></h3><pre style="white-space:pre-wrap;font-size:12px;line-height:1.7;margin:10px 0 0">' + esc(c.text) + '</pre>';
+  $('#overlay').hidden = false;
+});
+
+/* ---------- 交互 ---------- */
+function markDirty() { state.dirty = true; $('#dirty').classList.add('on'); }
+function clearDirty() { state.dirty = false; $('#dirty').classList.remove('on'); }
+let toastTimer = null;
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, 2200);
+}
+function pick(container) {
+  return Array.from(document.querySelectorAll(`#${container} .chip.on`)).map((b) => b.dataset.v).filter(Boolean);
+}
+function commitEdit(si, ri) {
+  const r = state.sections[si].rows[ri];
+  r.name = $('#e-name').value.trim();
+  r.rid = $('#e-rid').value.trim();
+  r.form = $('#e-form').value;
+  r.loc = $('#e-loc').value;
+  r.star = Number($('#e-star').value) || 0;
+  r.value = $('#e-value').value.trim();
+  r.uses = pick('e-uses');
+  r.techs = pick('e-techs');
+  r.badges = pick('e-badges');
+  r.inLib = $('#e-inlib').checked;
+  state.editing = null; markDirty(); render();
+}
+function isEmptyRow(r) { return !r.name && !r.value && !r.form && !r.uses.length && !r.techs.length && !r.badges.length; }
+
+$('#app').addEventListener('click', (e) => {
+  const libBox = e.target.closest('input[data-lib]');
+  if (libBox) {
+    const [si, ri] = libBox.dataset.lib.split(':').map(Number);
+    state.sections[si].rows[ri].inLib = libBox.checked;
+    markDirty(); return;
+  }
+  const el = e.target.closest('[data-detail],[data-delorig],[data-edit],[data-ok],[data-cancel],[data-del],[data-add],[data-vdel],[data-vadd],[data-tzadd],.chip');
+  if (!el) return;
+  if (el.hasAttribute('data-detail')) {
+    const [si, ri] = el.dataset.detail.split(':').map(Number);
+    showDetail(state.sections[si].rows[ri]);
+    return;
+  }
+/* ---------- 黄页「详情」弹层 ---------- */
+async function showDetail(r) {
+  const id = r.rid || r.name;
+  let d;
+  try { d = await (await fetch('/api/item?id=' + encodeURIComponent(id))).json(); }
+  catch (e) { toast('详情读取失败', true); return; }
+  if (!d.ok) { toast('详情读取失败', true); return; }
+  const row = (k, v) => v ? '<tr><th style="width:72px;text-align:left;white-space:nowrap">' + k + '</th><td style="word-break:break-all">' + esc(v) + '</td></tr>' : '';
+  let html = '<h3>' + esc(r.name) + ' <span class="hint">' + (d.inLib ? esc(d.category || '') + ' · ' + esc(d.version || '') : '未入 AssetLib') + '</span> <button class="b close" style="float:right">关闭</button></h3>';
+  html += '<table>' + row('包目录', d.dir || '（未找到）') + row('形态', d.type) + row('版本', d.version)
+    + row('许可', d.license) + row('来源', d.origin) + row('URL', d.url)
+    + row('标签', (d.tags || []).join(' / ')) + row('引用', (d.used_by || []).join(' / '))
+    + row('实体', d.location) + '</table>';
+  if (!d.inLib) html += '<p class="hint" style="margin:8px 0 0">该条目尚未入库（AssetLib 无此包、也无 0-调研 档案）——入库并刷新项目库后即可查看完整详情。</p>';
+  if (d.meaning) html += '<h4 style="margin:10px 0 4px">价值</h4><p style="margin:0;font-size:12px;line-height:1.7">' + esc(d.meaning) + '</p>';
+  if (d.intro) html += '<h4 style="margin:10px 0 4px">介绍</h4><p style="margin:0;font-size:12px;line-height:1.7">' + esc(d.intro) + '</p>';
+  if (d.hasPage && d.dir) html += '<p style="margin:10px 0 0"><a href="/api/item-file?p=' + encodeURIComponent(d.dir.replace(/^AssetLib\//, '') + '/Icon/page.html') + '" target="_blank">打开完整介绍页</a></p>';
+  if (d.researchFiles) html += '<h4 style="margin:10px 0 4px">调研档文件</h4><pre style="white-space:pre-wrap;font-size:11px;margin:0">' + esc(d.researchFiles.join('\n')) + '</pre>';
+  $('#report').innerHTML = html;
+  $('#overlay').hidden = false;
+}
+
+  if (el.hasAttribute('data-delorig')) {
+    const [si, ri] = el.dataset.delorig.split(':').map(Number);
+    const r = state.sections[si].rows[ri];
+    (async () => {
+      const post = (dry) => fetch('/api/delete-original', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: r.name, rid: r.rid, dry }),
+      }).then((x) => x.json());
+      let d;
+      try { d = await post(true); } catch (e) { return toast('查询失败：' + e.message, true); }
+      if (!d.ok) return toast(d.error, true);
+      const msg = `删除「${r.name}」的原始材料？\n\n调研库：${d.rel ? d.rel + '（永久删除，不可恢复）' : '无匹配调研档'}\n整理库：移除黄页条目行\nResource：不动`;
+      if (!confirm(msg)) return;
+      try { d = await post(false); } catch (e) { return toast('删除失败：' + e.message, true); }
+      if (!d.ok) return toast(d.error, true);
+      state.sections[si].rows.splice(ri, 1); markDirty();
+      await save();
+      try {
+        const res = await fetch('/api/taizhang/append', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ row: [new Date().toISOString().slice(0, 10), '删除原始', `${r.name}：${d.deleted ? `调研档 ${d.rel} 已永久删除` : '无调研档'}；黄页条目移除（Resource 不动）`, '已执行'] }),
+        });
+        const td = await res.json();
+        if (td.ok) parseTaizhang(td.taizhang);
+      } catch {}
+      render();
+      loadSizes();
+      toast(d.deleted ? `已永久删除调研档：${d.rel}` : '已移除条目（无调研档）');
+    })();
+    return;
+  }
+  if (el.hasAttribute('data-edit')) {
+    const [si, ri] = el.dataset.edit.split(':').map(Number); state.editing = { si, ri }; render(); return;
+  }
+  if (el.hasAttribute('data-ok')) { commitEdit(...el.dataset.ok.split(':').map(Number)); return; }
+  if (el.hasAttribute('data-cancel')) {
+    if (state.editing) {
+      const { si, ri } = state.editing; const r = state.sections[si].rows[ri];
+      if (isEmptyRow(r)) { state.sections[si].rows.splice(ri, 1); }
+    }
+    state.editing = null; render(); return;
+  }
+  if (el.hasAttribute('data-del')) {
+    if (!confirm('删除该条目？')) return;
+    const [si, ri] = el.dataset.del.split(':').map(Number);
+    state.sections[si].rows.splice(ri, 1); state.editing = null; markDirty(); render(); return;
+  }
+  if (el.hasAttribute('data-add')) {
+    const si = Number(el.dataset.add);
+    state.sections[si].rows.push({ name: '', rid: '', form: '', uses: [], techs: [], value: '', loc: '调研库', badges: [], inLib: false });
+    state.editing = { si, ri: state.sections[si].rows.length - 1 }; render(); return;
+  }
+  if (el.hasAttribute('data-vdel')) {
+    const dim = el.dataset.vdel; const v = el.dataset.v;
+    let used = 0;
+    for (const s of state.sections) for (const r of s.rows) {
+      if (r.form === v || r.uses.includes(v) || r.techs.includes(v) || r.badges.includes(v)) used++;
+    }
+    if (used && !confirm(`「${v}」正被 ${used} 个条目使用，仍从词表删除？`)) return;
+    state.cibiao[dim] = (state.cibiao[dim] || []).filter((x) => x !== v);
+    state.cibiaoOps.push({ dim, action: 'del', value: v }); markDirty(); render(); return;
+  }
+  if (el.hasAttribute('data-vadd')) {
+    const dim = el.dataset.vadd; const input = document.querySelector(`[data-vnew="${dim}"]`);
+    const v = (input.value || '').trim();
+    if (!v) return toast('先填新值', true);
+    if ((state.cibiao[dim] || []).includes(v)) return toast('已存在', true);
+    state.cibiao[dim] = (state.cibiao[dim] || []).concat(v);
+    state.cibiaoOps.push({ dim, action: 'add', value: v }); markDirty(); render(); return;
+  }
+  if (el.hasAttribute('data-tzadd')) {
+    const row = [$('#t-date').value.trim(), $('#t-matter').value.trim(), $('#t-decide').value.trim(), $('#t-exec').value.trim()];
+    if (!row[1] && !row[2]) return toast('事项与决定至少填一项', true);
+    state.tzRows.push(row); state.tzPending.push(row); markDirty(); render(); return;
+  }
+  if (el.classList.contains('chip') && el.parentElement.id && el.parentElement.id.startsWith('e-')) {
+    const box = el.parentElement;
+    const max = Number(box.dataset.max || 0);
+    if (!el.classList.contains('on') && max && box.querySelectorAll('.chip.on').length >= max) {
+      return toast(`最多选 ${max} 个`, true);
+    }
+    el.classList.toggle('on');
+  }
+});
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  state.tab = b.dataset.tab; state.editing = null;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  render();
+});
+$('#search').addEventListener('input', () => { if (state.tab === 'huangye') renderHuangye(); else if (state.tab === 'cards') renderCards(); });
+$('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay' || e.target.closest('#report .close')) $('#overlay').hidden = true; });
+
+/* ---------- 加载 / 保存 / 刷新项目库 ---------- */
+async function loadSizes() {
+  const items = [];
+  state.sections.forEach((s) => s.rows.forEach((r) => items.push({ name: r.name, rid: r.rid })));
+  if (!items.length) return;
+  try {
+    const res = await fetch('/api/sizes', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items }),
+    });
+    const data = await res.json();
+    if (!data.ok) return;
+    state.sizes = {};
+    let k = 0;
+    state.sections.forEach((s, si) => s.rows.forEach((r, ri) => { state.sizes[si + ':' + ri] = data.sizes[k++] || null; }));
+    if (state.tab === 'huangye' && !state.editing) renderHuangye();
+  } catch {}
+}
+async function load() {
+  try {
+    const res = await fetch('/api/load');
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '读取失败');
+    parseHuangye(data.files.huangye);
+    parseCibiao(data.files.cibiao);
+    parseTaizhang(data.files.taizhang);
+    state.hyHash = hash32(data.files.huangye);
+    state.tzPending = [];
+    fetch('/api/cards').then((r) => r.json()).then((j) => { if (j.ok) { state.cards = j.cards; if (state.tab === 'cards') renderCards(); } }).catch(() => {});
+    state.editing = null; clearDirty(); render();
+    loadSizes();
+  } catch (e) {
+    $('#app').className = 'err';
+    $('#app').innerHTML = `无法连接服务：${esc(e.message)}<br><br>请先启动：<code>node server.mjs</code> 后访问 <code>http://127.0.0.1:8930</code>`;
+  }
+}
+async function save() {
+  if (state.editing) return toast('先完成正在编辑的条目', true);
+  if (!state.dirty) return false;
+  try {
+    const res = await fetch('/api/save', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ huangye: serializeHuangye(), huangyeHash: state.hyHash, cibiaoOps: state.cibiaoOps, taizhangAppend: state.tzPending }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '保存失败');
+    parseCibiao(data.cibiao);
+    parseTaizhang(data.taizhang);
+    if (data.huangye) state.hyHash = hash32(data.huangye);
+    state.tzPending = [];
+    clearDirty(); render(); toast('已保存'); return true;
+  } catch (e) {
+    if (/外部修改/.test(String(e.message))) {
+      if (confirm('黄页已在页面加载后被外部修改（通常是 agent 直接整理了文件）。\n\n「确定」= 立即重载最新版（本地未保存的更改将丢弃）\n「取消」= 留在本页自行处理')) load();
+      return false;
+    }
+    toast('保存失败：' + e.message, true); return false;
+  }
+}
+async function syncLib() {
+  if (state.editing) return toast('先完成正在编辑的条目', true);
+  const rows = [];
+  state.sections.forEach((s) => {
+    const cat = s.title.replace(/^\d+\s*·\s*/, '');
+    s.rows.forEach((r) => { if (r.inLib) rows.push({ name: r.name, rid: r.rid, cat, form: r.form, uses: r.uses, techs: r.techs, value: r.value, loc: r.loc, badges: r.badges, star: r.star }); });
+  });
+  if (!rows.length) return toast('没有勾选任何「入项目库」条目', true);
+  if (state.dirty) { const ok = await save(); if (!ok) return; }
+  const call = (extra) => fetch('/api/sync', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ rows }, extra)),
+  }).then((x) => x.json());
+  try {
+    let data = await call({ confirmRemove: false });
+    if (!data.ok) throw new Error(data.error || '刷新失败');
+    // 替换语义：有未勾选的多余包 → 页面内弹窗确认（原生 confirm 会被内嵌浏览器吞掉）后移除
+    if (data.removals && data.removals.length) {
+      const okRemove = await new Promise((resolve) => {
+        const lines = data.removals.map((r) => '<div style="padding:2px 0">' + esc(r.id) + (r.uniqueEntity ? ' <b style="color:#cf222e">⚠️仅存实体</b>' : '') + '</div>').join('');
+        $('#report').innerHTML = '<h3>检测到 ' + data.removals.length + ' 个包已不在黄页勾选中</h3>'
+          + '<p class="hint">「刷新项目库」= 让 Resource 与勾选集完全一致。以下包将被移除：</p>'
+          + '<div style="max-height:40vh;overflow:auto;border:1px solid #e5e7eb;border-radius:6px;padding:8px 12px;margin:8px 0">' + lines + '</div>'
+          + '<p class="hint">⚠️仅存实体 = Origin 里有 0-调研 没有的实体，删除后不可恢复。</p>'
+          + '<div class="btns"><button class="b" id="rm-no">保留这些包</button><button class="b danger" id="rm-yes">移除 ' + data.removals.length + ' 个并完成刷新</button></div>';
+        $('#overlay').hidden = false;
+        $('#rm-yes').onclick = () => resolve(true);
+        $('#rm-no').onclick = () => resolve(false);
+      });
+      if (!okRemove) {
+        $('#overlay').hidden = true;
+        data.removals = null;
+      } else {
+        data = await call({ confirmRemove: true, removeIds: data.removals.map((r) => r.id) });
+        if (!data.ok) throw new Error(data.error || '移除失败');
+      }
+    }
+    const cls = { '新建': 'new', '已刷新': 'ref', '已存在·跳过': 'skip', '错误': 'err2' };
+    const removedHtml = data.removed && data.removed.length
+      ? `<h3 style="margin-top:16px">已移除 ${data.removed.length} 个未勾选包</h3><div class="hint">${esc(data.removed.join('、'))}</div>`
+      : '';
+    $('#report').innerHTML = `<h3>刷新项目库 · ${rows.length} 条</h3>
+      <table><thead><tr><th>条目</th><th>Resource id</th><th>结果</th><th>说明</th></tr></thead><tbody>
+      ${data.results.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.id || '—')}</td><td class="${cls[x.action] || ''}">${esc(x.action)}</td><td>${esc(x.detail || '')}</td></tr>`).join('')}
+      </tbody></table>${removedHtml}
+      <div class="btns" style="margin-top:14px"><button class="b primary close">关闭</button></div>`;
+    $('#overlay').hidden = false;
+    loadSizes();
+  } catch (e) { toast('刷新项目库失败：' + e.message, true); }
+}
+$('#save').addEventListener('click', save);
+$('#sync').addEventListener('click', syncLib);
+$('#reload').addEventListener('click', () => { if (!state.dirty || confirm('放弃未保存更改，重载文件？')) load(); });
+window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+load();
+</script>
+</body>
+</html>

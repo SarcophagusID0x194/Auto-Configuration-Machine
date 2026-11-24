@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="素材卡" data-card="游戏素材类" data-id="示例-像素骑士精灵图集" data-status="candidate" data-source="CardStandard/examples（教学示范卡）" data-captured="2026-11-22" data-md="真源.json" data-hash="f2c3f43a" data-major="画面资产" data-sub="贴图" data-intent="敌人受击反馈/待机" data-content="像素骑士/剑/盾/四向行走" data-tags="" data-dim="2d" data-tech="代码生成·配方/像素" data-traits="类型:精灵图集|格式:png|尺寸:256×256（8×8 格·32px/格）|画风:像素|风格:复古街机|色板:索引 32 色|透明通道:有|描边:无|帧/朝向:8 向×4 帧|网格:32px 网格·2px 边距（防渗色）|平铺性:唯一">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#2f9e44" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#2f9e44"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#2f9e44"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">素材卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="17" fill="#2f9e44" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">画面资产 / 贴图</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">示例-像素骑士精灵图集</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一句话</text>
+<text x="24" y="180" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">像素骑士 8 向×4 帧行走图集——图片卡 traits 全键示范（对照附</text>
+<text x="24" y="200" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">录 A 要素表逐键填写）。</text>
+<text x="24" y="216" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">意图</text>
+<rect x="24" y="231" width="87.28" height="20" rx="10" fill="#2f9e441a"/><text x="67.64" y="244.96" font-size="11" fill="#2f9e44" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">敌人受击反馈</text>
+<rect x="119.28" y="231" width="39.760000000000005" height="20" rx="10" fill="#2f9e441a"/><text x="139.16" y="244.96" font-size="11" fill="#2f9e44" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">待机</text>
+<text x="24" y="279" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">像素骑士 · 剑 · 盾 · 四向行走</text>
+<text x="24" y="299" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">特征</text>
+<text x="24" y="332" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">类型：精灵图集</text>
+<text x="24" y="351" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">格式：png</text>
+<text x="24" y="370" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">尺寸：256×256（8×8 格·32px/格）</text>
+<text x="24" y="389" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">画风：像素</text>
+<text x="24" y="408" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">风格：复古街机</text>
+<text x="24" y="427" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">色板：索引 32 色</text>
+<text x="24" y="447" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">配方点</text>
+<text x="24" y="480" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">程序化生成路线：色板先行（32 色索引）→ 32px 网格内手绘像素 →</text>
+<text x="24" y="499" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"> code 生成 8 向镜像 → 2px 边距防渗色</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">CardStandard/examples（教学示范卡）</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">2026-11-22</text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.json（大内容见 data-md 引用）</text>
+</svg>

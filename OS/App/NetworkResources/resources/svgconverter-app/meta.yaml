@@ -1,0 +1,18 @@
+# 资源档案 · 逐层自描述
+id: svgconverter-app
+type: reference
+category: 工具与采集
+tags: [svg, 矢量化, 在线工具, 展示制作]
+version: "2026-11-15"
+source:
+  origin: svgconverter.app（免费网页版；桌面 $40 终身）
+  url: https://svgconverter.app/
+  license: 闭源 SaaS ⚠️ 仅作制作期人工工具，产出本地 SVG 文件
+location: Origin/官网能力存档-20261115.md（实体）
+used_by: [Resource Icon 制作辅助, page.html 插图制作]
+meaning: |
+  位图→矢量（AI 描摹）在线工具：512+ 色全彩、多图层输出、内置矢量编辑器。
+  对本项目的价值：资源 Icon/展示插图从字母方块升级为真实视觉——截图/照片/
+  草图矢量化为本地 SVG，内联进 page.html（零外链不变）。制作期人工使用，不进运行时。
+upgrade:
+  upstream_watch: { note: "SaaS 功能演进（API/批量是否上线）", watch: quarterly, last_checked: "2026-11-15" }

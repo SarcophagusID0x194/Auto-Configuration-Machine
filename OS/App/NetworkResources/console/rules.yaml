@@ -1,0 +1,5 @@
+# 控制台操作规则 · 网络资源库
+# 本文件夹管理该 app 在控制台中的页面内容与操作规则
+mode: library
+resources: OS/App/NetworkResources/resources   # App 数据区（入库信息从 Develop/Resource 拷贝；收录走 画像/11-资源收录规范）
+views: [资源库]
