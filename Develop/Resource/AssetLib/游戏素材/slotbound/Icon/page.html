@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slotbound 转运军团 · 玩法范本抓重点</title>
+<style>
+  body { font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; margin: 0; background: #f8f9fa; color: #212529; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 20px; margin: 8px 0 2px; }
+  .sub { color: #868e96; font-size: 13px; margin-bottom: 18px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; color: #495057; }
+  .flow { background: #fff; border: 1px solid #dee2e6; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.9; }
+  .flow b { color: #e8590c; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12.5px; }
+  th, td { border: 1px solid #dee2e6; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f3f5; color: #495057; white-space: nowrap; }
+  .warn { background: #fff4e6; border: 1px solid #ffc078; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; line-height: 1.7; }
+  a { color: #1971c2; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Slotbound《转运军团》· 玩法范本</h1>
+  <div class="sub">Optima Arch · 2026-11-12 发售 · Steam ¥37.80 · 闭源零实体 · 厂长拍板复刻玩法（2026-11-24）</div>
+
+  <h2>核心循环</h2>
+  <div class="flow">
+    拉杆 → 3×3 转盘 → <b>连线判定（中奖线才召唤）</b> → 单位上战场 →
+    <b>吸收升级 / 分支转职</b>（策略深度所在）→ 自动战斗结算 → 商店买道具与核心 → 下一波 → 审判波次 / Boss
+  </div>
+
+  <h2>配方五点</h2>
+  <table>
+    <tr><th>①随机引擎前置</th><td>先吃随机再决策；运气差可「再拉一杆」赌一把</td></tr>
+    <tr><th>②连线召唤</th><td>中奖线数→召唤量/强度，随机输出被规则塑形</td></tr>
+    <tr><th>③吸收进化</th><td>弱单位当血肉、1 星觉醒、转职分叉改战局</td></tr>
+    <tr><th>④核心改规则</th><td>换核=换 build-around 玩法，构筑多样性最便宜的来源</td></tr>
+    <tr><th>⑤随机属性+印记</th><td>同单位不同词条，复玩性燃料</td></tr>
+  </table>
+
+  <h2>复刻落法（我们产线）</h2>
+  <table>
+    <tr><th>转盘/概率</th><td>DATA 层配置：符号表、权重表、中奖线表；道具=权重修饰器，核心=规则修饰器</td></tr>
+    <tr><th>战斗</th><td>ecs-micro + fsm-skeleton 现成积木承接自动战斗；波次表配置化</td></tr>
+    <tr><th>确定性</th><td>seeded RNG 必带——autoplay 验收闸要同种子同帧</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>版权红线</b>：只复刻玩法机制；名称/美术/音频/文案/截图零复用。未购未逆向，信息全来自公开渠道；
+    数值细节（概率表/进化树/经济曲线）待试玩补全——清单见 Source/玩法拆解.md 第五节。
+  </div>
+
+  <p class="sub" style="margin-top:16px">详情：<a href="https://store.steampowered.com/app/4459590/Slotbound">Steam 页</a> ·
+  拆解全文 ../Source/玩法拆解.md · 配方卡 ../Cards/</p>
+</main>
+</body>
+</html>

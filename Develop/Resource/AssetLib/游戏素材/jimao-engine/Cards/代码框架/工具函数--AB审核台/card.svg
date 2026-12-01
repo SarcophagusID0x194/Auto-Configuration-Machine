@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="素材卡" data-card="游戏素材类" data-id="jimao2-A/B审核台" data-status="candidate" data-source="AssetLib/游戏素材/jimao-engine" data-captured="2026-11-20" data-md="真源.md" data-hash="23535935" data-major="代码框架" data-sub="工具函数" data-intent="画面验收" data-content="A/B 对比/双视口/scissor" data-tags="" data-dim="3d" data-tech="three.js" data-traits="">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#15aabf" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#15aabf"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#15aabf"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">素材卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="17" fill="#15aabf" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">代码框架 / 工具函数</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">jimao2-A/B审核台</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一句话</text>
+<text x="24" y="180" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">单 WebGL 上下文的资产审核台——scissor 双视口+顺序离屏缩略</text>
+<text x="24" y="200" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">图+语义面板，对比不许自动取景掩盖差异。</text>
+<text x="24" y="216" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">意图</text>
+<rect x="24" y="231" width="63.52" height="20" rx="10" fill="#15aabf1a"/><text x="55.760000000000005" y="244.96" font-size="11" fill="#15aabf" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">画面验收</text>
+<text x="24" y="279" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">A/B 对比 · 双视口 · scissor</text>
+<text x="24" y="299" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">配方点</text>
+<text x="24" y="332" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">参数级：9 条基本决策核心=一个应用两模式（单物品/整体场景）｜</text>
+<text x="24" y="351" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">场景数据唯一事实源｜**对比只用一个 WebGL Renderer**（scissor…</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏素材/jimao-engine</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">2026-11-20</text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

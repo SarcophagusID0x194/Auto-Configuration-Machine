@@ -9,7 +9,7 @@ description: 资源素材化整理·素材库更新——把 AssetLib 资源 ite
 
 ## 流程 A · 素材化整理 `<item-id>`（用户点名哪个 item 才做）
 
-> 触发两路：用户单独点名（「把 X 素材化整理」），或组合指令 **[入库处理]** 走到素材化环自动执行（拍板已内嵌，见 [resource-ops · 组合指令](../resource-ops/SKILL.md)）。
+> 触发一路：用户单独点名（「把 X 素材化整理」）——对**存量 item** 补做。新资源在总结阶段自动入资源库（见 [resource-ops](../resource-ops/SKILL.md)），不再有人工入库环节。
 
 1. **读料**：item 的 `Snapshot/`（源码/文档）+ `Source/` 调研结论 + `Core/recipes.yaml` 已有候选。
 2. **盘点**：按 33 类 cardType（词表）扫一遍，产出 item 侧 `Core/素材清单.md`——表列 `类型｜素材点｜参数级（是/方向）｜货架卡`；无素材的类型不列。

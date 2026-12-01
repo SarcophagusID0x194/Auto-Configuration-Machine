@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- video-to-game icon：视频帧箭头变成手柄（视频先导→游戏） -->
+  <!-- 左：视频帧（圆角矩形+播放三角） -->
+  <rect x="8" y="26" width="40" height="30" rx="6" fill="#212529"/>
+  <path d="M24 35 L34 41 L24 47 Z" fill="#f59f00"/>
+  <rect x="12" y="62" width="10" height="7" rx="2" fill="#adb5bd"/>
+  <rect x="26" y="62" width="10" height="7" rx="2" fill="#868e96"/>
+  <!-- 中：箭头（流转方向） -->
+  <path d="M52 41 h8 l-4 -5 m4 5 l-4 5" stroke="#495057" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 右：游戏手柄（成品游戏） -->
+  <rect x="62" y="32" width="28" height="18" rx="9" fill="#212529"/>
+  <circle cx="69" cy="41" r="2.5" fill="#f59f00"/>
+  <circle cx="83" cy="41" r="2.5" fill="#e8590c"/>
+  <rect x="74" y="39" width="4" height="1.6" rx="0.8" fill="#e9ecef"/>
+  <!-- 底部对照条：两格并排=视频帧vs游戏帧对照 -->
+  <rect x="8" y="76" width="38" height="10" rx="2" fill="#f1f3f5" stroke="#495057" stroke-width="1.5"/>
+  <rect x="50" y="76" width="38" height="10" rx="2" fill="#fff4e6" stroke="#f59f00" stroke-width="1.5"/>
+</svg>

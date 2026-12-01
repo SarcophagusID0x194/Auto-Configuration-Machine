@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="工具卡" data-card="工具技能类" data-id="video-to-game--资产从帧生成" data-status="candidate" data-source="AssetLib/游戏技能库/video-to-game" data-captured="" data-md="真源.md" data-hash="a49f9b6c" data-name="video-to-game-资产从帧生成" data-for="工具师/美术官" data-use="「资源与视频一致」的保证法：所有生成资产的参考输入一律用目标画面的帧（concept sheet→抠图→图生 3D→绑定→音效逐级派生），逐调用记账（文件+模型端点+成本），一次一个 job 看完再下一个——不凭记忆写生成 prompt" data-input="目标画面视频/参考帧" data-output="全套生成资产（图/3D/动画/音效/音乐）/逐调用台账（含 ref 来源帧与成本）" data-deps="fal.ai（FAL_KEY）：Nano Banana Pro（concept/抠图）、Meshy/Tripo/Hunyuan 3D（图生 3D+绑定）、音效音乐模型；fal_asset.py 统一记账（Snapshot/scripts）；不用付费 API 时思路照用（参考帧挂接纪律不变）" data-fits="资产生成与参考一致/工具师生成配额/多资产批量生产" data-notfor="零预算纯程序化生成（走 godogen 第 0 级）/有现成 CC0 素材可直取的场景">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#495057"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#495057"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">工具卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="14" fill="#495057" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">工具师 · 美术官</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">video-to-game--资产从帧生成</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">用途</text>
+<text x="24" y="179" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">「资源与视频一致」的保证法：所有生成资产的参考输入一律用目标画面</text>
+<text x="24" y="198" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">的帧（concept sheet→抠图→图生 3D→绑定→音效逐级派生），逐调用记…</text>
+<text x="24" y="218" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">输入</text>
+<text x="24" y="251" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">目标画面视频/参考帧</text>
+<text x="24" y="271" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">产出</text>
+<text x="24" y="304" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">全套生成资产（图/3D/动画/音效/音乐） / 逐调用台账（含 ref 来源</text>
+<text x="24" y="323" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">帧与成本）</text>
+<text x="24" y="343" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">依赖</text>
+<text x="24" y="376" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">fal.ai（FAL_KEY）：Nano Banana Pro（concept / 抠图）、Meshy </text>
+<text x="24" y="395" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">/ Tripo / Hunyuan 3D（图生 3D+绑定）、音效音乐模型；fal_asset…</text>
+<text x="24" y="415" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">适用</text>
+<text x="24" y="448" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">资产生成与参考一致 / 工具师生成配额 / 多资产批量生产</text>
+<text x="24" y="468" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">勿用</text>
+<text x="24" y="501" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">零预算纯程序化生成（走 godogen 第 0 级） / 有现成 CC0 素材可直</text>
+<text x="24" y="520" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">取的场景</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏技能库/video-to-game</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"></text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

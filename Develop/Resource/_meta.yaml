@@ -1,15 +1,19 @@
 # 文件夹档案 · Develop/Resource（中央资源库）
 group: resources
 meaning: >
-  长期收藏的网络资源库（逐层自描述，无中央登记表）：
-  双重身份 = 开发的拷贝源 + 「网络资源库」App 的数据源（App 只读）。
-  每份资源一个目录 = 资源 id：meta.yaml（资源档案：意义/来源/升级）+
-  Origin/（原始资源实体，pristine 不手改；未本地化的留空标 pending）+
-  Icon/（展示面：icon + tags.yaml + intro.md ≤3 句 + page.html 抓重点）+
-  Study/（拓展学习：对原始资源的学习/分析/心得，只增不改）。
-  收录机制与 AI 提示词见 画像/11-资源收录规范。
-  单份原则（2026-11-17）：本源一份使用靠拷贝——实体唯一份在本库 Origin/，
-  晋级时从 0-调研/快照 MOVE 而来（原位留指针）；Icon 页面信息源 = 2-资料整理 的整理条目。
+  能被 AI 复用的东西的库，每件出卡上架。唯一入口规则是 资源规则.md（一页版，2026-11-25 定稿）：
+  类型就是文件夹（AssetLib/<主类型>/<条目>，2026-11-26 扁平化=五类：游戏素材·游戏技能·开发角色·开发技能·开发结构；暂时存储/网站记录/引擎与管家同日取消；子分类目录取消，细分靠卡），2026-11-26 二次更新：取消入库拍板——
+  调研 → 提炼（落本单运行时）→ 总结阶段自动入资源库+经验库（无人工）；自动入库一律 candidate、同名不覆盖，
+  verified 仍只由真实产线 Run 触发；走 auto-ingest 脚本不经 8830。
+  线索层 AssetClue/（矿，去哪找）与成品层 AssetLib/（料，精炼成品）分开；引擎和引擎里的模块、技能、工具不在这里，在 Develop/GameEngine。
+  2026-11-25 晚重审过一次：34 个条目、131 张卡全是候选、已验证 0 张，记录在 DevLog/。
+entries:
+  - { dir: AssetLib,   role: 库本体。五类主类型（游戏素材/游戏技能/开发角色/开发技能/开发结构）+冷区暂时存储；条目直放主类型下无子分类目录；条目五件套＝meta.yaml + Snapshot 或指针 + Source + Cards + Icon；卡在条目的 Cards/ 下，一卡一夹（真源.md + card.svg） }
+  - { dir: AssetClue,   role: 线索层（矿）：按矿型分表的线索地图（01代码与规则/02视频与拆解/03图文与问答/04素材与音效/05平台与文档），网站→线索Tag列表→简介→核实→许可；sites/ 收原网站记录三件留档；只记不推，不建台账/状态机，无自动化 }
+  - { dir: CardStandard, role: 卡片标准与脚本：标准文档、render-svg 出名片、search-cards 查卡、lint-cards 体检、verify-cards 转正核算 }
+  - { dir: ControlPlatform, role: 台账（拍板记录）、黄页（索引）、词表（受控标签）、管理台（8930，有写库的接口）、两份历史草案（已作古） }
+  - { dir: Skills,     role: 治理技能：resource-ops 与 asset-carding 两个流程，resource-sync、resource-linkage、auto-ingest 三个工具（auto-ingest=2026-11-26 取消入库拍板后的自动入库执行体） }
+  - { dir: DevLog,     role: 重审记录，只增不改 }
 source:
   kind: original
 upgrade:

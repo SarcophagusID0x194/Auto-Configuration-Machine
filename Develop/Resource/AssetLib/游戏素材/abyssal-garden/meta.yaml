@@ -1,0 +1,17 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: abyssal-garden
+type: project-snapshot
+category: 游戏素材
+star: 0
+tags: [仓库, WebGPU, 程序化生成]
+version: "2026-11-17"
+source:
+  origin: 黄页同步（来源待补）
+  url: https://github.com/Noniv/abyssal-garden（2026-11-22 事故后重抓 source/ 11 文件核销）
+  license: 未核 ⚠️
+location: Origin/（实体待归位；本包为页面信息骨架）
+meaning: |
+  96KB 单文件海底世界：零资产+程序化音景+画质阶梯崩溃降级（5 天 1.7k★）；源码+作者生成 prompt 已存
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: auto:管理台生成，回访节奏待定, watch: manual, last_checked: "2026-11-17" }

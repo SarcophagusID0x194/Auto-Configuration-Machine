@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="工具卡" data-card="工具技能类" data-id="papercraft--纸艺风格方法论" data-status="candidate" data-source="AssetLib/游戏技能/papercraft" data-captured="" data-md="真源.md" data-hash="6705ebe9" data-name="papercraft-风格方法论" data-for="美术官/artist/coder" data-use="纸艺立体书风格全集：8 条量化风格规范（每条带数字+理由）+结构库/配色派生/多版式重排——纸艺风游戏照表执行即达 quality bar" data-input="风格 brief（主题/情绪/时段）" data-output="合规范的纸艺场景实现（3D 或 Canvas2D）" data-deps="纯代码（Canvas/SVG/CSS 或 three.js r187 CDN；Python3+numpy+Pillow 仅验收尺用）" data-fits="纸艺/pop-up 立体书/剪影剪纸/绘本故事书风/微缩模型感/动画短片" data-notfor="写实/金属/玻璃材质/真折纸教程（可打印折法）/文档类&quot;纸张">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#495057"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#495057"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">工具卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="14" fill="#495057" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">美术官 · artist · coder</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">papercraft--纸艺风格方法论</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">用途</text>
+<text x="24" y="179" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">纸艺立体书风格全集：8 条量化风格规范（每条带数字+理由）+结构库/</text>
+<text x="24" y="198" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">配色派生/多版式重排——纸艺风游戏照表执行即达 quality bar</text>
+<text x="24" y="218" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">输入</text>
+<text x="24" y="251" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">风格 brief（主题/情绪/时段）</text>
+<text x="24" y="271" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">产出</text>
+<text x="24" y="304" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">合规范的纸艺场景实现（3D 或 Canvas2D）</text>
+<text x="24" y="324" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">依赖</text>
+<text x="24" y="357" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">纯代码（Canvas / SVG / CSS 或 three.js r187 CDN；Python3+num</text>
+<text x="24" y="376" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">py+Pillow 仅验收尺用）</text>
+<text x="24" y="396" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">适用</text>
+<text x="24" y="429" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">纸艺 / pop-up 立体书 / 剪影剪纸 / 绘本故事书风 / 微缩模型感 / </text>
+<text x="24" y="448" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">动画短片</text>
+<text x="24" y="468" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">勿用</text>
+<text x="24" y="501" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">写实/金属/玻璃材质 / 真折纸教程（可打印折法） / 文档类&quot;纸张</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏技能/papercraft</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"></text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

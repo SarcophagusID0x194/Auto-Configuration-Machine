@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="工具卡" data-card="工具技能类" data-id="video-to-game--画面对照验收法" data-status="candidate" data-source="AssetLib/游戏技能库/video-to-game" data-captured="" data-md="真源.md" data-hash="29edbf71" data-name="video-to-game-画面对照验收法" data-for="美术官/试玩员/程序官" data-use="「像不像」的可机检判法：固定三个时点出「参考帧 vs 成品帧」并排对照图，每次改动必出图——没有对照图的「看着对了」不算检查；配自玩录像挑最活 10 秒，修摔落/卡墙/死秒" data-input="参考图/视频/游戏截图或可截图的游戏页" data-output="对照图组（≥3 时点）/自玩录像+最活片段/差异诚实清单" data-deps="side_by_side.py / best_window.py / record_play.mjs（Snapshot/scripts，Python3.9+ffmpeg+Node18+playwright-core）；自家产线可换成无头 Chrome 等价实现" data-fits="美术验收/画风校准轮/自动试玩判收/参考件还原度检查" data-notfor="交互逻辑正确性验证（归功能测试）/性能压测">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#495057"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#495057"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">工具卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="14" fill="#495057" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">美术官 · 试玩员 · 程序官</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">video-to-game--画面对照验收法</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">用途</text>
+<text x="24" y="179" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">「像不像」的可机检判法：固定三个时点出「参考帧 vs 成品帧」并排</text>
+<text x="24" y="198" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">对照图，每次改动必出图——没有对照图的「看着对了」不算检查；配自…</text>
+<text x="24" y="218" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">输入</text>
+<text x="24" y="251" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">参考图/视频 / 游戏截图或可截图的游戏页</text>
+<text x="24" y="271" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">产出</text>
+<text x="24" y="304" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">对照图组（≥3 时点） / 自玩录像+最活片段 / 差异诚实清单</text>
+<text x="24" y="324" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">依赖</text>
+<text x="24" y="357" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">side_by_side.py / best_window.py / record_play.mjs（Snapsho</text>
+<text x="24" y="376" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">t / scripts，Python3.9+ffmpeg+Node18+playwright-core）；自家…</text>
+<text x="24" y="396" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">适用</text>
+<text x="24" y="429" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">美术验收 / 画风校准轮 / 自动试玩判收 / 参考件还原度检查</text>
+<text x="24" y="449" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">勿用</text>
+<text x="24" y="482" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">交互逻辑正确性验证（归功能测试） / 性能压测</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏技能库/video-to-game</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"></text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

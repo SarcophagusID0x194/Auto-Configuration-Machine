@@ -1,0 +1,19 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: blender-skills-53
+type: project-snapshot
+category: 开发技能
+star: 0
+tags: [agent技能, Blender, 3D管线, 代码框架]
+version: "2026-11-20"
+source:
+  origin: EL4CTEO/blender-skills（2460★·MIT·活跃；与 arjun988 版互补）
+  url: https://github.com/EL4CTEO/blender-skills
+  license: MIT 已核（LICENSE）
+location: Snapshot/（6.8M：28 技能+install+tests）
+meaning: |
+  28 技能全 3D 管线（建模/UV/烘焙/绑定/动画/布料/头发/环境/风格化/优化/导出/渲染/视频/天气/模拟/QA），
+  每个脚本都在真实 Blender 里测过、对 5.2 LTS+（5.3 全验证）＝正配本机 5.2.3。
+  与 arjun988 blender-skills 分工：那家强分类学+director 路由（94 技能），这家强"脚本真测过"。
+used_by: [网络资源库]
+upgrade:
+  upstream_watch: { note: 活跃上游看 CHANGELOG, watch: manual, last_checked: "2026-11-20" }

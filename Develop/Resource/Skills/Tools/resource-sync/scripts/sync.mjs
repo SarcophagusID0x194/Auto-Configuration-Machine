@@ -78,7 +78,10 @@ function setMetaLine(text, key, val) {
 function syncRow(row) {
   const id = slug(row.rid || row.name);
   if (!id) return { name: row.name, action: '错误', detail: '无法生成 id' };
-  const dir = findItem(id) || path.join(RESOURCE, row.cat === '游戏' ? '游戏/JS范本' : row.cat === '游戏APP' ? '游戏APP' : (row.cat || '暂时存储'), id);
+  // 2026-11-26 扁平化：五类+冷区；黄页旧分区名走别名映射，厂长在管理台改完分区即走直连
+  const CAT_ALIAS = { 游戏: '游戏素材', 游戏技能库: '游戏技能', 角色库: '开发角色', 技能库: '开发技能', 工具类: '开发结构', 游戏APP: '开发结构', 引擎与管家: '开发结构', 网站记录: '开发结构' };
+  const cat = CAT_ALIAS[row.cat] || row.cat || '开发结构';   // 2026-11-26 暂时存储类取消，兜底落开发结构
+  const dir = findItem(id) || path.join(RESOURCE, cat, id);
   const f = buildFiles(row, id);
   if (!fs.existsSync(dir)) {
     if (!YES) return { name: row.name, id, action: '将新建' };
@@ -112,7 +115,7 @@ const ids = checked.map((r) => slug(r.rid || r.name));
 let existing = [];
 const TYPE_DIRS = () => fs.readdirSync(RESOURCE, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('.') && !d.name.startsWith('_') && d.name !== '暂时存储');
 const ITEM_DIRS = () => {
-  // item 判定=目录直接含 meta.yaml；否则视为子层递归（深度≤2）——兼容 2 级（游戏APP/ohmygame）与 3 级（游戏/JS范本/abyssal-garden）
+  // item 判定=目录直接含 meta.yaml；否则视为子层递归（深度≤2）——2026-11-26 扁平化后正常都是 2 级，递归只兜历史三层旧档
   const out = [];
   const walk = (dir, depth) => {
     if (depth > 2) return;

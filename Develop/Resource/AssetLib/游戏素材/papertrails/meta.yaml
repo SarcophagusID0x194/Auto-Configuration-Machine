@@ -1,0 +1,18 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: papertrails
+type: project-snapshot
+category: 游戏素材
+star: 0
+tags: [程序化生成, 音景, three.js]
+version: "2026-11-18"
+source:
+  origin: 上游 xikhar/papertrails（1 commit 全量发布=AI 生成实锤；49★/1 天）
+  url: https://github.com/xikhar/papertrails
+  license: MIT 已核
+location: Snapshot/（20M 清洗版：剔演示媒体；Vite 工程，bundle 1.05MB 直玩）
+meaning: |
+  无尽纸艺世界旅行：原生 WebGL+shader（26 处）+seed/noise/chunk 程序化分块+WebAudio。
+  可迁移件：seed→chunk 流式加载与 WebAudio 用法通用；shader 技法仅限 WebGL 线（前向兼容宪法=canvas2D）。
+used_by: []
+upgrade:
+  upstream_watch: { note: 上游活跃度观察, watch: manual, last_checked: "2026-11-18" }

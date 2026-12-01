@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>video-to-game · 抓重点</title>
+<style>
+  body { font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; margin: 0; background: #f8f9fa; color: #212529; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 20px; margin: 8px 0 2px; }
+  .sub { color: #868e96; font-size: 13px; margin-bottom: 18px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; color: #495057; }
+  .flow { background: #fff; border: 1px solid #dee2e6; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 2; }
+  .flow b { color: #e8590c; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12.5px; }
+  th, td { border: 1px solid #dee2e6; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f3f5; color: #495057; white-space: nowrap; }
+  .warn { background: #fff4e6; border: 1px solid #ffc078; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; line-height: 1.7; }
+  a { color: #1971c2; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>video-to-game · 视频变可玩游戏</h1>
+  <div class="sub">lovisdotio 出品 · 747★ · MIT · 2026-10-29 · 厂长点名入库借鉴（直击「给了参考画面仍相去甚远」）</div>
+
+  <h2>七步操典</h2>
+  <div class="flow">
+    ①出片（10-15s 目标视频）→ ②<b>研片写量化 spec</b>（抽帧/调色板/相机/光/关键瞬间）→
+    ③<b>资产全从视频帧生成</b>（逐调用记账，一次一个）→ ④Three.js 真循环建游戏 →
+    ⑤<b>对照图验画面</b>（固定三时点，每次改动必出）→ ⑥自己玩+录像挑最活 10 秒 → ⑦交付含差异诚实清单
+  </div>
+
+  <h2>对我们的三个直接落点</h2>
+  <table>
+    <tr><th>画面相去甚远</th><td>根因=想象没被具象物钉住+brief 无量化参数+验收不查「像不像」；解法=视频先导+量化 spec+对照图闭环</td></tr>
+    <tr><th>资源与视频一致</th><td>资产生成一律挂参考帧（image-to-X 输入=帧），manifest 加 ref/cost 两列</td></tr>
+    <tr><th>试玩验收升级</th><td>自玩录像+自动挑最活 10 秒，替代纯截图采样</td></tr>
+  </table>
+
+  <h2>成本与依赖</h2>
+  <table>
+    <tr><th>实测成本</th><td>31 局成品 1013 次 fal 调用≈$6/局（$0.79~15.48）</td></tr>
+    <tr><th>依赖</th><td>Python3.9+ffmpeg+Node18+playwright-core；付费生成需 FAL_KEY（可选）</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>落地节奏</b>：P0 纪律（美术官先 spec 后画+对照图硬规则；工具师资产生成必挂参考帧+manifest 加 ref/cost 列）零代码即可执行；
+    P1 产线契约加对照图产物；P2 视频先导步待账号预算拍板。细节见 ../Source/调研结论.md。
+  </div>
+
+  <p class="sub" style="margin-top:16px">上游：<a href="https://github.com/lovisdotio/video-to-game">GitHub</a> ·
+  <a href="https://fal-video-to-game.vercel.app">31 局试玩</a> · 深析 ../Source/调研结论.md · 工具卡 ../Cards/</p>
+</main>
+</body>
+</html>

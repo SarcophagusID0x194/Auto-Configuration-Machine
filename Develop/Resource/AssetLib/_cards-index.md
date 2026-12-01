@@ -1,14 +1,14 @@
 # 素材卡索引（cards.mjs --write 生成，勿手改）
 
+> ⚠️ 2026-11-26 状态：生成器已随旧货架退役，本文件为**历史快照**（内含旧扁平化前路径，仅供翻检）；
+> 现役查询一律实时跑 `node Develop/Resource/CardStandard/scripts/lint-cards.mjs`（全景）与 `search-cards.mjs`（检索）。
+
 > v3 110 张（项目内 Cards/）· 工具卡 20 张（卡随库平铺）· 旧货架 0 张（迁移期）
 
 ## 项目内 Cards（v3 · 文件夹卡）
 
 ### 工具类/awesome-selfhosted（1）
 - 总卡--awesome-selfhosted  候选
-
-### 引擎与管家/openmausbot-source（1）
-- 总卡--openmausbot-source  候选
 
 ### 游戏/JS范本/abyssal-garden/Cards（3）
 - 代码框架/工具函数 · abyssal-collision-tiers  候选
@@ -179,33 +179,6 @@
 - 示例-赤龙-程序化生成  候选
 - 总卡--threejs-cc  候选
 
-### 网站记录/agent-skills-nav（1）
-- 总卡--agent-skills-nav  候选
-
-### 网站记录/gamedev-nav/Cards（1）
-- UI/布局结构 · 布局结构--game-ui-database  候选
-
-### 网站记录/gamedev-nav/Cards（2）
-- 代码框架/架构分层 · 架构分层--game-programming-patterns  候选
-- 代码框架/架构分层 · 架构分层--mdn-gamedev  候选
-
-### 网站记录/gamedev-nav/Cards（4）
-- 玩法/机制 · 机制--gdc-art-of-screenshake  候选
-- 玩法/机制 · 机制--gdc-juice-it-or-lose-it  候选
-- 玩法/机制 · 机制--js13kgames  候选
-- 玩法/机制 · 机制--phaser-examples  候选
-
-### 网站记录/gamedev-nav/Cards（3）
-- 画面资产/图标 · 图标--game-icons-net  候选
-- 画面资产/调色板 · 调色板--lospec-palettes  候选
-- 画面资产/贴图 · 贴图--kenney-assets  候选
-
-### 网站记录/gamedev-nav/Cards（1）
-- 音频/音效 · 音效--jsfxr  候选
-
-### 网站记录/polyfork（1）
-- 总卡--polyfork  候选
-
 ### 角色库/agency-agents（1）
 - 总卡--agency-agents  候选
 
@@ -222,9 +195,6 @@
 
 ### 工具类/code-viz-tools/Cards（1）
 - code-viz  候选 · for=coder/工具师 · 代码结构可视化五工具选型档案：星标/许可/语言/更新时间逐仓实测（全活跃）+ 借鉴与落地映射
-
-### 引擎与管家/google-three-live/Cards（1）
-- three-live-ai-interface  候选 · for=工具师/planner · Google three-live（AI-first 3D 运行时）的「给 AI 智能体的接口层」设计：AGENTS.md/llms.txt/SKILL.md/MCP/evals 五件套
 
 ### 技能库/anthropic-skills/Cards（1）
 - agent-skills-spec  候选 · for=planner/工具师 · Agent Skills 开放规范基座：SKILL.md frontmatter 约束/渐进披露三层/三目录约定/skills-ref 校验——写任何技能前对表
@@ -265,8 +235,4 @@
 - papercraft-kit  候选 · for=coder/artist · 纸艺可导入积木与模板——paperkit-2d.js / paperkit-3d.js 两套工具包 + life / motion / sound 三件 + popup-2d / popup-3d 起手模板，零图片素材
 - papercraft-风格方法论  候选 · for=美术官/artist/coder · 纸艺立体书风格全集：8 条量化风格规范（每条带数字+理由）+结构库/配色派生/多版式重排——纸艺风游戏照表执行即达 quality bar
 - papercraft-measure  候选 · for=试玩员/检查器 · 纸艺风格画面客观验收尺——5 组约 30 项指标逐项 PASS/WARN（影调/光照/镜头/纸感/调色），可对照目标图；--strict 时任一项 WARN 即退出码 1
-
-### 网站记录/polyfork/Cards（2）
-- polyfork-createAsset  候选 · for=美术官/工具师/首席程序 · 免 key 取单件低模并拧旋钮——/cdn/{id}.mjs 默认导出 createAsset(params?)；旋钮 schema 在 /cdn/{id}-params.json（color/choice/toggle/range + presets）；无参调用=逐件复现已发布资产
-- polyfork-kits-stage  候选 · for=首席程序/美术官 · 用套件搭整场景——kit 是一个「地方」而不是一袋模型：/cdn/kit.mjs 的 buildKit 按官方布景摆好每个部件并合并到几次 draw call；/cdn/stage.mjs 的 stage 给出作者调好的光照
 

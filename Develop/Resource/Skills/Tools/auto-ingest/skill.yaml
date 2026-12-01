@@ -1,0 +1,24 @@
+# 技能档案 · auto-ingest
+id: auto-ingest
+name: 自动入库执行体
+type: tool
+category: 工具与采集
+version: "1.0.0"
+description: 产线总结阶段把提炼件写进 AssetLib 与经验库（2026-11-26 取消入库拍板）——一律 candidate、同名不覆盖、不碰黄页/词表/台账、不经控制台 8830。被两条产线的存档/发布环节调用。
+params:
+  - { name: from, desc: 提炼件目录的父目录（每个带 meta.yaml 的子目录算一件） }
+  - { name: run, desc: RUN 名，用于经验库留痕目录 }
+  - { name: root, desc: 仓库根（默认按脚本位置推算） }
+  - { name: exp, desc: 经验库根，给了就拷一份留痕 }
+  - { name: as-type, desc: 显式类型目录前缀，优先于 meta 建议位置与 type 猜测 }
+  - { name: dry, desc: 只出 JSON 回报不落盘 }
+entry:
+  script: scripts/ingest.mjs
+source:
+  origin: 无（自研）
+  license: 无（自研）
+location: scripts/ingest.mjs
+meaning: 落实 2026-11-26「资源库完全自动入、取消拍板、两条线都接」；自动入库走脚本不经控制台，三条护栏保住 candidate/不覆盖/verified 门槛。
+used_by: [minigame-develop-flow, minigame-feed-flow]
+upgrade:
+  upstream_watch: []

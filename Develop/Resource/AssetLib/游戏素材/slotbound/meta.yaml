@@ -1,0 +1,19 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: slotbound
+type: game-reference
+category: 游戏素材
+star: 0
+tags: [玩法范本, 老虎机, 自走棋, Roguelite, 吸收进化]
+version: "2026-11-24"
+source:
+  origin: Steam 商业游戏《转运军团 Slotbound》（Optima Arch 出品，自述单人 8 个月首作；闭源未购未逆向，玩法信息全部来自公开渠道：Steam 官方文案/直播视频/Reddit 帖）
+  url: https://store.steampowered.com/app/4459590/Slotbound
+  license: 商业闭源（¥37.80，2026-11-12 发售）——只录玩法不取资产：玩法机制不受版权保护；美术/音频/名称/文案不可复用
+location: 无 Snapshot（闭源）；玩法拆解 Source/玩法拆解.md；配方卡 1 张（玩法）
+meaning: |
+  3×3 老虎机拉杆连线召唤单位 + 吸收进化转职的 Roguelite 自走棋防守：把「随机性引擎」放在
+  备战核心，把「组合策略」放在战后构筑——运气与规划各管一半。厂长拍板复刻其玩法
+  （2026-11-24），作 D 系验证单玩法源型候选；拆解与配方随档，数值细节待试玩补全。
+used_by: []
+upgrade:
+  upstream_watch: { note: 2026-11-12 发售；试玩后补概率表/进化树/经济曲线三项数值拆解, watch: manual, last_checked: "2026-11-24" }

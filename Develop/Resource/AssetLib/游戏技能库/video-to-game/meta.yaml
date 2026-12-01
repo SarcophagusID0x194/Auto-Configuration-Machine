@@ -1,0 +1,20 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: video-to-game
+type: skill-pack
+category: 游戏技能库
+star: 0
+tags: [agent技能, 视频先导, 资产生成, 画面对照, 验收]
+version: "2026-10-29"
+source:
+  origin: 上游 lovisdotio/video-to-game（747★·MIT·单日建+推=AI 一次成型又一实锤；厂长点名入库「对我们游戏开发流程有帮助」）
+  url: https://github.com/lovisdotio/video-to-game
+  license: MIT 已核
+location: Snapshot/（3.3M 清洗版：剔 .git 与 24M 演示 GIF；skills/ 技能包 72K + prompts/ 31 条实测视频提示词 + gallery/ 31 局成品游戏代码（单 index.html Three.js，作参照）+ examples/ 实测 playtest 场景）
+meaning: |
+  把 10-15 秒玩法视频变成浏览器可玩游戏的全套操典：视频模型当美术总监（画面/相机/机制由视频先定），
+  agent 研片写量化 spec（相机/调色板/光/材质/关键瞬间），资产全从视频帧生成（图→3D→绑定→音），Three.js
+  建游戏，side_by_side 固定三时点对照图验画面，自己玩+录像挑最活 10 秒。31 局成品 1013 次 fal 调用
+  ≈$6/局。厂长定调借鉴：直击我们「给了参考画面仍相去甚远」的痛点。
+used_by: []
+upgrade:
+  upstream_watch: { note: 2026-10-29 单日发布；试玩 gallery 任一局后按需回访, watch: manual, last_checked: "2026-11-27" }

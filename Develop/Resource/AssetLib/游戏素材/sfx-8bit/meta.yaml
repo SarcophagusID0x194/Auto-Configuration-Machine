@@ -1,0 +1,15 @@
+# 资源档案 · auto:管理台生成骨架（手改有效；刷新不覆盖本文件）
+id: sfx-8bit
+type: recipe
+category: 游戏素材
+star: 0
+tags: [生音效, WebAudio, 振荡器, 包络, 零资产]
+version: "2026-11-19"
+source:
+  origin: 项目自研（提炼自 App references/audio-recipe.md 参数级配方；货架卡 生音效代码/sfx-8bit 回指本件）
+  license: 项目自研（无外部许可约束）
+location: Core/配方.md（成品源码段：SFX8 合成器 + 五事件预设；参数表驱动可产变体）
+meaning: |
+  8-bit 音效合成器：WebAudio 振荡器+频率滑变+指数包络，零音频文件；tone/noise 两原语 +
+  pickup/hit/coin/jump/gameover 五事件预设——换参数即出变体。
+used_by: [minigame-develop-flow 产线（货架卡 生音效代码/sfx-8bit）]

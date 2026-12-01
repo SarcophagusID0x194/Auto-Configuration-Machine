@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="素材卡" data-card="游戏素材类" data-id="inkwave-splat-shapes" data-status="candidate" data-source="AssetLib/游戏素材/js-splatoon" data-captured="2026-11-20" data-md="真源.md" data-hash="993111fc" data-major="特效" data-sub="粒子" data-intent="攻击命中/敌人受击反馈" data-content="墨渍形状/分 kind 合成/ease-out 泛出" data-tags="粒子/程序化生成/配方" data-dim="3d" data-tech="" data-traits="">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#e8590c" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#e8590c"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#e8590c"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">素材卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="17" fill="#e8590c" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">特效 / 粒子</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">inkwave-splat-shapes</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一句话</text>
+<text x="24" y="180" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">单个 splat shader 按 kind 合成五层结构：主体泛出（40%→100</text>
+<text x="24" y="200" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">% 强 ease-out）、放射细条 sdRay、卫星液滴、飞溅斑点、墙面</text>
+<text x="24" y="220" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">滴落（1.5–3s 下滑）。</text>
+<text x="24" y="236" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">意图</text>
+<rect x="24" y="251" width="63.52" height="20" rx="10" fill="#e8590c1a"/><text x="55.760000000000005" y="264.96" font-size="11" fill="#e8590c" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">攻击命中</text>
+<rect x="95.52000000000001" y="251" width="87.28" height="20" rx="10" fill="#e8590c1a"/><text x="139.16000000000003" y="264.96" font-size="11" fill="#e8590c" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">敌人受击反馈</text>
+<text x="24" y="299" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">墨渍形状 · 分 kind 合成 · ease-out 泛出　|　粒子 · 程序化生成 · 配</text>
+<text x="24" y="315" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">方</text>
+<text x="24" y="335" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">配方点</text>
+<text x="24" y="368" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">`kindShape(k)` 返回 [rays, satellites, spatter, drips]：sh</text>
+<text x="24" y="387" font-size="12.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">ot=[5,7,8,3]、charger line=[3,4,5,2]、blast=[7,9,10,4]、bo…</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏素材/js-splatoon</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">2026-11-20</text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

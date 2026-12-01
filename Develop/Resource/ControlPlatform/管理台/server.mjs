@@ -115,7 +115,11 @@ const ITEM_DIRS = () => {
   return out;
 };
 const findItemDir = (id) => ITEM_DIRS().find((x) => x.id === id)?.dir || null;
-function guessType(row) { return (row.cat === '游戏') ? path.join('游戏', 'JS范本') : (row.cat || '暂时存储'); }
+function guessType(row) {
+  // 2026-11-26 扁平化：五类+冷区；黄页旧分区名走别名映射（与 resource-sync 同表），黄页分区改完即直连
+  const CAT_ALIAS = { 游戏: '游戏素材', 游戏技能库: '游戏技能', 角色库: '开发角色', 技能库: '开发技能', 工具类: '开发结构', 游戏APP: '开发结构', 引擎与管家: '开发结构', 网站记录: '开发结构' };
+  return path.join(CAT_ALIAS[row.cat] || row.cat || '开发结构');   // 2026-11-26 暂时存储取消，兜底开发结构
+}
 function syncRow(row) {
   const id = slug(row.rid || row.name);
   if (!id || id.includes('..')) return { name: row.name, id: '', action: '错误', detail: '无法生成库 id，请在编辑里填写「库 id」' };

@@ -1,0 +1,6 @@
+# 资源档案 · common-game-kit（打击感标准件方案档）
+id: common-game-kit
+type: reference
+category: 开发结构
+license: 项目自研
+meaning: 自家 V0 游戏框架公共标准件的方案文档档（GameKit 系列收藏起点；打击感已入）——快照/GameKit-HitFeel 两份方案文档；标准件代码未随档，需要时回旧项目取。

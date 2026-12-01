@@ -1,10 +1,10 @@
 # 技能档案 · resource-ops
 id: resource-ops
-name: 资源工作台（调研·入库·管理）
+name: 资源工作台（调研·提炼·自动入库）
 type: flow
 category: 工具与采集
-version: "1.0.0"
-description: 资源常驻工作台模式的运行手册——调研、拍板①入库、整理打标、拍板②晋级、刷库+台账全流程纪律；含体积三档/单份原则/受控标签/管理台并发纪律/刷库安全红线。
+version: "3.0.0"
+description: 资源工作台运行手册——调研 → 提炼（落本单运行时）→ 总结阶段自动入资源库+经验库（无人工拍板）；自动入库一律 candidate、同名不覆盖、verified 只由真实 Run 触发；含 auto-ingest 执行体、AssetClue 线索层与雷达足迹层分工、管理台并发纪律。
 params: []
 entry:
   manual: SKILL.md
@@ -12,7 +12,7 @@ source:
   origin: 无（自研）
   license: 无（自研）
 location: SKILL.md
-meaning: 把本会话的「资源调研·入库·管理」工作模式规则化，任何 agent 装载后按同一套纪律操作；治理面真源=ControlPlatform 黄页/词表/台账，资产面=AssetLib。
+meaning: 把「调研·提炼·自动入库」规则化（2026-11-26 取消入库拍板）；自动入库走 auto-ingest 脚本不经 8830；线索层真源=AssetClue，治理面真源=ControlPlatform 黄页/词表/台账，精炼成品=AssetLib。
 used_by: [管理台, 资源工作台会话, resource-sync]
 upgrade:
   upstream_watch: []

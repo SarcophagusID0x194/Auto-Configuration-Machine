@@ -1,0 +1,18 @@
+# 资源档案 · 逐层自描述
+id: agency-agents-personas
+type: role-pack
+star: 0
+category: 开发角色
+tags: [角色库, personas, mit, 素材]
+version: "2026-11-18"
+source:
+  repo: msitarzewski/agency-agents
+  url: https://github.com/msitarzewski/agency-agents
+  license: MIT
+location: Snapshot/agency-agents-main（实体，2026-11-15 快照）
+used_by: [minigame-develop-flow 产线角色备选（策划官→game-designer、首席程序→engineering、美术官→technical-artist、优化策划→code-reviewer×game-designer、厂长验收→testing，按需摘录改写）]
+meaning: |
+  [恢复记录] 2026-11-18 事故后从上游 msitarzewski/agency-agents main 重拉回填（384 文件 5.5M）
+  200+ 岗位 persona 素材库 + 靶合同模式（tools.json）。角色按需摘录改写为 Worker 定义，不作 Runtime。
+upgrade:
+  upstream_watch: { repo: msitarzewski/agency-agents, watch: monthly, last_checked: "2026-11-14" }

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- slotbound icon：3×3 转盘机身 + 对角中奖线高亮（简约专业，零依赖） -->
+  <!-- 机身外壳：圆角深灰面板 -->
+  <rect x="8" y="14" width="72" height="68" rx="10" fill="#212529"/>
+  <!-- 顶灯条：金色横条，指示「大奖」 -->
+  <rect x="16" y="20" width="56" height="8" rx="4" fill="#f59f00"/>
+  <!-- 3×3 转盘窗：9 格，浅底 -->
+  <g fill="#e9ecef" stroke="#495057" stroke-width="2">
+    <rect x="16" y="34" width="16" height="14" rx="3"/>
+    <rect x="36" y="34" width="16" height="14" rx="3"/>
+    <rect x="56" y="34" width="16" height="14" rx="3"/>
+    <rect x="16" y="52" width="16" height="14" rx="3"/>
+    <rect x="36" y="52" width="16" height="14" rx="3"/>
+    <rect x="56" y="52" width="16" height="14" rx="3"/>
+    <rect x="16" y="70" width="16" height="8" rx="3"/>
+    <rect x="36" y="70" width="16" height="8" rx="3"/>
+    <rect x="56" y="70" width="16" height="8" rx="3"/>
+  </g>
+  <!-- 中奖线：左上→右下对角三格金框（连线召唤的可视化） -->
+  <g fill="none" stroke="#f59f00" stroke-width="2.5">
+    <rect x="15" y="33" width="18" height="16" rx="3"/>
+    <rect x="35" y="51" width="18" height="16" rx="3"/>
+    <rect x="55" y="69" width="18" height="10" rx="3"/>
+  </g>
+  <!-- 拉杆：右侧手柄（老虎机的动作源） -->
+  <line x1="80" y1="40" x2="80" y2="60" stroke="#868e96" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="80" cy="64" r="5" fill="#e8590c"/>
+</svg>
