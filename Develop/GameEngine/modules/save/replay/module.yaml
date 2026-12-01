@@ -1,0 +1,15 @@
+# 模块档案 · 快照恢复
+name: replay
+library: save
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [存快照、比快照、回到那一刻]
+events: { emits: [快照恢复], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

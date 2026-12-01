@@ -6,9 +6,10 @@ entries:
   - { dir: 1-项目开发, role: 需求与画像（见其 _meta.yaml） }
   - { dir: 2-资料整理, role: 整理库——对 0-调研（原始资源库）筛选/分类/受控打标；黄页=全漏斗索引，条目供 Resource 生成页面信息；台账=拍板记录（见其 README） }
   - { dir: App,        role: App 开发档案 <name>/DevLog/（每次修改一份日期文档；真实内容在工作区 OS/App/<id>/） }
-  - { dir: Engine,     role: 引擎开发档案 <name>/DevLog/（同上；真实内容在管家工作区 OS/Engine/<name>/） }
+  - { dir: BotEngine,  role: 管家引擎开发档案 <name>/DevLog/（同上；真实内容在管家工作区 OS/Engine/<name>/） }
   - { dir: Shell,      role: Shell 前端开发档案——控制台设计稿/原型（见其 _meta.yaml） }
   - { dir: Resource,   role: 中央资源库（逐资源 meta.yaml 自描述，见其 _meta.yaml） }
+  - { dir: GameEngine, role: 自研游戏引擎（「我们的 Unity」）：骨架 core/ + 说明书 docs/ + 自测 tests/ + 开发记录 DevLog/；模块库 modules/、样例 samples/ 有了第一件才建（见其 _meta.yaml）；方案在 1-项目开发/游戏引擎框架 }
   - { dir: Experience, role: 经验库——逐单开发总结 <app>/<RUN>/（事实单.yaml 脚本自动生成 + 总结.md 开发总结师按五节模板写；可复用的回资源库出卡）（2026-11-23 建，见其 _meta.yaml） }
 source:
   kind: original

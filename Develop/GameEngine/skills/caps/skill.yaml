@@ -1,0 +1,14 @@
+# 技能档案 · caps
+id: caps
+name: 机读能力清单
+type: tool
+category: 引擎技能库
+version: "1.0.0"
+description: 一条命令读出引擎有什么能力，出 JSON（给 AI）和表格（给人）。只读源码文本，不执行会进游戏的代码。
+core: ">=0.4"
+entry:
+  script: scripts/caps.mjs
+selftest: node tests/run.mjs
+source:
+  origin: 无（自研）
+  license: 无（自研）

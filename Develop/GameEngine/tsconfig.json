@@ -1,0 +1,16 @@
+{
+  "//": "骨架的类型检查配置。只查不出文件（tsc --noEmit）；本机没有 tsc 时自测会跳过这一道。",
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "types": []
+  },
+  "include": ["core/src", "tests", "modules", "samples"]
+}

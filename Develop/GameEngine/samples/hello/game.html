@@ -1,0 +1,3478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>点点方块</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #14161a; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { width: min(100vw, calc(100vh * 480 / 640)); height: auto; aspect-ratio: 480 / 640; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game" width="480" height="640"></canvas>
+<script>
+(function () {
+'use strict';
+
+// ── ../../../modules/input/browser/src/index.ts ──
+const __m1 = (() => {
+// 允许：定时器 系统时间
+// 浏览器输入驱动：把鼠标、触摸、键盘翻译成输入记录，还有浏览器里的帧循环。
+// 铁律：输入不当场塞给世界。先攒着，主循环每一帧 poll() 取走，交给 world.tick(秒数, 输入)。
+// 这样每个输入都记在确定的哪一步，重放才对得上。
+// 真实时间只用来决定「这一帧走几步」，不进逻辑：逻辑只认固定步长。
+                                                                        
+
+/** 界面套件身上驱动要用的两样 */
+                          
+                                                  
+                         
+ 
+
+                               
+                                      
+               
+                                         
+                      
+                             
+                         
+                           
+                    
+ 
+
+                              
+                   
+                        
+               
+                 
+ 
+
+function attachInput(canvas            , world       , opts               = {})              {
+  const pending                = [];
+  let lastMove = -1; // 队里最后一个「移动」记录的位置：下一个移动顶掉它
+  let holding                        = null; // 这一下按在界面上还是场景里
+  let held                = null; // 按着哪个界面元素
+  let lastP = { sx: 0, sy: 0 }; // 指针最后在画布的哪里：失去焦点时补一个松开用
+  const down = new Set        (); // 按着哪些键
+  const live                                                  = [];
+  const listen =    (target                 , type        , fn                )       => {
+    const h = fn                      ;
+    target.addEventListener(type, h);
+    live.push([target, type, h]);
+  };
+  const push = (r             )       => {
+    pending.push(r);
+  };
+
+  // 画布在页面上的位置和它内部的像素不是一回事（画布可以比显示尺寸大）：换算成画布像素
+  const point = (e                  )                             => {
+    const r = canvas.getBoundingClientRect();
+    return { sx: (e.clientX - r.left) * (canvas.width / (r.width || 1)), sy: (e.clientY - r.top) * (canvas.height / (r.height || 1)) };
+  };
+  const pointerAt = (sx        , sy        , phase                        )       => {
+    lastP = { sx, sy };
+    const p = world.screenToWorld(sx, sy);
+    push({ name: 'pointer', data: { x: p.x, y: p.y, phase, pick: world.pickScreen(sx, sy) } });
+  };
+  const worldPointer = (e                  , phase                        )       => {
+    const { sx, sy } = point(e);
+    pointerAt(sx, sy, phase);
+  };
+  const releaseUi = ()       => {
+    if (held !== null) push({ name: 'ui', data: { el: held, phase: 'up' } });
+    held = null;
+    if (opts.ui) opts.ui.pressed = null;
+  };
+
+  listen                  (canvas, 'pointerdown', (e) => {
+    e.preventDefault();
+    const { sx, sy } = point(e);
+    const el = opts.ui?.hit(sx, sy);
+    if (el !== undefined) {
+      holding = 'ui';
+      held = el;
+      if (opts.ui) opts.ui.pressed = el;
+      push({ name: 'ui', data: { el, phase: 'down' } });
+    } else {
+      holding = 'world';
+      worldPointer(e, 'down');
+    }
+  });
+  listen                  (canvas, 'pointermove', (e) => {
+    if (!opts.trackMove && holding !== 'world') return; // 默认只在场景里按着拖动时才收移动
+    worldPointer(e, 'move');
+    if (opts.throttleMove !== false) {
+      // 上一个移动还在队尾（它后面没来别的输入）：顶掉它，一帧里留最后一次就够
+      if (lastMove >= 0 && lastMove === pending.length - 2) pending.splice(lastMove, 1);
+      lastMove = pending.length - 1;
+    }
+  });
+  const up = (e                  )       => {
+    if (holding === 'ui') releaseUi();
+    else if (holding === 'world') worldPointer(e, 'up');
+    holding = null;
+  };
+  listen                  (canvas, 'pointerup', up);
+  listen                  (canvas, 'pointercancel', up);
+  listen                  (canvas, 'contextmenu', (e) => void e.preventDefault()); // 右键不弹菜单
+
+  const keys                  = opts.keys ?? window;
+  const key = (code        , phase               )       => void push({ name: 'key', data: { code, phase } });
+  listen              (keys, 'keydown', (e) => {
+    if (e.repeat) return; // 按住不放系统会连发，只要第一次
+    e.preventDefault();
+    down.add(e.code);
+    key(e.code, 'down');
+  });
+  listen              (keys, 'keyup', (e) => {
+    down.delete(e.code);
+    key(e.code, 'up');
+  });
+  // 窗口失去焦点：按着的键和指针全松开，不然切回来它们还「按着」
+  listen(keys, 'blur', () => {
+    for (const code of down) key(code, 'up');
+    down.clear();
+    if (holding === 'ui') releaseUi();
+    else if (holding === 'world') pointerAt(lastP.sx, lastP.sy, 'up');
+    holding = null;
+  });
+
+  return {
+    poll: ()                => {
+      lastMove = -1;
+      return pending.splice(0, pending.length);
+    },
+    detach: ()       => {
+      for (const [t, type, fn] of live) t.removeEventListener(type, fn);
+      live.length = 0;
+    },
+  };
+}
+
+                       
+              
+               
+              
+                          
+ 
+
+/** 帧循环靠的两样浏览器能力：现在几点、下一帧叫我。换成假的就能在自测里手动走帧 */
+                            
+                
+                                              
+                           
+ 
+
+const browserHost            = {
+  now: () => performance.now(),
+  request: (fn) => requestAnimationFrame(fn),
+  cancel: (id) => cancelAnimationFrame(id),
+};
+
+/** 浏览器里的帧循环：每一帧取走输入 → 按真实时间走零到几步 → 画一帧。 */
+function startLoop(world       , driver             , draw                         = (w) => void w.render(), host            = browserHost)       {
+  let last = host.now();
+  let frames = 0;
+  let raf = 0;
+  let running = true;
+  const frame = (now        )       => {
+    if (!running) return;
+    // 一帧最多当 0.25 秒：切出去再切回来，不连着狂追
+    const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
+    last = now;
+    world.tick(dt, driver.poll());
+    draw(world);
+    frames++;
+    raf = host.request(frame);
+  };
+  raf = host.request(frame);
+  return {
+    get frames() {
+      return frames;
+    },
+    stop: ()       => {
+      running = false;
+      host.cancel(raf);
+    },
+  };
+}
+
+                           
+                                                               
+                                                                  
+ 
+
+return { attachInput, startLoop };
+})();
+
+// ── ../../../modules/render/canvas2d/src/index.ts ──
+const __m2 = (() => {
+// Canvas 2D 后端：浏览器自带的画布，零依赖。2D 的默认后端。
+// 只管画，不碰状态：这里出什么错，世界都不会算得不一样（画面是状态的影子）。
+// 透视相机（3D）它画不了：出一条警告，这一帧不画。3D 要挂别的后端。
+                                                                               
+
+/** 一张精灵图，或者一张图集（几列几行；帧从左到右、从上到下数） */
+                               
+                             
+                       
+                
+                
+ 
+
+                                                
+                                
+                                             
+                    
+ 
+
+                                       
+                   
+                      
+             
+                
+                           
+                  
+                                                 
+                                 
+ 
+
+const SIZE = 16; // 没写尺寸的东西按 16×16 画，和骨架拾取的口径一致
+const TAU = Math.PI * 2;
+
+/** 图集里一格多大 */
+const frameSize = (src              )                           => ({
+  w: src.img.width / Math.max(1, src.cols ?? 1),
+  h: src.img.height / Math.max(1, src.rows ?? 1),
+});
+
+/** 圆角方框的路径：以 (0, 0) 为中心，宽 w 高 h，圆角 r */
+function roundPath(c          , w        , h        , r        )       {
+  const x = -w / 2;
+  const y = -h / 2;
+  const k = Math.max(0, Math.min(r, w / 2, h / 2));
+  c.beginPath();
+  c.moveTo(x + k, y);
+  c.lineTo(x + w - k, y);
+  c.arcTo(x + w, y, x + w, y + k, k);
+  c.lineTo(x + w, y + h - k);
+  c.arcTo(x + w, y + h, x + w - k, y + h, k);
+  c.lineTo(x + k, y + h);
+  c.arcTo(x, y + h, x, y + h - k, k);
+  c.lineTo(x, y + k);
+  c.arcTo(x, y, x + k, y, k);
+  c.closePath();
+}
+
+/** 建一个 Canvas 2D 后端。拿不到 2D 环境：什么都不画，只出警告。 */
+function createCanvasBackend(canvas            , opts                       = {})                {
+  const ctx = canvas.getContext('2d');
+  const sprites = new Map                      ();
+  const said = new Set        (); // 同一件事只警告一次
+  let skip = false; // 透视相机：这一帧画不了
+  const warn = (key        , msg        )       => {
+    if (said.has(key)) return;
+    said.add(key);
+    opts.onWarn?.(msg);
+  };
+  if (ctx === null) warn('noctx', '这块画布拿不到 2D 环境，什么都画不了');
+
+  // 一样东西的填色和描边：都没写就填黑；写了哪个画哪个
+  const paint = (c          , it          , path            )       => {
+    c.lineWidth = 1;
+    c.beginPath(); // 画布上画过的路径会一直留着：不另起一条，这一下填色会把之前的东西一起填了
+    path();
+    if (it.fill !== undefined || it.stroke === undefined) {
+      c.fillStyle = it.fill ?? '#000';
+      c.fill();
+    }
+    if (it.stroke !== undefined) {
+      c.strokeStyle = it.stroke;
+      c.stroke();
+    }
+  };
+
+  // 线按两个端点画，不经过中心点的平移。自己包一层存取，改过的线宽不漏给后面的东西
+  const drawLine = (c          , it          )       => {
+    c.save();
+    c.globalAlpha = it.alpha ?? 1;
+    c.strokeStyle = it.stroke ?? it.fill ?? '#000';
+    c.lineWidth = Math.max(1, it.w ?? 1) * (it.scale ?? 1);
+    c.beginPath();
+    c.moveTo(it.x, it.y);
+    c.lineTo(it.x2 ?? it.x, it.y2 ?? it.y);
+    c.stroke();
+    c.restore();
+  };
+
+  const drawItem = (it          )       => {
+    const c = ctx            ;
+    if (it.kind === 'line') {
+      drawLine(c, it);
+      return;
+    }
+    c.save();
+    c.globalAlpha = it.alpha ?? 1;
+    c.translate(it.x, it.y);
+    if (it.rot) c.rotate(it.rot);
+    if (it.flip === 'x' || it.flip === 'y') c.scale(it.flip === 'x' ? -1 : 1, it.flip === 'y' ? -1 : 1);
+    const k = it.scale ?? 1;
+    switch (it.kind) {
+      case 'rect': {
+        const w = (it.w ?? SIZE) * k;
+        const h = (it.h ?? SIZE) * k;
+        paint(c, it, () => (it.r !== undefined && it.r > 0 ? roundPath(c, w, h, it.r * k) : c.rect(-w / 2, -h / 2, w, h)));
+        break;
+      }
+      case 'circle': {
+        const r = (it.r ?? SIZE / 2) * k;
+        paint(c, it, () => {
+          c.moveTo(r, 0); // 先把笔移到圆上，不然会从上一点连一条线过来
+          c.arc(0, 0, r, 0, TAU);
+        });
+        break;
+      }
+      case 'text':
+        c.fillStyle = it.fill ?? '#000';
+        c.font = `${(it.size ?? 16) * k}px ${opts.font ?? 'sans-serif'}`;
+        c.textAlign = it.align ?? 'center';
+        c.textBaseline = 'middle';
+        c.fillText(it.text ?? '', 0, 0);
+        break;
+      case 'sprite': {
+        const name = it.asset ?? '';
+        const src = sprites.get(name);
+        if (!src) {
+          warn(`sprite:${name}`, `画面里要画「${name || '（没写名字）'}」，可这张图没登记。先画一个占位方块`);
+          c.fillStyle = '#e0e';
+          c.fillRect((-(it.w ?? SIZE) * k) / 2, (-(it.h ?? SIZE) * k) / 2, (it.w ?? SIZE) * k, (it.h ?? SIZE) * k);
+          break;
+        }
+        const cols = Math.max(1, src.cols ?? 1);
+        const rows = Math.max(1, src.rows ?? 1);
+        const cell = frameSize(src);
+        const frame = it.frame ?? 0;
+        const sx = (frame % cols) * cell.w;
+        const sy = (Math.floor(frame / cols) % rows) * cell.h;
+        const w = (it.w ?? cell.w) * k;
+        const h = (it.h ?? cell.h) * k;
+        c.drawImage(src.img, sx, sy, cell.w, cell.h, -w / 2, -h / 2, w, h);
+        break;
+      }
+      case 'mesh':
+        // 网格是 3D 的东西，这里画不了：画一个带对角线的方块占位
+        warn('mesh', '画面里有网格（3D）。Canvas 2D 画不了，先画占位方块；3D 要挂 3D 的后端');
+        c.fillStyle = '#ccc';
+        c.strokeStyle = '#888';
+        c.lineWidth = 1;
+        c.fillRect(-8, -8, 16, 16);
+        c.beginPath();
+        c.moveTo(-8, -8);
+        c.lineTo(8, 8);
+        c.moveTo(8, -8);
+        c.lineTo(-8, 8);
+        c.stroke();
+        break;
+    }
+    c.restore();
+  };
+
+  return {
+    name: 'canvas2d',
+    add: (name, src) => void sprites.set(name, src),
+    names: () => [...sprites.keys()],
+    begin: (cam) => {
+      skip = false;
+      if (ctx === null) return;
+      if (cam.mode === 'persp') {
+        skip = true;
+        warn('persp', '相机是透视的（3D）。Canvas 2D 后端画不了，这一帧不画；3D 要挂 3D 的后端');
+        return;
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.imageSmoothingEnabled = !opts.pixel;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (opts.background) {
+        ctx.fillStyle = opts.background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    },
+    draw: (items, cam) => {
+      if (ctx === null || skip || cam.mode === 'persp') return;
+      // 正交相机：画面的中心对着 cam (x, y)，放大 zoom 倍。和骨架的 worldToScreen 是同一个算法
+      ctx.setTransform(cam.zoom, 0, 0, cam.zoom, cam.w / 2 - cam.x * cam.zoom, cam.h / 2 - cam.y * cam.zoom);
+      try {
+        for (const it of items) drawItem(it);
+      } catch (err) {
+        const m = (err                                )?.message;
+        warn('crash', `画这一帧出错：${typeof m === 'string' ? m : String(err)}`);
+      }
+    },
+    end: () => {
+      if (ctx === null) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    },
+  };
+}
+
+return { frameSize, createCanvasBackend };
+})();
+
+// ── ../../../core/src/actions.ts ──
+const __m3 = (() => {
+// 动作：给规则调用的代码函数，逐个登记。规则里只能调登记过的动作。这里带底座自带的一批。
+                                                                                       
+
+                             
+               
+                            
+                
+ 
+
+                                                                                  
+
+function createActions(log     , owner              )              {
+  const table = new Map                    ();
+  return {
+    register: (name, params, fn) => {
+      if (typeof name !== 'string' || name === '') {
+        log.error('动作', '动作没有名字');
+        return () => {};
+      }
+      if (typeof fn !== 'function') {
+        log.error(`动作:${name}`, '登记的不是函数');
+        return () => {};
+      }
+      if (table.has(name)) log.error(`动作:${name}`, '这个名字的动作登记过了，后登记的顶掉前面的');
+      const spec             = { fn, params, owner: owner() };
+      table.set(name, spec);
+      return () => {
+        if (table.get(name) === spec) table.delete(name);
+      };
+    },
+    has: (name) => table.has(name),
+    params: (name) => table.get(name)?.params,
+    names: () => [...table.keys()].sort(),
+    get: (name) => table.get(name),
+  };
+}
+
+const obj = (v         )       => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v        ) : {});
+const num = (v         )         => (typeof v === 'number' ? v : 0);
+const id = (v         )           => (typeof v === 'number' ? v : 0);
+const place = (a         )        => a         ;
+
+/** 底座自带的动作。参数名前带 ? 的可以省。 */
+function registerBuiltin(table             , log     )       {
+  const r = table.register;
+  // 改东西：位置 = {self: [...]}、{ent: [...]}、{var: 名字}
+  r('set', ['place', 'value'], (w, c, a) => {
+    place(a[0]).set(c, a[1]);
+  });
+  r('inc', ['place', 'delta'], (w, c, a) => {
+    const p = place(a[0]);
+    p.set(c, num(p.get(c)) + num(a[1]));
+  });
+  r('dec', ['place', 'delta'], (w, c, a) => {
+    const p = place(a[0]);
+    p.set(c, num(p.get(c)) - num(a[1]));
+  });
+  // 发事件：emit 发逻辑事件，cue 发表现提示
+  r('emit', ['name', '?data'], (w, c, a) => {
+    w.events.emit(String(a[0]), obj(a[1]));
+  });
+  r('cue', ['name', '?data'], (w, c, a) => {
+    w.events.emit(String(a[0]), obj(a[1]));
+  });
+  // 对象：生成、销毁、加组件、去组件
+  r('spawn', ['components'], (w, c, a) => {
+    w.entities.create(obj(a[0]));
+  });
+  r('destroy', ['id'], (w, c, a) => {
+    w.entities.destroy(id(a[0]));
+  });
+  r('put', ['id', 'name', 'data'], (w, c, a) => {
+    w.entities.add(id(a[0]), String(a[1]), obj(a[2]));
+  });
+  r('drop', ['id', 'name'], (w, c, a) => {
+    w.entities.remove(id(a[0]), String(a[1]));
+  });
+  // 流程和计时。after、every 的第四个参数写了对象编号，就是挂在那个对象上的计时（对象没了自动取消）
+  r('goto', ['state', '?data'], (w, c, a) => {
+    if (w.flow) w.flow.go(String(a[0]), a[1] === undefined ? undefined : obj(a[1]));
+    else log.error('动作:goto', '这一局没有流程，去不了');
+  });
+  r('after', ['seconds', 'name', '?data', '?owner'], (w, c, a) => {
+    const data = a[2] === undefined ? undefined : obj(a[2]);
+    if (typeof a[3] === 'number') w.timers.afterOn(a[3], num(a[0]), String(a[1]), data);
+    else w.timers.after(num(a[0]), String(a[1]), data);
+  });
+  r('every', ['seconds', 'name', '?data', '?owner'], (w, c, a) => {
+    const data = a[2] === undefined ? undefined : obj(a[2]);
+    if (typeof a[3] === 'number') w.timers.everyOn(a[3], num(a[0]), String(a[1]), data);
+    else w.timers.every(num(a[0]), String(a[1]), data);
+  });
+  r('cancel', ['id'], (w, c, a) => {
+    w.timers.cancel(id(a[0]));
+  });
+  r('log', ['msg', '?data'], (w, c, a) => {
+    w.log.info('规则', String(a[0]), obj(a[1]));
+  });
+}
+
+return { createActions, registerBuiltin };
+})();
+
+// ── ../../../core/src/json.ts ──
+const __m4 = (() => {
+// 纯数据的判定、定式序列化、按路径取值和改值。骨架里到处要用。
+                                       
+
+/** 是不是纯数据：能原样转成 JSON。函数、undefined、NaN、日期、类实例都不算。 */
+function isJson(v         , depth = 0)            {
+  if (v === null) return true;
+  const t = typeof v;
+  if (t === 'number') return Number.isFinite(v);
+  if (t === 'string' || t === 'boolean') return true;
+  if (depth > 40) return false;
+  if (Array.isArray(v)) return v.every((x) => isJson(x, depth + 1));
+  if (typeof v === 'object') {
+    const proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== null) return false;
+    return Object.values(v).every((x) => isJson(x, depth + 1));
+  }
+  return false;
+}
+
+/** undefined 不算数据，落到数据里当 null。 */
+function toJson(v         )       {
+  return v === undefined ? null : (v        );
+}
+
+/** 定式序列化：对象的键按名字排序。同一个状态，什么时候序列化出来都一样。快照和回放对比靠它。 */
+function canonical(v      )         {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  const obj = v                         ;
+  return '{' + Object.keys(obj).sort().map((k) => JSON.stringify(k) + ':' + canonical(obj[k])).join(',') + '}';
+}
+
+/** 沿着路径取值。中间哪一层不是对象，返回 undefined。 */
+function walk(obj         , keys                   , from = 0)          {
+  let cur = obj;
+  for (let i = from; i < keys.length; i++) {
+    if (cur === null || typeof cur !== 'object') return undefined;
+    cur = (cur                            )[keys[i]];
+  }
+  return cur;
+}
+
+/** 沿着路径改最后一个键的值。中间断了返回 false（不自动补，报错更清楚）。 */
+function setPath(obj         , keys                   , from        , value         )          {
+  const last = keys.length - 1;
+  let cur = obj;
+  for (let i = from; i < last; i++) {
+    if (cur === null || typeof cur !== 'object') return false;
+    cur = (cur                            )[keys[i]];
+  }
+  if (cur === null || typeof cur !== 'object') return false;
+  (cur                            )[keys[last]] = value;
+  return true;
+}
+
+return { isJson, toJson, canonical, walk, setPath };
+})();
+
+// ── ../../../core/src/entities.ts ──
+const __m5 = (() => {
+// 实体和组件。普通对象式存法：每种组件一份名单（组件名 → 编号 → 数据）。
+// 对象是编号，组件是纯数据。接口不变的话，以后可以换成定长数组式存法。
+/* from ./json.ts */ const isJson = __m4.isJson;
+                                                                           
+
+                                        
+                           
+                
+                
+                                  
+               
+  
+
+/** gone：一个对象被标死时调一次。它名下的东西（计时）跟着收 */
+function createEntities(log     , debug               , emit                                       , gone                         )                {
+  const store = new Map                             (); // 组件名 → (编号 → 数据)
+  const own = new Map                    (); // 编号 → 身上有哪些组件（按名字排好）
+  const schemas = new Map                                   ();
+  const alive = new Set          ();
+  const dying = new Set          (); // 这一步标死的：查不到，但数据还读得到
+  let last = 0;
+
+  const bucket = (name        )                      => {
+    let m = store.get(name);
+    if (!m) store.set(name, (m = new Map()));
+    return m;
+  };
+
+  // 调试版：组件是纯数据，字段和登记的对得上
+  const check = (id          , name        , data      )          => {
+    if (!isJson(data)) {
+      log.error(`对象:${id}`, `组件 ${name} 不是纯数据（有函数、undefined、NaN 或类实例）`);
+      return false;
+    }
+    const schema = schemas.get(name);
+    if (!schema) return true;
+    for (const key of Object.keys(data)) {
+      const t = schema[key];
+      if (t === undefined) log.error(`对象:${id}`, `组件 ${name} 多了一个没登记的字段「${key}」。登记的字段：${Object.keys(schema).join('、')}`);
+      else if (t !== 'json' && typeof data[key] !== t) log.error(`对象:${id}`, `组件 ${name} 的「${key}」该是 ${t}`);
+    }
+    return true;
+  };
+  const touch = (id          , name        , addIt         )       => {
+    let names = own.get(id);
+    if (!names) {
+      names = [];
+      own.set(id, names);
+    }
+    const i = names.indexOf(name);
+    if (addIt && i === -1) {
+      names.push(name);
+      names.sort();
+    }
+    if (!addIt && i > -1) names.splice(i, 1);
+  };
+
+  const add = (id          , name        , data      )       => {
+    if (!alive.has(id)) {
+      log.error(`对象:${id}`, `对象不在了，不能再加组件 ${name}`);
+      return;
+    }
+    if (debug() && !check(id, name, data)) return;
+    bucket(name).set(id, data);
+    touch(id, name, true);
+  };
+
+  return {
+    create: (components = {}) => {
+      const id = ++last;
+      alive.add(id);
+      if (components !== null && typeof components === 'object') {
+        for (const name of Object.keys(components)) add(id, name, components[name]        );
+      }
+      emit('spawn', { id });
+      return id;
+    },
+    destroy: (id) => {
+      if (!alive.has(id)) return;
+      alive.delete(id);
+      dying.add(id);
+      emit('destroy', { id });
+      if (gone) gone(id);
+    },
+    alive: (id) => alive.has(id),
+    known: (id) => alive.has(id) || dying.has(id),
+    add,
+    remove: (id, name) => {
+      const b = store.get(name);
+      if (b) b.delete(id);
+      touch(id, name, false);
+    },
+    get: (id, name) => store.get(name)?.get(id),
+    has: (id, name) => store.get(name)?.has(id) === true,
+    list: (id) => [...(own.get(id) ?? [])],
+    // 只翻最短的那份名单，再对着别的名单核。结果按编号从小到大，顺序固定
+    query: (...names) => {
+      if (names.length === 0) return [];
+      let best                                 ;
+      let bestAt = 0;
+      for (let i = 0; i < names.length; i++) {
+        const m = store.get(names[i]);
+        if (!m || m.size === 0) return [];
+        if (best === undefined || m.size < best.size) {
+          best = m;
+          bestAt = i;
+        }
+      }
+      const b = best                       ;
+      const out             = [];
+      for (const id of b.keys()) {
+        if (!alive.has(id)) continue;
+        let ok = true;
+        for (let i = 0; i < names.length; i++) {
+          if (i === bestAt) continue;
+          if (!store.get(names[i])?.has(id)) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) out.push(id);
+      }
+      out.sort((x, y) => x - y);
+      return out;
+    },
+    count: () => alive.size,
+    define: (name, fields) => {
+      schemas.set(name, fields ?? {});
+    },
+    schemas: () => Object.fromEntries(schemas),
+    flush: () => {
+      for (const id of dying) {
+        for (const name of own.get(id) ?? []) store.get(name)?.delete(id);
+        own.delete(id);
+      }
+      dying.clear();
+    },
+    clear: () => {
+      store.clear();
+      own.clear();
+      alive.clear();
+      dying.clear();
+      last = 0;
+    },
+    dump: () => {
+      const out       = {};
+      for (const id of alive) {
+        const o       = {};
+        for (const name of own.get(id) ?? []) o[name] = store.get(name)?.get(id) ?? null;
+        out[String(id)] = o;
+      }
+      return out;
+    },
+  };
+}
+
+return { createEntities };
+})();
+
+// ── ../../../core/src/log.ts ──
+const __m6 = (() => {
+// 日志。机读的结构化日志：谁、第几步、说了什么。调试版全留，发布版只留警告和出错。
+                                                             
+
+/** 把一个异常变成能进日志的数据。 */
+function errData(err         )       {
+  const m = (err                                            )?.message;
+  return { error: typeof m === 'string' ? m : String(err) };
+}
+
+function createLog(debug         , size        , sink                                     , step              )      {
+  const buf             = [];
+  let errors = 0;
+  const put = (level       , tag        , msg        , data       )       => {
+    if (!debug && (level === 'debug' || level === 'info')) return;
+    const entry           = { level, tag, msg, step: step(), ...(data === undefined ? {} : { data }) };
+    if (buf.length >= size) buf.shift();
+    buf.push(entry);
+    if (level === 'error') errors++;
+    if (sink) {
+      // 往外送的口坏了，不能拖垮游戏
+      try {
+        sink(entry);
+      } catch {
+        /* 丢掉这一条 */
+      }
+    }
+  };
+  return {
+    debug: (tag, msg, data) => put('debug', tag, msg, data),
+    info: (tag, msg, data) => put('info', tag, msg, data),
+    warn: (tag, msg, data) => put('warn', tag, msg, data),
+    error: (tag, msg, data) => put('error', tag, msg, data),
+    recent: () => [...buf],
+    errorCount: () => errors,
+  };
+}
+
+return { errData, createLog };
+})();
+
+// ── ../../../core/src/events.ts ──
+const __m7 = (() => {
+// 事件总线。事件是模块之间唯一的联系方式：一个词表，一根总线。
+// 事件从不当场处理：发出去就排队。一步里排空两次（开头处理输入，结尾处理其余），先进先出。
+/* from ./json.ts */ const isJson = __m4.isJson;
+/* from ./log.ts */ const errData = __m6.errData;
+                                                                            
+
+               
+              
+                
+                                            
+                
+ 
+
+                
+               
+                    
+ 
+
+                              
+                              
+                
+                        
+                    
+                     
+                          
+                           
+                
+  
+
+const CUE_MAX = 256; // 没人取的表现提示最多留这么多条（重放不画画面）
+
+function createBus(world       , log     , step              , limit              , owner              )           {
+  const specs = new Map              ();
+  const subs = new Map               ();
+  let queue              = [];
+  let head = 0;
+  let used = 0;
+  let cues              = [];
+
+  // 一个处理者出错，只记日志，同一个事件的其它处理者照跑
+  const deliver = (e           )       => {
+    if (e.cue) {
+      if (cues.length >= CUE_MAX) cues.shift();
+      cues.push(e);
+    }
+    const list = subs.get(e.name);
+    if (!list || list.length === 0) return;
+    const n = list.length; // 处理途中新订阅的排在后面，不收这一个事件
+    let dead = 0;
+    for (let i = 0; i < n; i++) {
+      const s = list[i];
+      if (s.dead) {
+        dead++;
+        continue;
+      }
+      try {
+        s.fn(e, world);
+      } catch (err) {
+        log.error(`事件:${e.name}`, `处理者出错：${s.owner || '没署名'}`, errData(err));
+      }
+    }
+    if (dead * 2 > list.length) subs.set(e.name, list.filter((x) => !x.dead)); // 退订的过半了才清名单
+  };
+
+  return {
+    define: (name, opts) => {
+      if (typeof name !== 'string' || name === '') {
+        log.error('事件', '事件没有名字');
+        return;
+      }
+      const old = specs.get(name);
+      if (old) {
+        if (old.cue !== Boolean(opts?.cue)) log.error(`事件:${name}`, '同一个名字，一次登记成逻辑事件、一次登记成表现提示');
+        return;
+      }
+      specs.set(name, { cue: Boolean(opts?.cue), ...(opts?.fields ? { fields: opts.fields } : {}) });
+    },
+    defined: (name) => specs.has(name),
+    names: () => [...specs.keys()].sort(),
+    info: (name) => specs.get(name),
+    on: (name, fn) => {
+      if (typeof fn !== 'function') {
+        log.error(`事件:${name}`, '订阅的不是函数');
+        return () => {};
+      }
+      if (!specs.has(name)) log.error(`事件:${name}`, '订阅了一个词表里没有的事件。先 define，再订阅');
+      let cur = subs.get(name);
+      if (!cur) {
+        cur = [];
+        subs.set(name, cur);
+      }
+      const list = cur;
+      const sub      = { fn, owner: owner(), dead: false };
+      list.push(sub);
+      return () => {
+        sub.dead = true;
+      };
+    },
+    emit: (name, data = {}) => {
+      const spec = specs.get(name);
+      if (!spec) {
+        log.error(`事件:${name}`, '词表里没有这个事件。先 define，再 emit');
+        return false;
+      }
+      if (world.debug) {
+        if (!isJson(data)) {
+          log.error(`事件:${name}`, '带的数据不是纯数据（有函数、undefined、NaN 或类实例）');
+          return false;
+        }
+        if (spec.fields) {
+          for (const key of Object.keys(data)) {
+            if (!spec.fields.includes(key)) log.error(`事件:${name}`, `多带了一个没登记的字段「${key}」。这个事件带的是：${spec.fields.join('、') || '不带数据'}`);
+          }
+        }
+      }
+      queue.push({ name, data, step: step(), cue: spec.cue });
+      return true;
+    },
+    drain: () => {
+      while (head < queue.length) {
+        // 级联上限：一条触发一条，一步里最多追这么多，超过就停下报错
+        if (used >= limit()) {
+          log.error('事件', `一步里的事件到了上限 ${limit()}，可能有规则绕成了圈。这一步剩下的事件丢掉`, { next: queue[head].name });
+          break;
+        }
+        deliver(queue[head]);
+        head++;
+        used++;
+      }
+      queue = [];
+      head = 0;
+    },
+    startStep: () => {
+      used = 0;
+    },
+    takeCues: () => {
+      const out = cues;
+      cues = [];
+      return out;
+    },
+    clear: () => {
+      queue = [];
+      head = 0;
+      cues = [];
+    },
+  };
+}
+
+return { createBus };
+})();
+
+// ── ../../../core/src/flow.ts ──
+const __m8 = (() => {
+// 流程：一局分几个阶段，表驱动的状态机。主菜单 → 关卡 → 暂停 → 结算。
+/* from ./log.ts */ const errData = __m6.errData;
+                                                                             
+
+/** 每次换阶段发一个 flow 事件，数据是 {from, to}。进、出、转移都可能出错：只记日志，不拖垮游戏。 */
+function createFlow(world       , log     , def         )       {
+  let cur = '';
+  const stateOf = (name        )                        => (name === '' ? undefined : def.states[name]);
+  const safe = (tag        , fn            )       => {
+    try {
+      fn();
+    } catch (err) {
+      log.error('流程', `${tag}时出错`, errData(err));
+    }
+  };
+  const go = (to        , data       , force = false)          => {
+    if (typeof to !== 'string') {
+      log.error('流程', '要去的阶段要写成名字');
+      return false;
+    }
+    if (!force && to === cur) return true;
+    const next = def.states[to];
+    if (!next) {
+      log.error('流程', `没有「${to}」这个阶段`);
+      return false;
+    }
+    const from = cur;
+    const exit = stateOf(cur)?.exit;
+    const enter = next.enter;
+    if (exit) safe(`离开${cur}`, () => exit(world));
+    cur = to;
+    if (enter) safe(`进入${to}`, () => enter(world, data));
+    world.events.emit('flow', { from, to });
+    return true;
+  };
+  const flow       = {
+    get state() {
+      return cur;
+    },
+    states: () => Object.keys(def.states),
+    go: (to, data) => go(to, data),
+    reset: () => go(def.initial, undefined, true),
+  };
+  // 事件转移：某个阶段的 on 里写了「事件名: 去哪个阶段」，事件来了就带走
+  const names = new Set        ();
+  for (const s of Object.values(def.states)) for (const e of Object.keys(s.on ?? {})) names.add(e);
+  for (const name of names) {
+    world.events.on(name, (e) => {
+      const to = stateOf(cur)?.on?.[e.name];
+      if (to !== undefined) go(to, e.data);
+    });
+  }
+  return flow;
+}
+
+return { createFlow };
+})();
+
+// ── ../../../core/src/rng.ts ──
+const __m9 = (() => {
+// 带种子的随机数。逻辑里不许用别的随机源。
+                                      
+
+/** 把一个名字变成一个 32 位的数（FNV-1a）。同名的那一路，种子一样。 */
+function hashString(s        )         {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/** 一路随机数（mulberry32）。只用整数运算，哪里跑都一样。 */
+function createRng(seed        )      {
+  let a = seed | 0;
+  const next = ()         => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    int: (max) => (max <= 0 ? 0 : Math.floor(next() * max)),
+    range: (min, max) => min + next() * (max - min),
+    chance: (p) => next() < p,
+    pick:    (list              )    => {
+      if (list.length === 0) throw new Error('rng.pick：列表是空的');
+      return list[Math.floor(next() * list.length)]     ;
+    },
+    state: () => a >>> 0,
+    setState: (s) => {
+      a = s | 0;
+    },
+  };
+}
+
+return { hashString, createRng };
+})();
+
+// ── ../../../core/src/render.ts ──
+const __m10 = (() => {
+// 渲染接口的底座部分：清单怎么排、点到谁。后端（Canvas 2D、WebGL、three.js）在模块里。
+                                                             
+
+const SIZE = 16; // 没写尺寸的东西，拾取时按 16×16 算
+
+/** 一帧的清单按层级排；同层的按编号。排出来就是画的先后。原地排，返回同一个数组。 */
+function sortByLayer(items            )             {
+  return items.sort((a, b) => a.layer - b.layer || a.id - b.id);
+}
+
+/** 世界坐标 (wx, wy) 有没有落在这一个东西上。 */
+function hitTest(it          , wx        , wy        )          {
+  const k = it.scale ?? 1;
+  const w = (it.w ?? (it.r !== undefined ? it.r * 2 : SIZE)) * k;
+  const h = (it.h ?? (it.r !== undefined ? it.r * 2 : SIZE)) * k;
+  let dx = wx - it.x;
+  let dy = wy - it.y;
+  if (it.rot) {
+    const c = Math.cos(it.rot);
+    const s = Math.sin(it.rot);
+    const x = dx * c + dy * s;
+    dy = -dx * s + dy * c;
+    dx = x;
+  }
+  return Math.abs(dx) <= w / 2 && Math.abs(dy) <= h / 2;
+}
+
+/** 从最上面往下找：点到了哪个对象。清单要是排好顺序的（画的先后）。没点到返回 0。 */
+function pickIn(items                     , wx        , wy        )           {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    if (it.id !== 0 && hitTest(it, wx, wy)) return it.id;
+  }
+  return 0;
+}
+
+/** 是不是透视相机（3D）。是的话，坐标换算和拾取要问后端。 */
+const isPersp = (cam        )          => cam.mode === 'persp';
+
+/** 屏幕坐标 → 世界坐标（正交相机：中心点加缩放）。 */
+function screenToWorld(cam        , sx        , sy        )                           {
+  return { x: (sx - cam.w / 2) / cam.zoom + cam.x, y: (sy - cam.h / 2) / cam.zoom + cam.y };
+}
+
+/** 世界坐标 → 屏幕坐标。 */
+function worldToScreen(cam        , wx        , wy        )                           {
+  return { x: (wx - cam.x) * cam.zoom + cam.w / 2, y: (wy - cam.y) * cam.zoom + cam.h / 2 };
+}
+
+return { sortByLayer, hitTest, pickIn, isPersp, screenToWorld, worldToScreen };
+})();
+
+// ── ../../../core/src/expr.ts ──
+const __m11 = (() => {
+// 规则里的表达式：加载时编译成函数，运行时直接调，不再一行行解释。
+// 算子写死一小套；取值只能取登记过的地方：自己的组件、事件的数据、数值表、全局变量、别的对象的组件、时钟、流程阶段。
+// 规则里找对象靠「选择器」：{ with: [组件名……], where: 条件 } 算出来是哪些对象，再用 count、first、best、nearest 挑。
+// 引擎自己解析，不用 eval。写不了的东西（算法、跨很多步的行为）写成动作或帧处理。
+/* from ./json.ts */ const setPath = __m4.setPath; const toJson = __m4.toJson; const walk = __m4.walk;
+                                                                    
+
+/** 编译后的表达式：给一个上下文，算出一个值。 */
+                                      
+
+/** 报错：错在哪、怎么改。 */
+                           
+                                                   
+ 
+
+                          
+                
+                
+ 
+
+                 
+                   
+                               
+                                            
+ 
+
+/** 取值的写法 */
+const GETTERS = ['self', 'ent', 'event', 'cfg', 'var', 'flow', 'time', 'outer'];
+/** 挑对象的算子：参数是一个选择器 */
+const PICKERS = ['count', 'first', 'best', 'worst', 'nearest'];
+/** 「对所有」一步里最多对多少个对象做。防一条规则炸开 */
+const FORALL_MAX = 10000;
+/** 第一个参数是「放东西的位置」的动作 */
+const PLACE_ACTIONS = ['set', 'inc', 'dec'];
+/** 条件里最多嵌套几层。超过就拆成几条规则，或者改成动作 */
+const MAX_DEPTH = 3;
+
+const num = (v         , c     , op        )         => {
+  if (typeof v === 'number') return v;
+  c.fail(`「${op}」收到了不是数的参数`);
+  return 0;
+};
+
+const calc = (name        , f                                  )        => ({
+  n: [2, 2],
+  build: (a) => (c) => f(num(a[0](c), c, name), num(a[1](c), c, name)),
+});
+
+// 按某个数挑最大（或最小）的那个对象。选择器里 self 是当前看的对象，所以那个数写 self
+const extreme = (a                , max         )      => (c) => {
+  const inner      = { ...c, outer: c.self };
+  let best = 0;
+  let bestV = max ? -Infinity : Infinity;
+  for (const id of idsOf(a[0](c))) {
+    inner.self = id;
+    const v = a[1](inner);
+    if (typeof v === 'number' && (max ? v > bestV : v < bestV)) {
+      bestV = v;
+      best = id;
+    }
+  }
+  return best;
+};
+
+// 比较的两边不是数（比如对象身上没有这个组件）：结果是不成立，不算错
+const cmp = (name        , f                                   )        => ({
+  n: [2, 2],
+  build: (a) => (c) => {
+    const x = a[0](c);
+    const y = a[1](c);
+    return typeof x === 'number' && typeof y === 'number' ? f(x, y) : false;
+  },
+});
+
+const pos = (world       , id         )                                                  => {
+  if (typeof id !== 'number') return undefined;
+  const p = world.entities.get(id, 'pos');
+  if (p === undefined || typeof p.x !== 'number' || typeof p.y !== 'number') return undefined;
+  return { x: p.x, y: p.y, z: typeof p.z === 'number' ? p.z : 0 }; // 高度：没写就是贴地
+};
+              
+            
+            
+            
+ 
+/** 一个点：给对象编号就取它的位置；也给 [x, y] 或 {x, y} */
+const pointOf = (world       , v         )                 => {
+  if (typeof v === 'number') return pos(world, v);
+  if (Array.isArray(v) && typeof v[0] === 'number' && typeof v[1] === 'number') return { x: v[0], y: v[1], z: typeof v[2] === 'number' ? v[2] : 0 };
+  const o = asObj(v);
+  if (o && typeof o.x === 'number' && typeof o.y === 'number') return { x: o.x, y: o.y, z: typeof o.z === 'number' ? o.z : 0 };
+  return undefined;
+};
+/** 名单里只认数字（对象编号） */
+const idsOf = (v         )             => (Array.isArray(v) ? (v.filter((x) => typeof x === 'number')              ) : []);
+
+/** 算子表。格式统一是 {算子名: [参数……]}。 */
+const OPS                                     = {
+  add: calc('add', (x, y) => x + y),
+  sub: calc('sub', (x, y) => x - y),
+  mul: calc('mul', (x, y) => x * y),
+  div: {
+    n: [2, 2],
+    build: (a) => (c) => {
+      const y = num(a[1](c), c, 'div');
+      if (y === 0) {
+        c.fail('「div」在除以 0');
+        return 0;
+      }
+      return num(a[0](c), c, 'div') / y;
+    },
+  },
+  min: calc('min', (x, y) => Math.min(x, y)),
+  max: calc('max', (x, y) => Math.max(x, y)),
+  eq: { n: [2, 2], build: (a) => (c) => a[0](c) === a[1](c) },
+  ne: { n: [2, 2], build: (a) => (c) => a[0](c) !== a[1](c) },
+  gt: cmp('gt', (x, y) => x > y),
+  gte: cmp('gte', (x, y) => x >= y),
+  lt: cmp('lt', (x, y) => x < y),
+  lte: cmp('lte', (x, y) => x <= y),
+  and: { n: [2, 12], build: (a) => (c) => a.every((x) => Boolean(x(c))) },
+  or: { n: [2, 12], build: (a) => (c) => a.some((x) => Boolean(x(c))) },
+  not: { n: [1, 1], build: (a) => (c) => !a[0](c) },
+  // 对象身上有没有这个标签。标签带层级，用点隔开：写了「阵营」，带「阵营.敌人」的也算
+  tag: {
+    n: [1, 1],
+    build: (a) => (c) => {
+      const t = a[0](c);
+      if (c.self === 0) {
+        c.fail('这条规则没写 scope，用不了 tag');
+        return false;
+      }
+      if (typeof t !== 'string') return false;
+      const tags = c.world.entities.get(c.self, 'tags');
+      if (tags === undefined || !Array.isArray(tags)) return false;
+      return tags.some((x) => x === t || (typeof x === 'string' && x.startsWith(t + '.')));
+    },
+  },
+  // 对象身上有没有这个组件
+  has: {
+    n: [1, 1],
+    build: (a) => (c) => {
+      if (c.self === 0) {
+        c.fail('这条规则没写 scope，用不了 has');
+        return false;
+      }
+      const n = a[0](c);
+      return typeof n === 'string' && c.world.entities.has(c.self, n);
+    },
+  },
+  // 两个对象离得近不近（都按 pos 组件算）。默认只比平面上的 x、y；第四个参数写真值时把高度 z 也算进去（3D）
+  near: {
+    n: [3, 4],
+    build: (a) => (c) => {
+      const p = pos(c.world, a[0](c));
+      const q = pos(c.world, a[1](c));
+      const d = num(a[2](c), c, 'near');
+      if (p === undefined || q === undefined) return false;
+      const dx = p.x - q.x;
+      const dy = p.y - q.y;
+      const flat = dx * dx + dy * dy;
+      if (flat > d * d) return false;
+      if (!a[3] || !a[3](c)) return true;
+      const dz = p.z - q.z;
+      return flat + dz * dz <= d * d;
+    },
+  },
+  // ── 挑对象。参数是一个选择器（算出来是哪些对象）──
+  // 有几个
+  count: {
+    n: [1, 1],
+    build: (a) => (c) => idsOf(a[0](c)).length,
+  },
+  // 编号最小的那个；一个也没有是 0
+  first: {
+    n: [1, 1],
+    build: (a) => (c) => idsOf(a[0](c))[0] ?? 0,
+  },
+  // 按某个数挑：best 取最大的，worst 取最小的。那个数算不出来的对象不算；打平时编号小的在前
+  best: { n: [2, 2], build: (a) => extreme(a, true) },
+  worst: { n: [2, 2], build: (a) => extreme(a, false) },
+  // 离某个对象（或某个点）最近的。第三个参数可省：最远多远才算
+  nearest: {
+    n: [2, 3],
+    build: (a) => (c) => {
+      const from = pointOf(c.world, a[1](c));
+      if (from === undefined) return 0;
+      const reach = a[2] === undefined ? Infinity : num(a[2](c), c, 'nearest');
+      let best = 0;
+      let bestD = reach * reach;
+      for (const id of idsOf(a[0](c))) {
+        const p = pos(c.world, id);
+        if (p === undefined) continue;
+        const dx = p.x - from.x;
+        const dy = p.y - from.y;
+        const dz = p.z - from.z;
+        const d = dx * dx + dy * dy + dz * dz;
+        if (d <= bestD) {
+          bestD = d;
+          best = id;
+        }
+      }
+      return best;
+    },
+  },
+  // 带种子的随机：走世界的「rules」那一路
+  rand: {
+    n: [2, 2],
+    build: (a) => (c) => c.world.rng('rules').range(num(a[0](c), c, 'rand'), num(a[1](c), c, 'rand')),
+  },
+  randint: {
+    n: [2, 2],
+    build: (a) => (c) => {
+      const lo = Math.floor(num(a[0](c), c, 'randint'));
+      const hi = Math.floor(num(a[1](c), c, 'randint'));
+      return lo + c.world.rng('rules').int(Math.max(1, hi - lo + 1));
+    },
+  },
+};
+
+                         // 路径的一段：写死的名字，或者一个算出名字的表达式
+const asObj = (v         )                   => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v        ) : undefined);
+
+/** 一条路径编译成「每一段」。全写死的就是原来的样子；带表达式的那几段运行时才算 */
+const pathOf = (v         , k         )                    => {
+  if (typeof v === 'string') return [v];
+  if (!Array.isArray(v) || v.length === 0) return undefined;
+  const out        = [];
+  for (let i = 0; i < v.length; i++) {
+    const s = v[i];
+    if (typeof s === 'string') out.push(s);
+    else if (asObj(s)) out.push(build(s, at(k, `[${i}]`)).val);
+    else return undefined;
+  }
+  return out;
+};
+const resolve = (c     , keys                )                    => {
+  let out                                    ;
+  keys.forEach((x, i) => {
+    if (typeof x !== 'string') (out ??= [...keys]                          )[i] = String(x(c));
+  });
+  return (out ?? keys)                     ;
+};
+
+function readEnt(world       , id         , keys                   )          {
+  if (typeof id !== 'number') return undefined;
+  const comp = world.entities.get(id, keys[0]);
+  return comp === undefined ? undefined : walk(comp, keys, 1);
+}
+
+function writeEnt(c     , id         , keys                   , v         )       {
+  const w = c.world;
+  if (typeof id !== 'number' || !w.entities.alive(id)) {
+    c.fail(`对象 ${String(id)} 不在了，改不了 ${keys.join('.')}`);
+    return;
+  }
+  if (keys.length === 1) {
+    // 整个组件：数据就按原样换，不强迫它非得是一组字段（计数的组件本身可以是个数）
+    w.entities.add(id, keys[0], v        );
+    return;
+  }
+  const comp = w.entities.get(id, keys[0]);
+  if (comp === undefined || !setPath(comp, keys, 1, toJson(v))) c.fail(`对象 ${id} 身上没有 ${keys.join('.')}，改不了。先用 put 加上这个组件`);
+}
+
+const entPlace = (idOf                     , keys                , desc        , kind                )        => ({
+  kind,
+  desc,
+  get: (c) => readEnt(c.world, idOf(c), resolve(c, keys)),
+  set: (c, v) => writeEnt(c, idOf(c), resolve(c, keys), v),
+});
+
+/** 选择器：{ with: [组件名……], where: 条件 }。带这些组件、又满足条件的对象，编号从小到大。
+ *  where 里 self 是当前看的这个对象；规则原来管的那个在 outer 里 */
+function selector(comps         , where         , k         )                    {
+  if (!Array.isArray(comps) || comps.length === 0 || !comps.every((s) => typeof s === 'string' && s !== '')) {
+    k.rep(`${k.where}.with`, 'with 后面要写组件名，至少一个', "如 { with: ['pos', 'hp'], where: {...} }");
+    return undefined;
+  }
+  const names = comps            ;
+  const cond = where === undefined ? undefined : compile(where, at(k, '.where'));
+  return {
+    val: (c) => {
+      const list = c.world.entities.query(...names);
+      if (cond === undefined) return list;
+      const inner      = { ...c, outer: c.self };
+      const out             = [];
+      for (const id of list) {
+        inner.self = id;
+        if (cond(inner)) out.push(id);
+      }
+      return out;
+    },
+  };
+}
+
+                 
+           
+                
+ 
+
+const at = (k         , suffix        )          => ({ where: k.where + suffix, rep: k.rep });
+
+function build(expr         , k         )        {
+  if (expr === null || typeof expr !== 'object') {
+    const v = expr;
+    return { val: () => v };
+  }
+  if (Array.isArray(expr)) {
+    const items = expr.map((x, i) => build(x, at(k, `[${i}]`)).val);
+    return { val: (c) => items.map((f) => toJson(f(c))) };
+  }
+  const keys = Object.keys(expr);
+  // 选择器：只有 with 和 where 两个键（where 可省）
+  if (keys.length > 0 && keys[0] === 'with' && keys.every((x) => x === 'with' || x === 'where')) {
+    const got = selector((expr        ).with, (expr        ).where, k);
+    if (got) return got;
+  }
+  if (keys.length === 1) {
+    const name = keys[0];
+    const arg = (expr        )[name];
+    // {lit: 数据}：原样照抄，不当表达式算。数据里只有一个键、又撞了算子的名字时用它
+    if (name === 'lit') {
+      const v = arg;
+      return { val: () => v };
+    }
+    const op = OPS[name];
+    if (op) {
+      const list = (Array.isArray(arg) ? arg : [arg])             ;
+      const a = list.map((x, i) => build(x, at(k, `.${name}[${i}]`)).val);
+      return { val: op.build(a, k) };
+    }
+    const got = getter(name, arg, k);
+    if (got) return got;
+  }
+  // 普通对象：每个值各是一个表达式，算出来还是一组数据
+  const fields = keys.map((key) => [key, build((expr        )[key], at(k, `.${key}`)).val]         );
+  return {
+    val: (c) => {
+      const out       = {};
+      for (const [key, f] of fields) out[key] = toJson(f(c));
+      return out;
+    },
+  };
+}
+
+function getter(name        , arg         , k         )                    {
+  if (name === 'self') {
+    // {self: []} 是「自己的编号」
+    if (Array.isArray(arg) && arg.length === 0) return { val: (c) => c.self };
+    const keys = pathOf(arg, k);
+    if (!keys) {
+      k.rep(k.where, "self 后面要跟组件名，或者组件名加字段名，如 {self: ['hp', 'cur']}");
+      return undefined;
+    }
+    return { val: (c) => (c.self === 0 ? undefined : readEnt(c.world, c.self, resolve(c, keys))), place: entPlace((c) => c.self, keys, `self.${keys.join('.')}`, 'self') };
+  }
+  if (name === 'ent') {
+    if (!Array.isArray(arg) || arg.length < 2) {
+      k.rep(k.where, 'ent 后面要跟 [对象编号, 组件名, 字段名……]');
+      return undefined;
+    }
+    const [idExpr, ...rest] = arg;
+    const keys = pathOf(rest, k);
+    if (!keys) {
+      k.rep(k.where, 'ent 从第二项起要写组件名和字段名');
+      return undefined;
+    }
+    const idOf = build(idExpr, at(k, '.ent[0]')).val;
+    return { val: (c) => readEnt(c.world, idOf(c), resolve(c, keys)), place: entPlace(idOf, keys, `ent(${keys.join('.')})`, 'ent') };
+  }
+  if (name === 'event') {
+    const keys = pathOf(arg, k);
+    if (!keys) {
+      k.rep(k.where, 'event 后面要跟事件里的字段名');
+      return undefined;
+    }
+    return { val: (c) => walk(c.event.data, resolve(c, keys)) };
+  }
+  if (name === 'cfg') {
+    const keys = pathOf(arg, k);
+    if (!keys) {
+      k.rep(k.where, 'cfg 后面要跟数值表里的字段名');
+      return undefined;
+    }
+    return { val: (c) => walk(c.world.cfg, resolve(c, keys)) };
+  }
+  if (name === 'var') {
+    if (typeof arg !== 'string' || arg === '') {
+      k.rep(k.where, 'var 后面要跟变量名，如 {var: 得分}');
+      return undefined;
+    }
+    const key = arg;
+    const read = (c     )          => c.world.vars[key];
+    return {
+      val: read,
+      place: {
+        kind: 'var',
+        desc: `var.${key}`,
+        get: read,
+        set: (c, v) => {
+          c.world.vars[key] = toJson(v);
+        },
+      },
+    };
+  }
+  if (name === 'flow') {
+    if (!Array.isArray(arg) || arg.length !== 0) {
+      k.rep(k.where, 'flow 后面不跟东西：{flow: []} 是现在在哪个阶段');
+      return undefined;
+    }
+    return { val: (c) => c.world.flow?.state ?? '' };
+  }
+  if (name === 'time') {
+    if (!Array.isArray(arg) || arg.length > 1 || (arg.length === 1 && arg[0] !== 'step')) {
+      k.rep(k.where, "time 写 {time: []}（现在第几秒）或 {time: ['step']}（现在第几步）");
+      return undefined;
+    }
+    return { val: arg.length === 1 ? (c) => c.world.time.stepNo : (c) => c.world.time.now() };
+  }
+  if (name === 'outer') {
+    if (!Array.isArray(arg) || arg.length !== 0) {
+      k.rep(k.where, 'outer 后面不跟东西：{outer: []} 是这条规则原来管的那个对象');
+      return undefined;
+    }
+    return { val: (c) => c.outer ?? c.self };
+  }
+  return undefined;
+}
+
+/** 编译一个表达式。校验已经过了才调它；没过的地方算出来是 undefined。 */
+const compile = (expr         , k         )      => build(expr, k).val;
+
+/** 编译一个「放东西的位置」。不是位置的返回 undefined。 */
+const compilePlace = (expr         , k         )                    => build(expr, k).place;
+
+return { GETTERS, PICKERS, FORALL_MAX, PLACE_ACTIONS, MAX_DEPTH, idsOf, OPS, compile, compilePlace };
+})();
+
+// ── ../../../core/src/validate.ts ──
+const __m12 = (() => {
+// 校验器：规则写得对不对，进游戏前就查出来。错在哪、怎么改，一条一条说清。
+// AI 改不对，多半是报错没说清。所以每条错都带 where（位置）和 fix（怎么改）。
+/* from ./expr.ts */ const GETTERS = __m11.GETTERS; const MAX_DEPTH = __m11.MAX_DEPTH; const OPS = __m11.OPS; const PLACE_ACTIONS = __m11.PLACE_ACTIONS;
+                                          
+/* from ./json.ts */ const isJson = __m4.isJson;
+                                              
+
+/** 校验时要知道的外部情况：词表、动作表、流程有哪些阶段。 */
+                      
+                                                                       
+                                                      
+                                               
+ 
+
+const isObj = (v         )            => v !== null && typeof v === 'object' && !Array.isArray(v);
+const FIELDS = ['id', 'on', 'scope', 'if', 'do', 'stages', 'note'];
+const SETTERS = ['self', 'ent', 'var'];
+/** 一条取值路径：每一段是写死的名字，或者一个算出名字的表达式 */
+const pathOk = (v         )          => typeof v === 'string' || (Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === 'string' || isObj(s)));
+
+/** 路径里带表达式的那几段也是表达式，走一遍 */
+function walkPath(arg         , where        , depth        , scope         , rep          )       {
+  if (!Array.isArray(arg)) return;
+  arg.forEach((s, i) => void (isObj(s) && walk(s, `${where}[${i}]`, depth + 1, scope, rep)));
+}
+
+/** 一个动作调用：{动作名: 参数}，或者只写动作名（不带参数）。写得不像动作：报错，返回 undefined。 */
+function splitAction(item         , rep          , where        )                                             {
+  if (typeof item === 'string') return { name: item, arg: [] };
+  if (!isObj(item) || Object.keys(item).length !== 1) {
+    rep(where, '一个动作要写成 {动作名: 参数}，只带一个键');
+    return undefined;
+  }
+  const name = Object.keys(item)[0];
+  return { name, arg: item[name] };
+}
+
+/** 把参数摆成按位置的数组。三种写法都行：
+ *  按位置（数组）；按名字（对象，并且每个键都是这个动作的参数名）；只有一个必填参数时，直接给那个值（对象也行，比如 spawn 的组件表）。 */
+function argList(arg         , params                   , name        , rep          , where        )                        {
+  const names = params.map((p) => p.replace(/^\?/, ''));
+  const need = params.filter((p) => !p.startsWith('?')).length;
+  const bad = (n        )            => {
+    rep(where, `「${name}」要 ${need === params.length ? params.length : `${need} 到 ${params.length}`} 个参数，现在是 ${n} 个`, `按位置：[${names.join(', ')}]`);
+    return undefined;
+  };
+  if (Array.isArray(arg)) return arg.length >= need && arg.length <= params.length ? arg : bad(arg.length);
+  if (isObj(arg)) {
+    const keys = Object.keys(arg);
+    if (keys.length > 0 && keys.every((k) => names.includes(k))) {
+      // 按名字给：必填的都得有
+      return names.filter((n) => !params[names.indexOf(n)]?.startsWith('?')).every((n) => n in arg) ? names.map((k) => arg[k]) : bad(keys.length);
+    }
+    if (need === 1) return [arg];
+  }
+  if (need === 1) return [arg];
+  rep(where, `「${name}」的参数要写成数组（按位置），或者对象（按名字）`, `按位置：[${names.join(', ')}]`);
+  return undefined;
+}
+
+const checkGetter = (name        , arg         , where        , scope         , depth        , rep          )       => {
+  if (name === 'self') {
+    if (Array.isArray(arg) && arg.length === 0) return; // {self: []} 是自己的编号
+    if (!pathOk(arg)) rep(where, "self 后面要跟组件名，或者组件名加字段名，如 {self: ['hp', 'cur']}");
+    walkPath(arg, where, depth, scope, rep);
+    return;
+  }
+  if (name === 'ent') {
+    if (!Array.isArray(arg) || arg.length < 2 || !pathOk(arg.slice(1))) rep(where, 'ent 要写成 {ent: [对象编号, 组件名, 字段名……]}');
+    else {
+      walk(arg[0], `${where}.ent[0]`, depth + 1, scope, rep);
+      walkPath(arg.slice(1), `${where}.ent`, depth, scope, rep);
+    }
+    return;
+  }
+  if (name === 'event' || name === 'cfg') {
+    if (!pathOk(arg)) rep(where, `{${name}} 后面要跟字段名，可以一级一级往下写`);
+    walkPath(arg, where, depth, scope, rep);
+    return;
+  }
+  if (name === 'var' && (typeof arg !== 'string' || arg === '')) rep(where, 'var 后面要跟变量名，如 {var: 得分}');
+  if (name === 'flow' && (!Array.isArray(arg) || arg.length !== 0)) rep(where, 'flow 后面不跟东西：{flow: []} 是现在在哪个阶段');
+  if (name === 'outer' && (!Array.isArray(arg) || arg.length !== 0)) rep(where, 'outer 后面不跟东西：{outer: []} 是这条规则原来管的那个对象');
+  if (name === 'time' && (!Array.isArray(arg) || arg.length > 1 || (arg.length === 1 && arg[0] !== 'step')))
+    rep(where, "time 写 {time: []}（现在第几秒）或 {time: ['step']}（现在第几步）");
+};
+
+/** 选择器 { with: [...], where: 条件 }：里面 self 是当前看的对象，所以不用规则写 scope */
+function checkSelector(e      , where        , depth        , rep          )       {
+  if (!Array.isArray(e.with) || e.with.length === 0 || !e.with.every((s) => typeof s === 'string' && s !== ''))
+    rep(`${where}.with`, 'with 后面要写组件名，至少一个', "如 { with: ['pos', 'hp'], where: {...} }");
+  if (depth + 1 > MAX_DEPTH) rep(where, `嵌套超过 ${MAX_DEPTH} 层`, '拆成几条规则，或者改成动作');
+  // 选择器的 where 是在运行期对「另一个对象」算的，自己从 0 起算深度。不然 count 套选择器再套条件就被外层深度冤枉了
+  if (e.where !== undefined) walk(e.where, `${where}.where`, 0, true, rep);
+}
+
+/** 「对所有」：{ forall: { with: [...], where: 条件, do: [动作……], limit: 最多几个 } }。with、do 必写 */
+function checkForall(arg         , where        , env     , rep          )       {
+  if (!isObj(arg)) {
+    rep(where, 'forall 要写成 { forall: { with: [...], do: [...] } }', 'with 是带哪些组件的对象；where 可省，是条件；do 是对每个对象做的事');
+    return;
+  }
+  for (const key of Object.keys(arg)) if (!['with', 'where', 'do', 'limit'].includes(key)) rep(`${where}.${key}`, `forall 里不认识「${key}」`, '只有 with、where、do、limit 四个');
+  if (!Array.isArray(arg.with) || arg.with.length === 0 || !arg.with.every((s) => typeof s === 'string' && s !== ''))
+    rep(`${where}.with`, 'with 后面要写组件名，至少一个', "如 with: ['pos', 'hp']");
+  if (arg.where !== undefined) walk(arg.where, `${where}.where`, 0, true, rep);
+  if (!Array.isArray(arg.do) || arg.do.length === 0) rep(`${where}.do`, 'do 里至少写一个动作');
+  else arg.do.forEach((item         , j        ) => checkAction(item, `${where}.do[${j}]`, true, env, rep));
+  if (arg.limit !== undefined && (typeof arg.limit !== 'number' || arg.limit < 0)) rep(`${where}.limit`, 'limit 是最多对多少个对象做，要是不小于 0 的数');
+}
+
+/** 把表达式走一遍：算子认不认、参数个数对不对、嵌套深不深、没写 scope 的用没用 self。 */
+function walk(e         , where        , depth        , scope         , rep          )       {
+  if (Array.isArray(e)) {
+    e.forEach((x, i) => walk(x, `${where}[${i}]`, depth, scope, rep));
+    return;
+  }
+  if (!isObj(e)) return; // 字面量
+  const keys = Object.keys(e);
+  // 选择器：只有 with 和 where 两个键（where 可省）
+  if (keys.length > 0 && keys[0] === 'with' && keys.every((x) => x === 'with' || x === 'where')) {
+    checkSelector(e, where, depth, rep);
+    return;
+  }
+  if (keys.length === 1) {
+    const name = keys[0];
+    const arg = e[name];
+    if (name === 'lit') return;
+    const op = OPS[name];
+    if (op) {
+      if (depth + 1 > MAX_DEPTH) rep(where, `嵌套超过 ${MAX_DEPTH} 层`, '拆成几条规则，或者改成动作');
+      const list = Array.isArray(arg) ? arg : [arg];
+      if (list.length < op.n[0] || list.length > op.n[1]) rep(where, `「${name}」要 ${op.n[0]} 到 ${op.n[1]} 个参数，现在是 ${list.length} 个`);
+      // 挑对象的算子：参数里的 self 指选择器正在看的那个对象，不需要规则写 scope
+      const inPicker = ['count', 'first', 'best', 'worst', 'nearest'].includes(name);
+      list.forEach((x, i) => walk(x, `${where}.${name}[${i}]`, depth + 1, inPicker ? true : scope, rep));
+      if ((name === 'tag' || name === 'has') && !scope && !inPicker) rep(where, `这条规则没写 scope，用不了「${name}」`, 'scope 写事件里代表「谁」的字段，如 scope: dst');
+      return;
+    }
+    if (GETTERS.includes(name)) {
+      checkGetter(name, arg, where, scope, depth, rep);
+      if (name === 'self' && !scope) rep(where, '这条规则没写 scope，用不了 self', 'scope 写事件里代表「谁」的字段，如 scope: dst');
+      return;
+    }
+  }
+  // 普通对象：每个值各是一个表达式
+  for (const key of keys) walk(e[key], `${where}.${key}`, depth, scope, rep);
+}
+
+function checkAction(item         , where        , scope         , env     , rep          )       {
+  const split = splitAction(item, rep, where);
+  if (!split) return;
+  if (split.name === 'forall') {
+    checkForall(split.arg, where, env, rep); // 它不在动作表里：是规则引擎自己认的
+    return;
+  }
+  const params = env.action(split.name);
+  if (!params) {
+    rep(where, `没有登记过「${split.name}」这个动作`, '用 world.actions.register 登记，或者改用已有的动作');
+    return;
+  }
+  const args = argList(split.arg, params, split.name, rep, where);
+  if (!args) return;
+  if (PLACE_ACTIONS.includes(split.name)) {
+    const first = args[0];
+    const ok = isObj(first) && Object.keys(first).length === 1 && SETTERS.includes(Object.keys(first)[0]);
+    if (!ok) rep(`${where}[0]`, `「${split.name}」的第一个参数要写一个放东西的位置`, "如 {self: ['hp', 'cur']}、{var: 得分}、{ent: [{event: 'id'}, 'hp']}");
+  }
+  if ((split.name === 'emit' || split.name === 'cue') && typeof args[0] === 'string') {
+    const spec = env.event(args[0]);
+    const cue = split.name === 'cue';
+    if (!spec) rep(`${where}[0]`, `事件「${args[0]}」不在词表里`, '先 define 这个事件，才能发它');
+    else if (spec.cue !== cue) rep(`${where}[0]`, `「${args[0]}」是${cue ? '逻辑事件' : '表现提示'}，要用 ${cue ? 'emit' : 'cue'} 发`);
+  }
+  if (split.name === 'goto' && typeof args[0] === 'string' && env.flowStates) {
+    const states = env.flowStates();
+    if (states && !states.includes(args[0])) rep(`${where}[0]`, `流程里没有「${args[0]}」这个阶段`, `有的是：${states.join('、')}`);
+  }
+  args.forEach((a, i) => {
+    // 挑对象的算子：参数里的 self 指的是选择器正在看的那个对象，不需要规则写 scope
+    const inside = ['count', 'first', 'best', 'worst', 'nearest'].includes(split.name) ? true : scope;
+    walk(a, `${where}[${i}]`, 1, inside, rep);
+  });
+}
+
+/** 查一批规则。taken 是已经用掉的规则 id。全过返回空数组。 */
+function validateRules(rules         , env     , taken             )          {
+  const out          = [];
+  const rep           = (where, msg, fix) => void out.push({ level: 'error', where, msg, ...(fix ? { fix } : {}) });
+  if (!Array.isArray(rules)) {
+    rep('rules', '规则要写成一个数组，一条规则一个对象');
+    return out;
+  }
+  rules.forEach((r         , i        ) => {
+    const at = `rules[${i}]`;
+    if (!isObj(r)) {
+      rep(at, '一条规则要是一个对象');
+      return;
+    }
+    for (const key of Object.keys(r)) if (!FIELDS.includes(key)) rep(`${at}.${key}`, `不认识字段「${key}」`, `一条规则只有这几个字段：${FIELDS.join('、')}`);
+    // on：触发
+    let spec                                                 ;
+    if (typeof r.on !== 'string') rep(`${at}.on`, '缺 on：这条规则听哪个事件');
+    else {
+      spec = env.event(r.on);
+      if (!spec) rep(`${at}.on`, `事件「${r.on}」不在词表里`, '先在模块的 setup 里 define 这个事件，或者用底座的基本事件');
+      else if (spec.cue) rep(`${at}.on`, '规则不能听表现提示', '表现提示只给画面和声音用。要触发规则，逻辑里发逻辑事件');
+    }
+    // scope：管谁
+    let scope = false;
+    if (r.scope !== undefined) {
+      if (typeof r.scope !== 'string') rep(`${at}.scope`, 'scope 要写事件里的一个字段名');
+      else {
+        scope = true;
+        if (spec?.fields && !spec.fields.includes(r.scope)) rep(`${at}.scope`, `事件「${r.on}」没有带「${r.scope}」这个字段`, spec.fields.length > 0 ? `它带的是：${spec.fields.join('、')}` : '它不带数据');
+      }
+    }
+    // id
+    if (typeof r.id !== 'string' || r.id === '') rep(`${at}.id`, '缺 id：给这条规则起个名字');
+    else if (taken.has(r.id)) rep(`${at}.id`, `id「${r.id}」重了`, '一条规则一个 id');
+    else taken.add(r.id);
+    // stages：只在哪些阶段生效。流程定了，阶段名就得对得上
+    if (r.stages !== undefined) {
+      const list = Array.isArray(r.stages) ? r.stages : [r.stages];
+      if (list.length === 0 || !list.every((s) => typeof s === 'string' && s !== ''))
+        rep(`${at}.stages`, 'stages 要写流程阶段名，一个或几个', "如 stages: 'play' 或 stages: ['play', 'paused']");
+      else if (env.flowStates) {
+        const states = env.flowStates();
+        if (states && list.every((s) => !states.includes(s          )))
+          rep(`${at}.stages`, `stages 里没有一个在流程里：${list.join('、')}`, `流程里有：${states.join('、')}`);
+      }
+    }
+    // if：条件
+    if (r.if !== undefined) walk(r.if, `${at}.if`, 0, scope, rep);
+    // do：动作
+    if (!Array.isArray(r.do) || r.do.length === 0) {
+      rep(`${at}.do`, '缺 do：至少写一个动作');
+      return;
+    }
+    r.do.forEach((item         , j        ) => checkAction(item, `${at}.do[${j}]`, scope, env, rep));
+  });
+  return out;
+}
+
+/** 查数值表：只能是纯数据。 */
+function validateConfig(cfg         )          {
+  return isJson(cfg) ? [] : [{ level: 'error', where: 'cfg', msg: '数值表只能是纯数据（有函数、undefined、NaN 或类实例）' }];
+}
+
+/** 数值表引用检查：把规则里所有 {cfg: 路径} 拎出来，查这个路径在表里存在不存在。
+ *  AI 写一百条内容，错一个名字当场拦住，不用等到运行期才发现。 */
+function checkCfgRefs(rules         , cfg         )          {
+  const out          = [];
+  const rep = (where        , msg        , fix         )       => void out.push({ level: 'error', where, msg, ...(fix ? { fix } : {}) });
+  const walkCfg = (e         , where        )       => {
+    if (Array.isArray(e)) {
+      e.forEach((x, i) => walkCfg(x, `${where}[${i}]`));
+      return;
+    }
+    if (!isObj(e)) return;
+    const keys = Object.keys(e);
+    if (keys.length === 1 && keys[0] === 'cfg') {
+      const arg = e.cfg;
+      const path = typeof arg === 'string' ? [arg] : Array.isArray(arg) && arg.length > 0 && arg.every((s) => typeof s === 'string') ? (arg            ) : null;
+      if (path === null) {
+        rep(where, 'cfg 后面要跟字段名');
+        return;
+      }
+      let cur          = cfg;
+      for (const k of path) {
+        if (cur === null || typeof cur !== 'object' || !(k in (cur          ))) {
+          rep(where, `数值表里没有「${path.join('.')}」`, `在 cfg 里加这个字段：${path.join(' → ')}`);
+          return;
+        }
+        cur = (cur                            )[k];
+      }
+      return;
+    }
+    for (const k of keys) walkCfg(e[k], `${where}.${k}`);
+  };
+  if (!Array.isArray(rules)) return out;
+  rules.forEach((r, i) => {
+    if (!isObj(r)) return;
+    if (r.if !== undefined) walkCfg(r.if, `rules[${i}].if`);
+    if (Array.isArray(r.do)) r.do.forEach((a, j) => walkCfg(a, `rules[${i}].do[${j}]`));
+  });
+  return out;
+}
+
+return { splitAction, argList, validateRules, validateConfig, checkCfgRefs };
+})();
+
+// ── ../../../core/src/rules.ts ──
+const __m13 = (() => {
+// 规则引擎：读规则脚本，按事件找到规则，判条件，执行动作。
+// 加载时做两件事：按触发事件建索引（事件来了只查挂在那里的几条）；把条件和动作编译成函数。
+// 规则的动作里再发事件，不当场往下追：排进队列，按先后处理（见 events.ts）。
+/* from ./expr.ts */ const FORALL_MAX = __m11.FORALL_MAX; const PLACE_ACTIONS = __m11.PLACE_ACTIONS; const compile = __m11.compile; const compilePlace = __m11.compilePlace; const idsOf = __m11.idsOf;
+                                              
+/* from ./log.ts */ const errData = __m6.errData;
+/* from ./validate.ts */ const argList = __m12.argList; const splitAction = __m12.splitAction; const validateRules = __m12.validateRules;
+                                         
+                                                            
+                                                                                                  
+
+/** 动作串里的一步：调一个动作，或者「对所有满足条件的对象做一遍」 */
+                
+               
+               
+                        
+ 
+                
+               
+            
+                
+                  
+                
+ 
+                                            
+
+                    
+            
+                
+                     
+                
+                               
+                    
+             
+                
+ 
+
+                                                                  
+
+const quiet = ()       => {};
+
+function createRules(world       , table             , log     )             {
+  const all             = [];
+  const index = new Map                    (); // 触发索引：事件名 → 挂在那里的规则，按加载先后
+  const env      = {
+    event: (name) => world.events.info(name),
+    action: (name) => table.get(name)?.params,
+    flowStates: () => (world.flow ? world.flow.states() : undefined),
+  };
+  const check = (rules         )          => validateRules(rules, env, new Set(all.map((r) => r.def.id)));
+
+  // 一串动作按先后做。一个出错：记日志，这一串后面的不跑。返回 false = 出过错
+  const run = (steps                 , c     , rule        )          => {
+    for (const s of steps) {
+      if ('each' in s) {
+        // 对所有满足条件的对象做一遍。名单先定下来：做的途中生出来的不在这批里
+        const list = idsOf(s.each.pick(c));
+        const inner      = { ...c, outer: c.self };
+        const n = Math.min(list.length, s.each.limit);
+        for (let i = 0; i < n; i++) {
+          const id = list[i]          ;
+          if (!world.entities.alive(id)) continue; // 前面的动作可能已经把它销毁了
+          inner.self = id;
+          run(s.each.steps, inner, rule); // 这一个出错只停它自己（日志记过了），接着做下一个
+        }
+        continue;
+      }
+      try {
+        s.call.fn(world, c, s.call.args.map((a) => (typeof a === 'function' ? a(c) : a)));
+      } catch (err) {
+        log.error(`规则:${rule}`, `动作 ${s.call.name} 出错。这条规则后面的动作不跑，别的规则照跑`, errData(err));
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // 校验已经过了才走到这里。编译不下去的地方记错，那一步不跑
+  const compileStep = (item         , k         )                   => {
+    const split = splitAction(item, quiet, k.where);
+    if (!split) return undefined;
+    if (split.name === 'forall') {
+      // { forall: { with, where?, do, limit? } }：挑对象是一个选择器，做的事是一串动作
+      const o = split.arg                                                                     ;
+      const pick = compile({ with: o.with, ...(o.where === undefined ? {} : { where: o.where }) }, at(k, '.with'));
+      const steps         = [];
+      const list = Array.isArray(o.do) ? o.do : [];
+      for (let i = 0; i < list.length; i++) {
+        const s = compileStep(list[i], { where: `${k.where}.do[${i}]`, rep: k.rep });
+        if (s) steps.push(s);
+      }
+      const limit = typeof o.limit === 'number' && o.limit >= 0 ? Math.floor(o.limit) : FORALL_MAX;
+      return { each: { pick, steps, limit } };
+    }
+    const spec                         = table.get(split.name);
+    if (!spec) return undefined;
+    const exprs = argList(split.arg, spec.params, split.name, quiet, k.where) ?? [];
+    const placeFirst = PLACE_ACTIONS.includes(split.name);
+    const args = exprs.map((e, i)              => {
+      const at          = { where: `${k.where}[${i}]`, rep: k.rep };
+      if (placeFirst && i === 0) {
+        const p = compilePlace(e, at);
+        if (p) return p;
+      }
+      return compile(e, at);
+    });
+    return { call: { name: split.name, fn: spec.fn, args } };
+  };
+  const at = (k         , suffix        )          => ({ where: k.where + suffix, rep: k.rep });
+  const compileRule = (def      , owner        )           => {
+    const issues          = [];
+    const rep = (where        , msg        , fix         )       => void issues.push({ level: 'error', where, msg, ...(fix ? { fix } : {}) });
+    const stages = def.stages === undefined ? undefined : Array.isArray(def.stages) ? def.stages : [def.stages];
+    const c           = { def, owner, scope: def.scope ?? '', ...(stages === undefined ? {} : { stages }), steps: [] };
+    if (def.if !== undefined) c.cond = compile(def.if, { where: `${def.id}.if`, rep });
+    for (const item of def.do) {
+      const s = compileStep(item, { where: `${def.id}.do`, rep });
+      if (s) c.steps.push(s);
+    }
+    for (const i of issues) log.error('规则', `${i.where}：${i.msg}`);
+    return c;
+  };
+  const rebuild = ()       => {
+    index.clear();
+    for (const c of all) {
+      const list = index.get(c.def.on);
+      if (list) list.push(c);
+      else index.set(c.def.on, [c]);
+    }
+  };
+
+  // 事件来了：只查挂在这个事件上的规则。一条出错只停这一条，后面的照跑
+  const dispatch = (e           )       => {
+    const list = index.get(e.name);
+    if (!list) return;
+    const stage = world.flow?.state ?? '';
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (r.stages !== undefined && !r.stages.includes(stage)) continue; // 这个阶段这条规则不管
+      let self = 0;
+      if (r.scope !== '') {
+        const v = e.data[r.scope];
+        // 事件里这个字段不是对象（或者对象已经清掉了）：这条规则不管
+        if (typeof v !== 'number' || !world.entities.known(v)) continue;
+        self = v;
+      }
+      const c      = { world, event: e, self, fail: (msg) => world.log.error(`规则:${r.def.id}`, msg, { event: e.name }) };
+      if (r.cond !== undefined && !r.cond(c)) continue;
+      // 命中日志：调试版记，发布版不记
+      world.log.debug(`规则:${r.def.id}`, '命中', { event: e.name, self });
+      run(r.steps, c, r.def.id);
+    }
+  };
+
+  return {
+    check,
+    dispatch,
+    load: (rules, owner = '') => {
+      const issues = check(rules);
+      if (issues.some((i) => i.level === 'error')) {
+        for (const i of issues) log.error('规则', `${i.where}：${i.msg}${i.fix ? `。${i.fix}` : ''}`);
+        return issues; // 有错一条不收
+      }
+      for (const i of issues) log.warn('规则', `${i.where}：${i.msg}${i.fix ? `。${i.fix}` : ''}`);
+      if (!Array.isArray(rules)) return issues;
+      const fresh = new Set        ();
+      for (const raw of rules) {
+        const c = compileRule(raw        , owner);
+        all.push(c);
+        const list = index.get(c.def.on);
+        if (list) list.push(c);
+        else {
+          index.set(c.def.on, [c]);
+          fresh.add(c.def.on);
+        }
+      }
+      for (const name of fresh) world.events.on(name, dispatch);
+      return issues;
+    },
+    list: () => all.map((c) => c.def),
+    count: () => all.length,
+    remove: (owner) => {
+      let n = 0;
+      for (let i = all.length - 1; i >= 0; i--) {
+        if (all[i].owner === owner) {
+          all.splice(i, 1);
+          n++;
+        }
+      }
+      if (n > 0) rebuild();
+      return n;
+    },
+  };
+}
+
+return { createRules };
+})();
+
+// ── ../../../core/src/time.ts ──
+const __m14 = (() => {
+// 时间：固定步长的时钟，和只能靠世界时钟的计时器。
+                                                                           
+
+/** 固定步长的时钟。逻辑每步固定走 dt 秒，不随帧率变。 */
+function createClock(dt        )                                                   {
+  let stepNo = 0;
+  const clock        = {
+    get stepNo() {
+      return stepNo;
+    },
+    dt,
+    paused: false,
+    scale: 1,
+    maxCatchUp: 8,
+    now: () => stepNo * dt,
+  };
+  return { clock, advance: () => void stepNo++, reset: () => void (stepNo = 0) };
+}
+
+                 
+             
+              
+              
+                          
+                 
+               
+              
+                           
+                   
+ 
+
+/** 计时器。逻辑里要「过一会儿再做」只能用它，不许用定时器函数。
+ *  到点发事件，数据是 {timer: 编号, ...带的数据}；挂在对象上的多带一个 owner。 */
+function createTimers(clock       , emit                                       , log     )                                          {
+  const buckets = new Map                 (); // 哪一步到期 → 那一步要发的，按登记先后
+  const live = new Map               ();
+  const owned = new Map                       (); // 对象 → 它名下的计时
+  let seq = 0;
+  const steps = (seconds        )         => Math.max(1, Math.round(seconds / clock.dt));
+  const arm = (t       )       => {
+    let list = buckets.get(t.due);
+    if (!list) buckets.set(t.due, (list = []));
+    list.push(t);
+  };
+  const add = (seconds        , name        , data                  , period        , owner           )         => {
+    if (!(seconds > 0)) {
+      log.error('计时', `时长要是正数，现在是 ${seconds}。按一步算`);
+      seconds = clock.dt;
+    }
+    const id = ++seq;
+    const t        = { id, due: clock.stepNo + steps(seconds), period, name, ...(data === undefined ? {} : { data }), ...(owner === undefined ? {} : { owner }) };
+    arm(t);
+    live.set(id, t);
+    if (owner !== undefined) {
+      let set = owned.get(owner);
+      if (!set) owned.set(owner, (set = new Set()));
+      set.add(id);
+    }
+    return id;
+  };
+  return {
+    after: (seconds, name, data) => add(seconds, name, data, 0),
+    every: (seconds, name, data) => add(seconds, name, data, steps(seconds)),
+    afterOn: (owner, seconds, name, data) => add(seconds, name, data, 0, owner),
+    everyOn: (owner, seconds, name, data) => add(seconds, name, data, steps(seconds), owner),
+    cancel: (id) => {
+      live.delete(id);
+    },
+    cancelOf: (owner) => {
+      const set = owned.get(owner);
+      if (!set) return 0;
+      for (const id of set) live.delete(id);
+      owned.delete(owner);
+      return set.size;
+    },
+    clear: () => {
+      buckets.clear();
+      live.clear();
+      owned.clear();
+      seq = 0;
+    },
+    // 每步调一次：到点的按登记先后发事件
+    tick: () => {
+      const list = buckets.get(clock.stepNo);
+      if (!list) return;
+      buckets.delete(clock.stepNo);
+      for (const t of list) {
+        if (!live.has(t.id)) continue;
+        // 带的数据摊开：{...带的数据, timer: 编号, owner}。timer、owner 是系统字段，放在后面：带的数据里同名也盖不掉
+        const base       = t.owner === undefined ? { timer: t.id } : { timer: t.id, owner: t.owner };
+        emit(t.name, t.data === undefined ? { ...base } : { ...t.data, ...base });
+        if (t.period > 0) {
+          t.due = clock.stepNo + t.period;
+          arm(t);
+        } else {
+          live.delete(t.id);
+          if (t.owner !== undefined) owned.get(t.owner)?.delete(t.id);
+        }
+      }
+    },
+    // 快照用：还活着的计时器 [编号, 哪一步到期, 每隔几步]，挂在对象上的多一项 [……, 对象]
+    dump: () => [...live.values()].map((t) => (t.owner === undefined ? [t.id, t.due, t.period] : [t.id, t.due, t.period, t.owner])),
+  };
+}
+
+return { createClock, createTimers };
+})();
+
+// ── ../../../core/src/version.ts ──
+const __m15 = (() => {
+// 骨架版本号。动接口升主版本，加能力升次版本，修毛病升补丁号。
+const CORE_VERSION = '0.5.0';
+
+/** 模块声明的「至少要哪个骨架版本」和当前骨架配不配：主版本相同，且次版本不比骨架新。 */
+function fitsCore(wanted        )          {
+  const [wMajor, wMinor] = wanted.split('.').map(Number);
+  const [cMajor, cMinor] = CORE_VERSION.split('.').map(Number);
+  return wMajor === cMajor && wMinor <= cMinor;
+}
+
+return { CORE_VERSION, fitsCore };
+})();
+
+// ── ../../../core/src/world.ts ──
+const __m16 = (() => {
+// 世界：一局游戏的容器。把骨架的各件接在一起，对外只露一个 world。
+// 一局的顺序：挂模块 → 装规则和数值 → 定流程 → 一步步走（step）或按时间走（tick）→ 每帧画（render）。
+/* from ./actions.ts */ const createActions = __m3.createActions; const registerBuiltin = __m3.registerBuiltin;
+/* from ./entities.ts */ const createEntities = __m5.createEntities;
+/* from ./events.ts */ const createBus = __m7.createBus;
+/* from ./flow.ts */ const createFlow = __m8.createFlow;
+/* from ./json.ts */ const canonical = __m4.canonical;
+/* from ./log.ts */ const createLog = __m6.createLog; const errData = __m6.errData;
+/* from ./rng.ts */ const createRng = __m9.createRng; const hashString = __m9.hashString;
+/* from ./render.ts */ const isPersp = __m10.isPersp; const pickIn = __m10.pickIn; const screenToWorld = __m10.screenToWorld; const sortByLayer = __m10.sortByLayer; const worldToScreen = __m10.worldToScreen;
+/* from ./rules.ts */ const createRules = __m13.createRules;
+/* from ./time.ts */ const createClock = __m14.createClock; const createTimers = __m14.createTimers;
+/* from ./version.ts */ const CORE_VERSION = __m15.CORE_VERSION; const fitsCore = __m15.fitsCore;
+             
+                                                                                                                              
+                                          
+                    
+
+                
+                
+              
+ 
+
+/** 底座的基本事件表。模块自己收发的事件在 setup 里 define。计时器发的事件带 timer（编号）；别的计时器自己带的数据摊开在后面。 */
+const BASE_EVENTS                                   = [
+  ['spawn', ['id']],
+  ['destroy', ['id']],
+  ['flow', ['from', 'to']],
+  ['timer', undefined],
+  ['pointer', ['x', 'y', 'phase', 'pick']],
+  ['key', ['code', 'phase']],
+];
+
+const INPUT_LOG_MAX = 20000;
+
+function createWorld(opts               = {})        {
+  const debug = opts.debug !== false;
+  const dt = opts.step !== undefined && opts.step > 0 ? opts.step : 1 / 60;
+  const limit = opts.eventLimit !== undefined && opts.eventLimit > 0 ? opts.eventLimit : 10000;
+
+  const world = {}         ;
+  const log = createLog(debug, opts.logSize ?? 400, opts.logSink, () => world.time.stepNo);
+  const { clock, advance, reset: resetClock } = createClock(dt);
+  let owner = ''; // 现在在挂哪个模块：它登记的东西记在它名下
+  const bus = createBus(world, log, () => clock.stepNo, () => limit, () => owner);
+  const table = createActions(log, () => owner);
+  // 对象没了：它名下的计时跟着收
+  const entities = createEntities(log, () => world.debug, bus.emit, (id) => void timers.cancelOf(id));
+  const rules = createRules(world, table, log);
+  const timers = createTimers(clock, bus.emit, log);
+
+  // 谁登记的东西归谁：模块卸了或装不上，它名下的一起撤掉
+  const slots = new Map                ();
+  const track = (o        , off            )               => {
+    const s       = { dead: false, off };
+    let list = slots.get(o);
+    if (!list) slots.set(o, (list = []));
+    list.push(s);
+    return () => {
+      if (s.dead) return;
+      s.dead = true;
+      off();
+    };
+  };
+  const drop = (o        )         => {
+    const list = slots.get(o);
+    if (!list) return 0;
+    slots.delete(o);
+    let n = 0;
+    for (const s of list) {
+      if (s.dead) continue;
+      s.dead = true;
+      n++;
+      s.off();
+    }
+    return n;
+  };
+
+  const on = (name        , handler         )               => track(owner, bus.on(name, handler));
+  // 对外的总线：订阅走带署名的 on，模块卸了它的订阅跟着走
+  const events      = {
+    define: (name, opts) => void bus.define(name, opts),
+    defined: (name) => bus.defined(name),
+    names: () => bus.names(),
+    info: (name) => bus.info(name),
+    on,
+    emit: (name, data) => bus.emit(name, data),
+  };
+
+  // stages：只在哪些流程阶段跑。没写就哪个阶段都跑
+  const updates                                                                      = [];
+  let stale = 0;
+  const update = (fn          , stages                    )               => {
+    if (typeof fn !== 'function') {
+      log.error('帧处理', '登记的不是函数');
+      return () => {};
+    }
+    const list = stages === undefined ? undefined : Array.isArray(stages) ? stages : [stages];
+    if (list !== undefined) {
+      if (list.length === 0 || list.some((s) => typeof s !== 'string' || s === '')) log.error('帧处理', 'stages 要写流程阶段名，一个或几个');
+      else if (world.flow && list.every((s) => !world.flow?.states().includes(s))) log.error('帧处理', `stages 里没有一个在流程里：${list.join('、')}。流程里有：${world.flow.states().join('、')}`);
+    }
+    const u                           = { fn, owner, dead: false, ...(list === undefined ? {} : { stages: list }) };
+    updates.push(u);
+    return track(owner, () => {
+      if (!u.dead) {
+        u.dead = true;
+        stale++;
+      }
+    });
+  };
+
+  const actions          = {
+    register: (name, params, fn) => track(owner, table.register(name, params, fn)),
+    has: table.has,
+    params: table.params,
+    names: table.names,
+  };
+
+  // 模块里装的规则记在模块名下；模块卸了规则跟着走
+  const rulesPublic        = {
+    load: (r, o) => {
+      const who = o ?? owner;
+      const issues = rules.load(r, who);
+      if (who !== '' && issues.length === 0) track(who, () => void rules.remove(who));
+      return issues;
+    },
+    check: (r) => rules.check(r),
+    list: () => rules.list(),
+    count: () => rules.count(),
+    remove: (o) => rules.remove(o),
+  };
+
+  const services = new Map                 ();
+  const svc           = {
+    provide: (name, service) => {
+      if (services.has(name)) log.warn('服务', `「${name}」已经有人提供了，后来者顶掉前面的`);
+      services.set(name, service);
+      return track(owner, () => {
+        if (services.get(name) === service) services.delete(name);
+      });
+    },
+    get:    (name        )                => services.get(name)                 ,
+  };
+
+  const streams = new Map             ();
+  const rng = (name        )      => {
+    let r = streams.get(name);
+    if (!r) {
+      r = createRng((hashString(name) ^ Math.imul(world.seed, 0x9e3779b1)) >>> 0);
+      streams.set(name, r);
+    }
+    return r;
+  };
+  const extras = new Map                            ();
+  const resets = new Map                            ();
+  const commands = new Map                                          ();
+
+  // 模块：按给的顺序挂。依赖的自动先挂。出错的跳过，并且把它名下登记的东西全撤掉
+  const loaded = new Map                ();
+  const load = (m        , pool                     , chain          )          => {
+    const name = (m                             )?.name;
+    if (!m || typeof m !== 'object' || typeof name !== 'string' || name === '') {
+      log.error('模块', '模块没有名字');
+      return false;
+    }
+    if (typeof m.setup !== 'function') {
+      log.error(`模块:${name}`, '没有 setup 函数');
+      return false;
+    }
+    if (loaded.has(name)) return true;
+    if (chain.includes(name)) {
+      log.error(`模块:${name}`, `循环依赖：${[...chain, name].join(' → ')}`);
+      return false;
+    }
+    if (m.core !== undefined && !fitsCore(m.core)) {
+      log.error(`模块:${name}`, `要骨架 ${m.core}，现在是 ${CORE_VERSION}`);
+      return false;
+    }
+    for (const dep of m.requires ?? []) {
+      if (loaded.has(dep)) continue;
+      const d = pool.get(dep);
+      if (!d) {
+        log.error(`模块:${name}`, `依赖的模块「${dep}」没给。装配清单要把它一起列上`);
+        return false;
+      }
+      if (!load(d, pool, [...chain, name])) return false;
+    }
+    owner = name;
+    try {
+      m.setup(world);
+    } catch (err) {
+      owner = '';
+      log.error(`模块:${name}`, '初始化出错，这个模块不挂', errData(err));
+      drop(name);
+      return false;
+    }
+    owner = '';
+    track(name, () => void rules.remove(name));
+    const issues = m.rules === undefined ? [] : rules.load(m.rules, name);
+    if (world.debug && m.events) {
+      for (const e of m.events.emits ?? []) if (!bus.defined(e)) log.error(`模块:${name}`, `它说会发事件「${e}」，可词表里没有。要在 setup 里 define`);
+      for (const e of m.events.receives ?? []) if (!bus.defined(e)) log.warn(`模块:${name}`, `它说会收事件「${e}」，可词表里没有`);
+    }
+    if (issues.length > 0) {
+      log.error(`模块:${name}`, '自带的规则没过校验，这个模块不挂');
+      drop(name);
+      return false;
+    }
+    loaded.set(name, m);
+    return true;
+  };
+  const use = (mods                   )          => {
+    const list = Array.isArray(mods) ? mods : [mods];
+    const pool = new Map                ();
+    for (const m of list) {
+      const n = (m                             )?.name;
+      if (m && typeof m === 'object' && typeof n === 'string') pool.set(n, m);
+    }
+    let ok = true;
+    for (const m of list) if (!load(m, pool, [])) ok = false;
+    return ok;
+  };
+  const modules = ()           => [...loaded.keys()];
+  const unload = (name        )       => {
+    const m = loaded.get(name);
+    if (!m) return;
+    loaded.delete(name);
+    for (const other of loaded.values()) {
+      if (other.requires?.includes(name)) log.warn(`模块:${other.name}`, `它依赖的「${name}」被卸了`);
+    }
+    drop(name);
+    if (m.teardown) {
+      try {
+        m.teardown(world);
+      } catch (err) {
+        log.error(`模块:${name}`, '收尾出错', errData(err));
+      }
+    }
+  };
+
+  const setFlow = (def         )       => {
+    const f = createFlow(world, log, def);
+    world.flow = f;
+    f.reset();
+    return f;
+  };
+
+  // 走一步。事件两处排空：开头处理输入，结尾处理其余的
+  const pending                = [];
+  const inputLog                        = [];
+  const feed = (inputs                           )       => {
+    if (!inputs) return;
+    for (const inp of inputs) if (inp && typeof inp.name === 'string') pending.push(inp);
+  };
+  const step = ()       => {
+    bus.startStep();
+    if (pending.length > 0) {
+      const due = pending.slice();
+      pending.length = 0;
+      for (const inp of due) {
+        // 每个输入记在第几步。重放靠它
+        if (bus.emit(inp.name, inp.data)) {
+          inputLog.push({ step: clock.stepNo, name: inp.name, data: inp.data ?? {} });
+          if (inputLog.length > INPUT_LOG_MAX) {
+            inputLog.shift();
+            log.warn('输入', `输入记录超过 ${INPUT_LOG_MAX} 条，最早的丢掉了（重放就到不了开头）`);
+          }
+        }
+      }
+    }
+    bus.drain(); // ① 输入
+    for (let i = 0; i < updates.length; i++) {
+      // ② 帧处理，按登记顺序
+      const u = updates[i];
+      if (u.dead) continue;
+      if (u.stages !== undefined && !u.stages.includes(world.flow?.state ?? '')) continue; // 这个阶段不跑
+      try {
+        u.fn(world, dt);
+      } catch (err) {
+        log.error(u.owner ? `帧处理:${u.owner}` : '帧处理', '出错。这一步里它后面的照跑', errData(err));
+      }
+    }
+    if (stale > 0) {
+      for (let i = updates.length - 1; i >= 0; i--) if (updates[i].dead) updates.splice(i, 1);
+      stale = 0;
+    }
+    timers.tick(); // ③ 到点的计时器发事件
+    bus.drain(); // ④ 这一步其余的事件。规则动作的连锁在这里追完
+    entities.flush(); // ⑤ 清掉这一步标死的对象
+    advance();
+  };
+
+  // 按真实时间走：走几步只看累计过了多少时间，不看来了几帧，所以不会有漂移
+  let total = 0;
+  const tick = (seconds        , inputs                )         => {
+    if (!(seconds > 0) || clock.paused || !(clock.scale > 0)) return 0; // 暂停时不走，输入也不收
+    total += seconds * clock.scale;
+    feed(inputs);
+    // 加一个小到可以忽略的零头：60 帧 × 1/60 秒在浮点里是 0.9999999999999999，也算到了 60 步
+    const want = Math.floor(total / dt + 1e-9) - clock.stepNo;
+    const n = Math.min(want, clock.maxCatchUp);
+    for (let i = 0; i < n; i++) step();
+    if (want > n) total = clock.stepNo * dt; // 落后太多：追不上的丢掉，不连着追
+    return n;
+  };
+
+  let lastItems             = [];
+  // 叠层（界面）的一份清单：按层级排好。出错只记日志，这一帧不画界面，场景照画
+  const topItems = ()             => {
+    const over = world.overlay;
+    if (!over) return [];
+    try {
+      const items = over(world) ?? [];
+      sortByLayer(items);
+      return items;
+    } catch (err) {
+      log.error('界面', '叠层的画面函数出错，这一帧不画界面', errData(err));
+      return [];
+    }
+  };
+  const render = ()       => {
+    const backend = world.backend;
+    const view = world.view;
+    if (!backend || (!view && !world.overlay)) return; // 没有后端、也没有画面：不画。重放可以跳过画面
+    let items            ;
+    if (!view) items = [];
+    else {
+      try {
+        items = view(world) ?? [];
+      } catch (err) {
+        log.error('画面', '画面函数出错，这一帧不画', errData(err));
+        return;
+      }
+    }
+    sortByLayer(items);
+    lastItems = items;
+    const cam = world.camera;
+    const top = topItems();
+    try {
+      backend.begin(cam);
+      backend.draw(items, cam);
+      // 叠层用恒等相机：屏幕像素就是坐标，不跟世界相机走
+      if (top.length > 0) backend.draw(top, { x: cam.w / 2, y: cam.h / 2, zoom: 1, w: cam.w, h: cam.h });
+      backend.end();
+    } catch (err) {
+      log.error(`渲染:${backend.name}`, '画这一帧出错', errData(err));
+    }
+  };
+
+  const snapshot = ()         => {
+    const extra       = {};
+    for (const [name, fn] of extras) {
+      try {
+        extra[name] = fn(world)        ;
+      } catch (err) {
+        log.error(`快照:${name}`, '模块取自己的状态出错', errData(err));
+      }
+    }
+    const rngStates       = {};
+    for (const [name, r] of streams) rngStates[name] = r.state();
+    return canonical({
+      core: CORE_VERSION,
+      seed: world.seed,
+      step: clock.stepNo,
+      flow: world.flow?.state ?? '',
+      vars: world.vars,
+      entities: entities.dump(),
+      rng: rngStates,
+      timers: timers.dump(),
+      extra,
+    }                   );
+  };
+
+  const reset = (s         )       => {
+    if (typeof s === 'number') world.seed = s;
+    streams.clear();
+    entities.clear();
+    bus.clear();
+    timers.clear();
+    resetClock();
+    total = 0;
+    inputLog.length = 0;
+    pending.length = 0;
+    lastItems = [];
+    world.vars = {};
+    // 先恢复模块自己的东西（比如重新上计时器），再进最初的阶段
+    for (const [name, fn] of resets) {
+      try {
+        fn(world);
+      } catch (err) {
+        log.error(`重开:${name}`, '模块恢复初始状态出错', errData(err));
+      }
+    }
+    world.flow?.reset();
+  };
+
+  Object.assign(world, {
+    version: CORE_VERSION,
+    debug,
+    seed: opts.seed ?? 1,
+    cfg: opts.cfg !== null && typeof opts.cfg === 'object' ? opts.cfg : {},
+    vars: {},
+    log,
+    time: clock,
+    timers,
+    events,
+    entities,
+    actions,
+    rules: rulesPublic,
+    services: svc,
+    flow: null,
+    camera: { x: 0, y: 0, zoom: 1, w: 480, h: 640 },
+    backend: null,
+    view: null,
+    overlay: null,
+    inputLog,
+    rng,
+    on,
+    update,
+    use,
+    modules,
+    unload,
+    setFlow,
+    step: (inputs                ) => {
+      feed(inputs);
+      step();
+    },
+    tick,
+    render,
+    cues: ()              => bus.takeCues(),
+    pick: (wx        , wy        )         => {
+      if (isPersp(world.camera)) {
+        log.error('拾取', '透视相机下按世界坐标点不到，改用 pickScreen（屏幕坐标）');
+        return 0;
+      }
+      return pickIn(lastItems, wx, wy);
+    },
+    pickScreen: (sx        , sy        )         => {
+      const cam = world.camera;
+      if (!isPersp(cam)) {
+        const p = screenToWorld(cam, sx, sy);
+        return pickIn(lastItems, p.x, p.y);
+      }
+      const b = world.backend;
+      if (!b || !b.pickAt) {
+        log.error('拾取', `后端「${b ? b.name : '没有后端'}」没有 pickAt，透视相机下拾取不了`);
+        return 0;
+      }
+      return b.pickAt(sx, sy, lastItems, cam);
+    },
+    screenToWorld: (sx        , sy        )                           => {
+      const cam = world.camera;
+      if (!isPersp(cam)) return screenToWorld(cam, sx, sy);
+      const b = world.backend;
+      if (!b || !b.unproject) {
+        log.error('相机', `后端「${b ? b.name : '没有后端'}」没有 unproject，透视相机下换算不了`);
+        return { x: cam.x, y: cam.y };
+      }
+      const p = b.unproject(sx, sy, 0, cam);
+      return { x: p.x, y: p.y };
+    },
+    worldToScreen: (wx        , wy        )                           => {
+      const cam = world.camera;
+      if (!isPersp(cam)) return worldToScreen(cam, wx, wy);
+      const b = world.backend;
+      if (!b || !b.project) {
+        log.error('相机', `后端「${b ? b.name : '没有后端'}」没有 project，透视相机下换算不了`);
+        return { x: cam.w / 2, y: cam.h / 2 };
+      }
+      return b.project(wx, wy, 0, cam);
+    },
+    snapshot,
+    onSnapshot: (o        , fn                    )       => {
+      extras.set(o, fn);
+    },
+    onReset: (o        , fn                    )       => {
+      resets.set(o, fn);
+    },
+    reset,
+    cmd: (name        , fn                                  )       => {
+      if (debug) commands.set(name, fn);
+    },
+    run: (name        , args         = [])          => {
+      const fn = commands.get(name);
+      if (!fn) {
+        log.warn('指令', `没有「${name}」这条调试指令（发布版里没有调试指令）`);
+        return false;
+      }
+      try {
+        fn(world, args);
+      } catch (err) {
+        log.error(`指令:${name}`, '出错', errData(err));
+      }
+      return true;
+    },
+    dispose: ()       => {
+      for (const name of [...loaded.keys()].reverse()) unload(name);
+      entities.clear();
+      bus.clear();
+      timers.clear();
+    },
+  });
+
+  for (const [name, fields] of BASE_EVENTS) bus.define(name, { fields });
+  owner = 'core';
+  registerBuiltin(table, log);
+  owner = '';
+  return world;
+}
+
+return { createWorld };
+})();
+
+// ── ../../../core/src/collision.ts ──
+const __m17 = (() => {
+// 碰撞查询与空间分区。塔防、割草都要用；割草的性能卡在这里，不在实体系统本身。
+// 只查不算：给「有没有碰到」「谁离得近」，具体打掉多少血还是规则和帧处理的事。
+// 形状都按 pos 组件算：圆心是 pos.x/pos.y，半径各对象自己带（r 字段，或 rect 的 w/h）。
+                                                        
+
+const num = (v         )         => (typeof v === 'number' ? v : 0);
+
+/** 一个对象在平面上的形状 */
+                   
+                                                       
+                                                                 
+
+/** 从实体的 pos + 形状组件读出形状。形状组件名默认 shape，也可以自己指定 */
+function shapeOf(world       , id          , comp = 'shape')                    {
+  const p = world.entities.get(id, 'pos');
+  const s = world.entities.get(id, comp);
+  if (p === undefined || s === undefined) return undefined;
+  const x = num(p.x);
+  const y = num(p.y);
+  if (s.kind === 'rect' || (s.w !== undefined && s.h !== undefined)) return { kind: 'rect', x, y, w: num(s.w), h: num(s.h) };
+  if (s.r !== undefined) return { kind: 'circle', x, y, r: num(s.r) };
+  return undefined;
+}
+
+/** 两个形状碰不碰 */
+function overlap(a       , b       )          {
+  if (a.kind === 'circle' && b.kind === 'circle') {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    const r = a.r + b.r;
+    return dx * dx + dy * dy <= r * r;
+  }
+  if (a.kind === 'rect' && b.kind === 'rect') return Math.abs(a.x - b.x) * 2 <= a.w + b.w && Math.abs(a.y - b.y) * 2 <= a.h + b.h;
+  // 圆和矩形：先把圆心夹到矩形上，再比距离
+  const c = a.kind === 'circle' ? a : (b                                      );
+  const r = a.kind === 'rect' ? a : (b                                    );
+  const cx = Math.max(r.x - r.w / 2, Math.min(c.x, r.x + r.w / 2));
+  const cy = Math.max(r.y - r.h / 2, Math.min(c.y, r.y + r.h / 2));
+  const dx = c.x - cx;
+  const dy = c.y - cy;
+  return dx * dx + dy * dy <= c.r * c.r;
+}
+
+/** 一条线段和一个形状碰不碰（射线、弹道）。线段从 (x1,y1) 到 (x2,y2) */
+function segmentHit(a       , x1        , y1        , x2        , y2        )          {
+  // 采样：按形状尺寸走 8 步。够小游戏用；要精确射线留到第 7 批 3D 时做
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    const p        = a.kind === 'circle' ? { ...a, x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t, r: 0 } : { ...a, x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t, w: 0, h: 0 };
+    if (overlap(a, p)) return true;
+  }
+  return false;
+}
+
+/** 空间格子：把对象按格子分组，查「附近」只翻旁边几格，不两两比。格子大小自己定 */
+                       
+               
+                
+                                                   
+                         
+                                                         
+                  
+ 
+
+function createGrid(cell = 64)       {
+  const buckets = new Map                    ();
+  const key = (gx        , gy        )         => gx + ',' + gy;
+  return {
+    cell,
+    clear: () => void buckets.clear(),
+    insert: (id, x, y) => {
+      const k = key(Math.floor(x / cell), Math.floor(y / cell));
+      let list = buckets.get(k);
+      if (!list) buckets.set(k, (list = []));
+      list.push(id);
+    },
+    near: (x, y, radius) => {
+      const gx = Math.floor(x / cell);
+      const gy = Math.floor(y / cell);
+      const span = Math.ceil(radius / cell);
+      const seen = new Set          ();
+      for (let i = gx - span; i <= gx + span; i++)
+        for (let j = gy - span; j <= gy + span; j++) for (const id of buckets.get(key(i, j)) ?? []) seen.add(id);
+      return [...seen].sort((a, b) => a - b);
+    },
+    cells: () => buckets.size,
+  };
+}
+
+/** 从世界里拿带组件的活对象，按 query 的顺序（编号从小到大） */
+function candidates(world       , withComp        )             {
+  return world.entities.query(withComp, 'pos');
+}
+
+return { shapeOf, overlap, segmentHit, createGrid, candidates };
+})();
+
+// ── ../../../core/src/index.ts ──
+const __m18 = (() => {
+// 骨架的唯一出口。模块和游戏只从这里拿东西。
+// 写法上的两条约定（为了以后整合台好把骨架原样内联进单文件）：
+//   1. 只有具名的导入和导出，没有默认导出；
+//   2. 类型只用 import type 拿（擦除类型后不留一行）。
+/* re-export from ./world.ts */
+/* re-export from ./version.ts */
+/* re-export from ./json.ts */
+/* re-export from ./rng.ts */
+/* re-export from ./log.ts */
+/* re-export from ./expr.ts */
+/* re-export from ./render.ts */
+/* re-export from ./collision.ts */
+                                                  
+/* re-export from ./validate.ts */
+                                                                                                                                                                                                                                                                                                                                                                             
+
+return { createWorld: __m16.createWorld, CORE_VERSION: __m15.CORE_VERSION, fitsCore: __m15.fitsCore, canonical: __m4.canonical, isJson: __m4.isJson, toJson: __m4.toJson, createRng: __m9.createRng, hashString: __m9.hashString, errData: __m6.errData, GETTERS: __m11.GETTERS, MAX_DEPTH: __m11.MAX_DEPTH, OPS: __m11.OPS, PLACE_ACTIONS: __m11.PLACE_ACTIONS, hitTest: __m10.hitTest, pickIn: __m10.pickIn, screenToWorld: __m10.screenToWorld, sortByLayer: __m10.sortByLayer, worldToScreen: __m10.worldToScreen, createGrid: __m17.createGrid, overlap: __m17.overlap, segmentHit: __m17.segmentHit, shapeOf: __m17.shapeOf, checkCfgRefs: __m12.checkCfgRefs, validateConfig: __m12.validateConfig, validateRules: __m12.validateRules };
+})();
+
+// ── ../../../modules/fx/anim/src/index.ts ──
+const __m19 = (() => {
+// 帧动画：图集里一格一格地放。走路循环、眨眼、一次性特效都是它。
+// 每个对象身上一个 anim 组件（片段名、第几帧、走了几秒）；片段表（几帧、每秒几帧、循不循环）是配置，不进组件。
+// 连续的规律，所以是帧处理，不是规则。画面函数读 anim.frame，写进画面清单的 frame。
+                                                                                   
+
+                          
+              
+              
+                          
+                 
+                            
+                 
+                                    
+                
+ 
+
+                              
+                                 
+ 
+
+                                            
+                                                            
+                                                                             
+ 
+
+const comp = (w       , id          )                   => w.entities.get(id, 'anim');
+
+function createAnim(opts             )             {
+  const play = (w       , id          , clip        , restart = false)          => {
+    if (opts.clips[clip] === undefined) {
+      w.log.error('帧动画', `没有「${clip}」这个片段`, { id });
+      return false;
+    }
+    if (!w.entities.alive(id)) {
+      w.log.error('帧动画', `对象 ${id} 不在了，放不了动画`);
+      return false;
+    }
+    const cur = comp(w, id);
+    if (!restart && cur !== undefined && cur.clip === clip) return false;
+    w.entities.add(id, 'anim', { clip, frame: 0, t: 0 });
+    w.events.emit('fx_anim', { id, clip }); // 表现提示：给声音和特效用
+    return true;
+  };
+
+  return {
+    name: 'anim',
+    version: '0.1.0',
+    core: '0.3',
+    events: { emits: ['anim_end', 'fx_anim'] },
+    play,
+    setup: (world) => {
+      world.entities.define('anim', { clip: 'string', frame: 'number', t: 'number' });
+      world.events.define('anim_end', { fields: ['id', 'clip'] }); // 逻辑事件：规则可以听
+      world.events.define('fx_anim', { cue: true, fields: ['id', 'clip'] });
+      // 规则里的写法：{ clip: [对象, 片段名] }、{ clip: [对象, 片段名, true] }
+      world.actions.register('clip', ['id', 'name', '?restart'], (w, _c, a) => {
+        const id = a[0];
+        const name = a[1];
+        if (typeof id === 'number' && typeof name === 'string') play(w, id, name, Boolean(a[2]));
+      });
+      world.update((w, dt) => {
+        for (const id of w.entities.query('anim')) {
+          const c = comp(w, id);
+          if (c === undefined) continue;
+          const def = opts.clips[String(c.clip)];
+          if (def === undefined || !(def.fps > 0) || !(def.frames > 0)) {
+            w.log.error(`帧动画:${id}`, `片段「${String(c.clip)}」配得不对：每秒帧数和帧数都要是正数`);
+            w.entities.remove(id, 'anim'); // 摘掉它，下一步不再报
+            continue;
+          }
+          // 不循环的片段：整段时长走满了才算放完，钉在最后一帧（最后一帧也要放满它那一格的时长）
+          if (!def.loop && Number(c.t) + 1e-9 >= def.frames / def.fps) continue;
+          const t = Number(c.t) + dt;
+          // 到点判定带一点容差：秒数是一步一步加出来的，恰好到点那一步会有浮点零头（0.5 存成 0.49999…），不加会晚一步换帧
+          const at = Math.floor(t * def.fps + 1e-9);
+          if (at < def.frames) {
+            c.t = t;
+            c.frame = at;
+            continue;
+          }
+          if (def.loop) {
+            // 回绕。减去整数个周期；浮点可能剩下极小的负数，按 0 算
+            c.t = Math.max(0, t - (def.frames / def.fps) * Math.floor(at / def.frames));
+            c.frame = Math.floor(Number(c.t) * def.fps + 1e-9);
+            continue;
+          }
+          // 放到头了：发一次事件，然后接下一个片段，或者钉在最后一帧
+          w.events.emit('anim_end', { id, clip: c.clip });
+          if (def.next !== undefined && opts.clips[def.next] !== undefined) {
+            w.entities.add(id, 'anim', { clip: def.next, frame: 0, t: 0 });
+            w.events.emit('fx_anim', { id, clip: def.next });
+          } else {
+            c.frame = def.frames - 1;
+            c.t = def.frames / def.fps;
+          }
+        }
+      });
+    },
+  };
+}
+
+return { createAnim };
+})();
+
+// ── ../../../modules/ui/kit/src/index.ts ──
+const __m20 = (() => {
+// 界面套件：画在画布上的小界面。不用网页的界面元素（微信小游戏没有 DOM），所以方框、文字、条、按钮、排位置、判点击都自己做。
+// 方向只有一个：状态 → 投影 → 元素树 → 画面清单。界面不直接改状态：点一下先变成输入事件，再走规则。
+// 用法：const ui = createUI({...}); world.use(ui);   挂上就把叠层接好了
+//       点击先问 ui.hit(屏幕坐标)，命中就发输入 { name: 'ui', data: { el, phase } }
+/* from ../../../../core/src/index.ts */ const canonical = __m18.canonical;
+                                                                                           
+
+                                                                                  
+
+                         
+                              
+              
+                                 
+                                                                      
+                                          
+             
+             
+             
+             
+                                
+                  
+                                                                   
+                                     
+                          
+               
+                            
+               
+                
+                  
+             
+             
+                       
+                
+                                   
+                
+                           
+                 
+                                              
+              
+                        
+                 
+                 
+                  
+                                            
+                
+ 
+
+                            
+                                   
+                                   
+                         
+                                  
+                     
+               
+                       
+                                 
+                                                           
+                       
+ 
+
+                                          
+                                  
+                                  
+                      
+                                                                  
+                                                     
+                                                  
+                            
+                         
+                
+                      
+                      
+                           
+               
+ 
+
+/** 排好的一个元素：在设计尺寸里的位置和大小 */
+                  
+            
+            
+            
+            
+            
+ 
+
+const ANCHOR                                   = {
+  tl: [0, 0], tc: [0.5, 0], tr: [1, 0], cl: [0, 0.5], cc: [0.5, 0.5], cr: [1, 0.5], bl: [0, 1], bc: [0.5, 1], br: [1, 1],
+};
+const isRow = (n        )          => n.kind === 'row' || n.kind === 'col';
+/** 没写 kind 的就是 box */
+const isBox = (n        )          => isRow(n) || n.kind === undefined || n.kind === 'box';
+
+/** 文字里的 {名字} 换成投影里的数。投影里没有的名字原样留着 */
+const fillText = (text        , data      )         => text.replace(/\{([^{}]+)\}/g, (m, k        ) => (k in data ? String(data[k]) : m));
+
+/** 文字大概多宽：汉字和全角按一个字号，别的按 0.55 个。排位置够用；要精确就自己写 w */
+function textWidth(text        , size        )         {
+  let n = 0;
+  for (const ch of text) n += (ch.codePointAt(0) ?? 0) > 0x2e7f ? size : size * 0.55;
+  return n;
+}
+
+const shown = (n        , data      )          => n.show === undefined || Boolean(data[n.show]);
+/** 看得见吗：文字、按钮、条、图总是看得见；方框和排列容器要写了颜色才看得见 */
+const seen = (n        )          => !isBox(n) || n.fill !== undefined || n.stroke !== undefined;
+
+/** 一个元素多大：自己写了就用，没写的按内容估 */
+function measure(n        , data      )                           {
+  let w = n.w;
+  let h = n.h;
+  if (w !== undefined && h !== undefined) return { w, h };
+  const pad = (n.pad ?? 0) * 2;
+  if (n.kind === 'text') {
+    w ??= Math.ceil(textWidth(fillText(n.text ?? '', data), n.size ?? 16)) + 4;
+    h ??= Math.ceil((n.size ?? 16) * 1.3);
+  } else if (n.kind === 'button') {
+    w ??= Math.ceil(textWidth(fillText(n.text ?? '', data), n.size ?? 18)) + 32;
+    h ??= Math.ceil((n.size ?? 18) * 1.3) + 16;
+  } else if (n.kind === 'bar') {
+    w ??= 100;
+    h ??= 10;
+  } else if (n.kind === 'sprite') {
+    w ??= 32;
+    h ??= 32;
+  } else {
+    const kids = (n.kids ?? []).filter((k) => shown(k, data));
+    if (isRow(n)) {
+      const sizes = kids.map((k) => measure(k, data));
+      const main = sizes.reduce((s, k) => s + (n.kind === 'row' ? k.w : k.h), 0) + (n.gap ?? 0) * Math.max(0, kids.length - 1);
+      const cross = sizes.reduce((m, k) => Math.max(m, n.kind === 'row' ? k.h : k.w), 0);
+      if (n.kind === 'row') {
+        w ??= main + pad;
+        h ??= cross + pad;
+      } else {
+        w ??= cross + pad;
+        h ??= main + pad;
+      }
+    } else {
+      let rw = 0;
+      let rh = 0;
+      for (const k of kids) {
+        const s = measure(k, data);
+        const [fx, fy] = ANCHOR[k.anchor ?? 'tl'];
+        rw = Math.max(rw, (k.x ?? 0) + s.w * (1 - fx));
+        rh = Math.max(rh, (k.y ?? 0) + s.h * (1 - fy));
+      }
+      w ??= rw + pad;
+      h ??= rh + pad;
+    }
+  }
+  return { w: w          , h: h           };
+}
+
+/** 把一棵树排开。px、py 是父元素内容区的原点；at 给了就直接用它当左上角（row、col 排孩子用） */
+function place(n        , data      , px        , py        , out          , at                   )       {
+  if (!shown(n, data)) return;
+  const { w, h } = measure(n, data);
+  const [fx, fy] = ANCHOR[n.anchor ?? 'tl'];
+  const x = at !== undefined ? at[0] : px + (n.x ?? 0) - w * fx;
+  const y = at !== undefined ? at[1] : py + (n.y ?? 0) - h * fy;
+  out.push({ n, x, y, w, h });
+  const kids = (n.kids ?? []).filter((k) => shown(k, data));
+  if (kids.length === 0) return;
+  const pad = n.pad ?? 0;
+  const cx = x + pad;
+  const cy = y + pad;
+  if (!isRow(n)) {
+    for (const k of kids) place(k, data, cx, cy, out);
+    return;
+  }
+  const horiz = n.kind === 'row';
+  const sizes = kids.map((k) => measure(k, data));
+  const gap = n.gap ?? 0;
+  const used = sizes.reduce((s, k) => s + (horiz ? k.w : k.h), 0) + gap * (kids.length - 1);
+  const inner = (horiz ? w : h) - pad * 2;
+  let cursor = n.align === 'start' ? 0 : n.align === 'end' ? inner - used : (inner - used) / 2;
+  kids.forEach((k, i) => {
+    const s = sizes[i]                            ;
+    place(k, data, cx, cy, out, horiz ? [cx + cursor, cy + (h - pad * 2 - s.h) / 2] : [cx + (w - pad * 2 - s.w) / 2, cy + cursor]);
+    cursor += (horiz ? s.w : s.h) + gap;
+  });
+}
+
+/** 条画多满：当前值除以上限，夹在 0 到 1。上限可以是数字，也可以是投影里的另一个名字 */
+const ratio = (v         , max                             , data      )         => {
+  const m = Number(typeof max === 'string' ? data[max] : (max ?? 100));
+  const c = Number(v);
+  return Number.isFinite(c) && m > 0 ? Math.min(1, Math.max(0, c / m)) : 0;
+};
+
+function createUI(opts           )           {
+  let pressed                = null;
+  let page                = null;
+  let followFlow = opts.followFlow !== false;
+  let cache             = [];
+  let cacheKey = '';
+  let fit = { s: 1, ox: 0, oy: 0 };
+  const list           = [];
+
+  /** 投影变了才重排、重画清单 */
+  const refresh = (world       )             => {
+    const cam = world.camera;
+    const s = Math.min(cam.w / opts.design.w, cam.h / opts.design.h);
+    fit = { s, ox: (cam.w - opts.design.w * s) / 2, oy: (cam.h - opts.design.h * s) / 2 };
+    const data = opts.project(world);
+    list.length = 0;
+    if (opts.hud) place(opts.hud, data, 0, 0, list);
+    const tree = page === null ? undefined : opts.pages?.[page];
+    if (tree) place(tree, data, 0, 0, list);
+    const out             = [];
+    const rect = (p        , x        , w        , extra                   )           =>
+      ({ id: 0, kind: 'rect', layer: 0, x: fit.ox + (p.x + x + w / 2) * s, y: fit.oy + (p.y + p.h / 2) * s, w: w * s, h: p.h * s, ...extra })            ;
+    const label = (p        , n        , text        , alpha        )       => {
+      const align = n.align ?? 'center';
+      const left = align === 'start' ? 0 : align === 'end' ? p.w : p.w / 2;
+      out.push({
+        id: 0,
+        kind: 'text',
+        layer: 0,
+        x: fit.ox + (p.x + left) * s,
+        y: fit.oy + (p.y + p.h / 2) * s,
+        text,
+        size: (n.size ?? (n.kind === 'button' ? 18 : 16)) * s,
+        align: align === 'start' ? 'left' : align === 'end' ? 'right' : 'center',
+        fill: n.color ?? (n.kind === 'button' ? '#fff' : '#222'),
+        alpha,
+      });
+    };
+    for (const p of list) {
+      const n = p.n;
+      const alpha = n.id !== undefined && n.id === pressed ? 0.65 : 1;
+      if (n.kind === 'text') label(p, n, fillText(n.text ?? '', data), alpha);
+      else if (n.kind === 'button') {
+        out.push(rect(p, 0, p.w, { fill: n.fill ?? '#4a90d9', stroke: n.stroke, r: n.r ?? 8, alpha }));
+        label(p, n, fillText(n.text ?? '', data), alpha);
+      } else if (n.kind === 'bar') {
+        out.push(rect(p, 0, p.w, { fill: n.fill ?? '#222', stroke: n.stroke ?? '#000', r: n.r }));
+        const k = ratio(data[n.of ?? ''], n.max, data);
+        if (k > 0) out.push(rect(p, 0, p.w * k, { fill: n.color ?? '#5c5', r: n.r }));
+      } else if (n.kind === 'sprite') {
+        out.push({ id: 0, kind: 'sprite', layer: 0, x: fit.ox + (p.x + p.w / 2) * s, y: fit.oy + (p.y + p.h / 2) * s, w: p.w * s, h: p.h * s, asset: n.asset, frame: n.frame });
+      } else if (n.fill !== undefined || n.stroke !== undefined) {
+        // box、row、col：写了颜色才画。没写的只是排位置用的
+        out.push(rect(p, 0, p.w, { fill: n.fill, stroke: n.stroke, r: n.r }));
+      }
+    }
+    cacheKey = canonical([cam.w, cam.h, page, pressed, data]                   );
+    cache = out;
+    return out;
+  };
+
+  const overlay         = (w) => module.items(w);
+  const module           = {
+    name: 'ui',
+    version: '0.1.0',
+    core: '0.3',
+    events: { receives: ['ui'] },
+    get pressed() {
+      return pressed;
+    },
+    set pressed(v               ) {
+      pressed = v;
+    },
+    get page() {
+      return page;
+    },
+    set page(v               ) {
+      page = v;
+    },
+    get followFlow() {
+      return followFlow;
+    },
+    set followFlow(v         ) {
+      followFlow = v;
+    },
+    show: (name) => void (page = name),
+    hide: () => void (page = null),
+    hit: (sx, sy) => {
+      const x = (sx - fit.ox) / fit.s;
+      const y = (sy - fit.oy) / fit.s;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const p = list[i]          ;
+        if (!seen(p.n)) continue;
+        if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) return p.n.id;
+      }
+      return undefined;
+    },
+    items: (world) => {
+      // 页面跟着流程走：阶段名就是页面名，没有同名页面就什么都不盖
+      if (followFlow && world.flow) page = opts.pages?.[world.flow.state] ? world.flow.state : null;
+      const data = opts.project(world);
+      const key = canonical([world.camera.w, world.camera.h, page, pressed, data]                   );
+      return key === cacheKey ? cache : refresh(world);
+    },
+    // 点界面元素的输入事件叫 ui，带元素名和按下还是松开。规则听它
+    setup: (world) => {
+      world.events.define('ui', { fields: ['el', 'phase'] });
+      world.overlay = overlay;
+    },
+    teardown: (world) => {
+      if (world.overlay === overlay) world.overlay = null;
+    },
+  };
+  return module;
+}
+
+return { fillText, textWidth, measure, createUI };
+})();
+
+// ── game.ts ──
+const __m21 = (() => {
+// 样例「点点方块」：一局游戏的全部逻辑，不碰浏览器。自测在 Node 里跑的就是这个文件。
+// 玩法：方块往下掉，掉地之前点掉它。点满 10 个过关，漏 3 个就输。
+// 它把这一批的东西全用上了：模块（帧动画、界面）、规则、流程、计时器、表现提示、画面函数。
+// 分层：这里只有「规则是数据」和两小段帧处理代码；画面是状态的影子（scene 函数）；浏览器壳在 main.ts。
+                                                                                       
+/* from ../../../core/src/index.ts */ const createWorld = __m18.createWorld;
+/* from ../../../modules/fx/anim/src/index.ts */ const createAnim = __m19.createAnim;
+/* from ../../../modules/ui/kit/src/index.ts */ const createUI = __m20.createUI;
+                                                                     
+
+/** 数值表：改手感只改这里 */
+const CFG = { w: 480, h: 640, ground: 620, every: 0.9, speed: 90, size: 36, lives: 3, goal: 10 };
+/** 爆炸特效持续多少秒 */
+const POP = 0.3;
+
+/** 连续的规律写代码：下落、特效淡出 */
+const mover         = {
+  name: 'mover',
+  setup: (world) => {
+    world.entities.define('pos', { x: 'number', y: 'number' });
+    world.entities.define('vel', { vy: 'number' });
+    world.entities.define('fx', { kind: 'string', t: 'number' });
+    world.update((w, dt) => {
+      for (const id of w.entities.query('pos', 'vel')) {
+        const p = w.entities.get(id, 'pos');
+        const v = w.entities.get(id, 'vel');
+        if (p === undefined || v === undefined) continue;
+        p.y = Number(p.y) + Number(v.vy) * dt;
+        if (p.y > Number(w.cfg.ground)) {
+          w.entities.destroy(id);
+          w.events.emit('miss', { id }); // 这一步标死的对象还读得到数据，规则里 scope 用得了
+        }
+      }
+      for (const id of w.entities.query('fx')) {
+        const f = w.entities.get(id, 'fx');
+        if (f === undefined) continue;
+        f.t = Number(f.t) - dt;
+        if (f.t <= 0) w.entities.destroy(id);
+      }
+    });
+  },
+};
+
+const rules = [
+  // 隔一阵掉一个方块，横着的位置随机
+  { id: 'wave_spawn', on: 'wave', do: [{ spawn: { pos: { x: { rand: [18, { sub: [{ cfg: 'w' }, 18] }] }, y: -20 }, vel: { vy: { cfg: 'speed' } }, tags: ['blob'], anim: { clip: 'blink', frame: 0, t: 0 } } }] },
+  // 点了一下，点到了东西：发 hit
+  { id: 'tap_hits', on: 'pointer', if: { and: [{ eq: [{ event: 'phase' }, 'down'] }, { gt: [{ event: 'pick' }, 0] }] }, do: [{ emit: ['hit', { id: { event: 'pick' } }] }] },
+  // 点中方块：它没了，原地炸一下，记一分
+  {
+    id: 'hit_pops',
+    on: 'hit',
+    scope: 'id',
+    if: { tag: 'blob' },
+    do: [
+      { destroy: [{ self: [] }] },
+      { spawn: { pos: { x: { self: ['pos', 'x'] }, y: { self: ['pos', 'y'] } }, fx: { kind: 'pop', t: POP } } },
+      { cue: ['fx_pop', { x: { self: ['pos', 'x'] }, y: { self: ['pos', 'y'] } }] },
+      { inc: [{ var: 'score' }, 1] },
+      { emit: ['scored'] },
+    ],
+  },
+  // 漏掉一个：少一条命；命没了就结算
+  { id: 'miss_costs', on: 'miss', scope: 'id', if: { tag: 'blob' }, do: [{ dec: [{ var: 'lives' }, 1] }] },
+  { id: 'no_lives', on: 'miss', if: { lte: [{ var: 'lives' }, 0] }, do: [{ set: [{ var: 'won' }, false] }, { goto: 'result' }] },
+  // 分够了：结算
+  { id: 'enough', on: 'scored', if: { gte: [{ var: 'score' }, { cfg: 'goal' }] }, do: [{ set: [{ var: 'won' }, true] }, { goto: 'result' }] },
+  // 界面按钮：点一下先变成输入，再走规则
+  { id: 'tap_start', on: 'ui', if: { and: [{ eq: [{ event: 'el' }, 'start'] }, { eq: [{ event: 'phase' }, 'down'] }] }, do: [{ goto: 'play' }] },
+  { id: 'tap_again', on: 'ui', if: { and: [{ eq: [{ event: 'el' }, 'again'] }, { eq: [{ event: 'phase' }, 'down'] }] }, do: [{ goto: 'play' }] },
+];
+
+const ink = '#cfd8dc';
+
+/** 清场：把场上没掉完的方块和特效都收掉。不然进了结算页它们还在落地、还在扣命 */
+const clear = (w       )       => {
+  for (const id of w.entities.query('pos')) w.entities.destroy(id);
+};
+
+function createGame()                                 {
+  const world = createWorld({ cfg: CFG });
+  world.events.define('wave', { fields: ['timer'] });
+  world.events.define('hit', { fields: ['id'] });
+  world.events.define('miss', { fields: ['id'] });
+  world.events.define('scored');
+  world.events.define('fx_pop', { cue: true, fields: ['x', 'y'] });
+
+  const ui = createUI({
+    design: { w: CFG.w, h: CFG.h },
+    project: (w) => ({
+      score: w.vars.score ?? 0,
+      lives: w.vars.lives ?? CFG.lives,
+      maxLives: CFG.lives,
+      goal: CFG.goal,
+      won: Boolean(w.vars.won),
+      lost: w.vars.won !== undefined && !w.vars.won,
+      playing: w.flow?.state === 'play',
+    }),
+    // 玩的时候才有的一层：得分和命
+    hud: {
+      show: 'playing',
+      kids: [
+        { kind: 'text', x: 20, y: 20, text: '得分 {score} / {goal}', size: 22, color: '#fff', align: 'start' },
+        { kind: 'bar', anchor: 'tr', x: 460, y: 30, w: 110, h: 14, of: 'lives', max: 'maxLives', color: '#ef5350' },
+      ],
+    },
+    pages: {
+      menu: {
+        kids: [
+          { fill: 'rgba(10,14,20,0.8)', w: CFG.w, h: CFG.h },
+          { kind: 'text', anchor: 'cc', x: 240, y: 210, text: '点点方块', size: 52, color: '#ffd54a' },
+          { kind: 'text', anchor: 'cc', x: 240, y: 280, text: '方块掉下来之前点掉它', size: 19, color: ink },
+          { kind: 'text', anchor: 'cc', x: 240, y: 312, text: '点满 {goal} 个过关，漏掉 {maxLives} 个就输', size: 19, color: ink },
+          { id: 'start', kind: 'button', anchor: 'cc', x: 240, y: 430, text: '开始', size: 24 },
+        ],
+      },
+      result: {
+        kids: [
+          { fill: 'rgba(10,14,20,0.8)', w: CFG.w, h: CFG.h },
+          { kind: 'text', anchor: 'cc', x: 240, y: 230, text: '过关！', size: 48, color: '#7ce38b', show: 'won' },
+          { kind: 'text', anchor: 'cc', x: 240, y: 230, text: '没命了', size: 48, color: '#ef9a9a', show: 'lost' },
+          { kind: 'text', anchor: 'cc', x: 240, y: 300, text: '这一局点了 {score} 个', size: 22, color: '#fff' },
+          { id: 'again', kind: 'button', anchor: 'cc', x: 240, y: 430, text: '再来一局', size: 24 },
+        ],
+      },
+    },
+  });
+
+  world.use([createAnim({ clips: { blink: { fps: 3, frames: 2, loop: true } } }), ui, mover]);
+  const issues = world.rules.load(rules);
+  if (issues.length > 0) throw new Error(`样例的规则没过校验：${issues.map((i) => `${i.where} ${i.msg}`).join('；')}`);
+  world.setFlow({
+    initial: 'menu',
+    states: {
+      menu: {},
+      play: {
+        enter: (w) => {
+          clear(w);
+          w.vars.score = 0;
+          w.vars.lives = CFG.lives;
+          w.vars.spawner = w.timers.every(Number(w.cfg.every), 'wave');
+        },
+        exit: (w) => void w.timers.cancel(Number(w.vars.spawner)),
+      },
+      result: { enter: clear },
+    },
+  });
+  world.view = (w) => scene(w);
+  return { world, ui };
+}
+
+/** 画面：从状态里收出这一帧要画的东西。只读，不改 */
+function scene(world       )             {
+  const items             = [
+    { id: 0, kind: 'rect', layer: -10, x: CFG.w / 2, y: CFG.h / 2, w: CFG.w, h: CFG.h, fill: '#1b2430' },
+    { id: 0, kind: 'rect', layer: -5, x: CFG.w / 2, y: 630, w: CFG.w, h: 20, fill: '#37474f' }, // 地面
+  ];
+  const s = CFG.size;
+  for (const id of world.entities.query('pos', 'anim')) {
+    const p = world.entities.get(id, 'pos');
+    const a = world.entities.get(id, 'anim');
+    if (p === undefined || a === undefined) continue;
+    items.push({ id, kind: 'sprite', layer: 5, x: Number(p.x), y: Number(p.y), w: s, h: s, asset: 'blob', frame: Number(a.frame) });
+  }
+  for (const id of world.entities.query('pos', 'fx')) {
+    const p = world.entities.get(id, 'pos');
+    const f = world.entities.get(id, 'fx');
+    if (p === undefined || f === undefined) continue;
+    const k = Math.max(0, Number(f.t) / POP); // 从 1 淡到 0
+    items.push({ id: 0, kind: 'circle', layer: 8, x: Number(p.x), y: Number(p.y), r: s / 2 + (1 - k) * 26, stroke: '#ffd54a', alpha: k });
+  }
+  return items;
+}
+
+/** 假装有人点了屏幕上的某处：世界坐标 (wx, wy)。测试和无头浏览器都用它来喂输入 */
+const tap = (world       , wx        , wy        )                => [{ name: 'pointer', data: { x: wx, y: wy, phase: 'down', pick: world.pick(wx, wy) } }];
+
+return { CFG, createGame, scene, tap };
+})();
+
+// ── main.ts ──
+const __m0 = (() => {
+// 浏览器壳：找画布、挂后端、接输入、起帧循环。游戏逻辑都在 game.ts，这里只有「怎么在浏览器里跑起来」。
+/* from ../../../modules/input/browser/src/index.ts */ const attachInput = __m1.attachInput; const startLoop = __m1.startLoop;
+/* from ../../../modules/render/canvas2d/src/index.ts */ const createCanvasBackend = __m2.createCanvasBackend;
+/* from ./game.ts */ const CFG = __m21.CFG; const createGame = __m21.createGame;
+
+/** 画布的像素是设计尺寸的几倍：字和线更清楚 */
+const SCALE = 2;
+const TAU = Math.PI * 2;
+
+/** 方块的图集，现画一张：两格，睁眼、眨眼。正式项目里这是资源对象，这里是样例，就地画 */
+function drawBlob()                        {
+  const c = document.createElement('canvas');
+  c.width = 72;
+  c.height = 36;
+  const g = c.getContext('2d');
+  if (!g) throw new Error('拿不到画布，画不了图集');
+  for (let f = 0; f < 2; f++) {
+    const x = f * 36 + 18;
+    g.fillStyle = '#4fc3f7';
+    g.beginPath();
+    g.arc(x, 18, 16, 0, TAU);
+    g.fill();
+    if (f === 0) {
+      for (const dx of [-6, 6]) {
+        g.fillStyle = '#fff';
+        g.beginPath();
+        g.arc(x + dx, 14, 5, 0, TAU);
+        g.fill();
+        g.fillStyle = '#263238';
+        g.beginPath();
+        g.arc(x + dx, 15, 2.5, 0, TAU);
+        g.fill();
+      }
+    } else {
+      g.strokeStyle = '#263238';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x - 10, 14);
+      g.lineTo(x - 2, 14);
+      g.moveTo(x + 2, 14);
+      g.lineTo(x + 10, 14);
+      g.stroke();
+    }
+    g.strokeStyle = '#263238';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(x, 20, 6, 0.2, Math.PI - 0.2);
+    g.stroke();
+  }
+  return c;
+}
+
+const canvas = document.getElementById('game')                         ;
+canvas.width = CFG.w * SCALE;
+canvas.height = CFG.h * SCALE;
+
+const { world, ui } = createGame();
+// 世界坐标就是设计尺寸里的像素：相机对着画面正中，放大 SCALE 倍
+world.camera = { x: CFG.w / 2, y: CFG.h / 2, zoom: SCALE, w: canvas.width, h: canvas.height };
+
+const backend = createCanvasBackend(canvas, { background: '#1b2430', onWarn: (m) => void world.log.warn('画面', m) });
+backend.add('blob', { img: drawBlob(), cols: 2, rows: 1 });
+world.backend = backend;
+
+const driver = attachInput(canvas, world, { ui });
+const loop = startLoop(world, driver);
+
+// 调试口：无头浏览器的端到端测试靠它读状态、读画面
+const debug = window                                  ;
+debug.__game = { world, ui, driver, loop, cfg: CFG, scale: SCALE };
+
+return {  };
+})();
+return __m0;
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 1170" width="1480" height="1170" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+<title>资源审定台 · 布局小样（参考 LookDev 物品审核页 + AI 对话栏）</title>
+<defs>
+  <g id="msg">
+    <ellipse cx="50" cy="88" rx="26" ry="4" fill="#000" opacity="0.25"/>
+    <path d="M44,70 L40,86 M56,70 L62,86" stroke="#2b2622" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M36,42 L20,34 L30,50 Z" fill="currentColor" stroke="#2b2622" stroke-width="1.5"/>
+    <rect x="36" y="38" width="28" height="34" rx="4" fill="#efe6d2" stroke="#2b2622" stroke-width="2"/>
+    <path d="M62,48 L74,58" stroke="#2b2622" stroke-width="3" stroke-linecap="round"/>
+    <rect x="70" y="54" width="10" height="7" fill="#fffdf6" stroke="#2b2622" stroke-width="1.5"/>
+    <circle cx="50" cy="26" r="13" fill="#f6efdd" stroke="#2b2622" stroke-width="2"/>
+    <path d="M37,22 Q50,6 63,22 Z" fill="#2b2622"/>
+    <circle cx="55" cy="28" r="1.8" fill="#2b2622"/>
+  </g>
+  <path id="heart" d="M15,26 C4,17 1,9 7,5 C11,2 14,5 15,8 C16,5 19,2 23,5 C29,9 26,17 15,26 Z" fill="#e0563f" stroke="#2b2622" stroke-width="1.5"/>
+</defs>
+
+<rect width="1480" height="1170" fill="#060605"/>
+<text x="20" y="28" font-size="17" font-weight="700" fill="#e8e4da">资源审定台 · 布局小样</text>
+<text x="220" y="28" font-size="12" fill="#8f8a7c">照 LookDev「物品审核」页的骨架（左清单 / 中 A·B 对比 / 下档案两块），右边加 AI 对话栏 · 数字与名字取自 RUN-1123-017</text>
+
+<g transform="translate(0,46)">
+<rect x="20" y="0" width="1440" height="790" rx="10" fill="#0c0c0a" stroke="#2a2a24"/>
+
+<!-- 1 顶栏 -->
+<rect x="40" y="17" width="28" height="28" rx="6" fill="none" stroke="#c9a84c"/>
+<text x="54" y="36" font-size="13" fill="#c9a84c" text-anchor="middle" font-weight="700">资</text>
+<text x="80" y="36" font-size="17" font-weight="700" fill="#e8e4da">资源台 · 对象审定</text>
+<rect x="580" y="18" width="92" height="26" rx="13" fill="none" stroke="#2a2a24"/>
+<text x="626" y="35" font-size="12" fill="#b8b3a6" text-anchor="middle">运行时资源</text>
+<rect x="680" y="18" width="84" height="26" rx="13" fill="#2a2416" stroke="#c9a84c"/>
+<text x="722" y="35" font-size="12" fill="#e3c766" text-anchor="middle">资源对象</text>
+<rect x="772" y="18" width="66" height="26" rx="13" fill="none" stroke="#2a2a24"/>
+<text x="805" y="35" font-size="12" fill="#b8b3a6" text-anchor="middle">对象表</text>
+<text x="1440" y="28" font-size="13" fill="#e8e4da" text-anchor="end">本单 RUN-1123-017 · 纸间信使</text>
+<text x="1440" y="46" font-size="11" fill="#8f8a7c" text-anchor="end">14 件对象 · 入口闸 7 过 / 7 待修（修复器跑过后）</text>
+<line x1="20" y1="62" x2="1460" y2="62" stroke="#2a2a24"/>
+<line x1="400" y1="62" x2="400" y2="790" stroke="#2a2a24"/>
+<line x1="1090" y1="62" x2="1090" y2="790" stroke="#2a2a24"/>
+<rect x="1090" y="62" width="370" height="728" fill="#0f0f0e"/>
+
+<!-- 左栏 -->
+<text x="36" y="84" font-size="10" letter-spacing="2" fill="#9a9469">对象总览</text>
+<text x="36" y="106" font-size="15" font-weight="700" fill="#e8e4da">纸间信使 · 资源对象</text>
+<text x="36" y="124" font-size="11" fill="#8f8a7c">全部代码生成 · 无参考图</text>
+
+<!-- 2 概览数字 -->
+<rect x="36" y="138" width="348" height="80" rx="6" fill="#11110f" stroke="#2a2a24"/>
+<line x1="210" y1="138" x2="210" y2="218" stroke="#2a2a24"/>
+<line x1="36" y1="178" x2="384" y2="178" stroke="#2a2a24"/>
+<text x="48" y="156" font-size="10" fill="#8f8a7c">对象</text>
+<text x="48" y="172" font-size="17" fill="#e8e4da" font-family="Menlo, monospace">14</text>
+<text x="222" y="156" font-size="10" fill="#8f8a7c">入口闸已过</text>
+<text x="222" y="172" font-size="17" fill="#e8e4da" font-family="Menlo, monospace">7</text>
+<text x="48" y="196" font-size="10" fill="#8f8a7c">待修</text>
+<text x="48" y="212" font-size="17" fill="#e06c5a" font-family="Menlo, monospace">7</text>
+<text x="222" y="196" font-size="10" fill="#8f8a7c">用进游戏</text>
+<text x="222" y="212" font-size="17" fill="#e06c5a" font-family="Menlo, monospace">0</text>
+
+<!-- 3 搜索 + 分类 -->
+<rect x="36" y="230" width="348" height="32" rx="6" fill="#0d0d0c" stroke="#2a2a24"/>
+<text x="50" y="251" font-size="12" fill="#8f8a7c">搜名字、类型、来源卡</text>
+<rect x="36" y="274" width="80" height="26" rx="13" fill="#2a2416" stroke="#c9a84c"/>
+<text x="76" y="291" font-size="11" fill="#e3c766" text-anchor="middle">全部 14</text>
+<rect x="124" y="274" width="70" height="26" rx="13" fill="none" stroke="#2a2a24"/>
+<text x="159" y="291" font-size="11" fill="#b8b3a6" text-anchor="middle">角色 1</text>
+<rect x="202" y="274" width="70" height="26" rx="13" fill="none" stroke="#2a2a24"/>
+<text x="237" y="291" font-size="11" fill="#b8b3a6" text-anchor="middle">场景 2</text>
+<rect x="280" y="274" width="70" height="26" rx="13" fill="none" stroke="#2a2a24"/>
+<text x="315" y="291" font-size="11" fill="#b8b3a6" text-anchor="middle">道具 3</text>
+<rect x="36" y="306" width="70" height="26" rx="13" fill="none" stroke="#2a2a24"/>
+<text x="71" y="323" font-size="11" fill="#b8b3a6" text-anchor="middle">特效 5</text>
+<rect x="114" y="306" width="70" height="26" rx="13" fill="none" stroke="#2a2a24"/>
+<text x="149" y="323" font-size="11" fill="#b8b3a6" text-anchor="middle">界面 3</text>
+<text x="36" y="352" font-size="10" fill="#6f6b60">14 个对象</text>
+<text x="384" y="352" font-size="10" fill="#6f6b60" text-anchor="end">7/14 已过入口闸</text>
+
+<!-- 4 对象列表 -->
+<rect x="36" y="362" width="348" height="128" rx="6" fill="#15140f" stroke="#c9a84c" stroke-width="1.5"/>
+<text x="48" y="382" font-size="13" font-weight="700" fill="#e8e4da">小信使·纸片小人</text>
+<text x="372" y="382" font-size="11" fill="#8f8a7c" text-anchor="end">角色</text>
+<rect x="48" y="392" width="156" height="62" rx="4" fill="#0a0a09" stroke="#3a3a32" stroke-dasharray="4 3"/>
+<rect x="54" y="398" width="40" height="16" rx="3" fill="#1a1a16"/>
+<text x="74" y="410" font-size="10" fill="#b8b3a6" text-anchor="middle">A 参考</text>
+<text x="126" y="438" font-size="10" fill="#6f6b60" text-anchor="middle">无参考 · 纯代码生成</text>
+<rect x="216" y="392" width="156" height="62" rx="4" fill="#0d0f12" stroke="#3a3a32"/>
+<rect x="222" y="398" width="40" height="16" rx="3" fill="#1a1a16"/>
+<text x="242" y="410" font-size="10" fill="#b8b3a6" text-anchor="middle">B 当前</text>
+<use href="#msg" transform="translate(250,393) scale(0.58)" color="#e0563f"/>
+<text x="48" y="474" font-size="10" fill="#8f8a7c">通道：代码生成 · 取自 自创</text>
+<text x="372" y="474" font-size="10" fill="#8fd18f" text-anchor="end">✓ 能画出</text>
+
+<rect x="36" y="498" width="348" height="128" rx="6" fill="#11110f" stroke="#2a2a24"/>
+<text x="48" y="518" font-size="13" font-weight="700" fill="#e8e4da">起跳 / 落地纸屑 + 落地压影</text>
+<text x="372" y="518" font-size="11" fill="#8f8a7c" text-anchor="end">特效</text>
+<rect x="48" y="528" width="156" height="62" rx="4" fill="#0a0a09" stroke="#3a3a32" stroke-dasharray="4 3"/>
+<rect x="54" y="534" width="40" height="16" rx="3" fill="#1a1a16"/>
+<text x="74" y="546" font-size="10" fill="#b8b3a6" text-anchor="middle">A 参考</text>
+<text x="126" y="574" font-size="10" fill="#6f6b60" text-anchor="middle">无参考 · 纯代码生成</text>
+<rect x="216" y="528" width="156" height="62" rx="4" fill="#0d0f12" stroke="#3a3a32"/>
+<rect x="222" y="534" width="40" height="16" rx="3" fill="#1a1a16"/>
+<text x="242" y="546" font-size="10" fill="#b8b3a6" text-anchor="middle">B 当前</text>
+<rect x="226" y="556" width="136" height="28" rx="3" fill="none" stroke="#4a2a26" stroke-dasharray="4 3"/>
+<text x="294" y="574" font-size="10" fill="#e06c5a" text-anchor="middle">（空白）</text>
+<text x="48" y="610" font-size="10" fill="#8f8a7c">取自卡「机制--拾取scraps与灯笼」</text>
+<text x="372" y="610" font-size="10" fill="#e06c5a" text-anchor="end">✗ 空参数空白</text>
+
+<rect x="36" y="634" width="348" height="128" rx="6" fill="#11110f" stroke="#2a2a24"/>
+<text x="48" y="654" font-size="13" font-weight="700" fill="#e8e4da">HUD·纸心 ×3</text>
+<text x="372" y="654" font-size="11" fill="#8f8a7c" text-anchor="end">界面</text>
+<rect x="48" y="664" width="156" height="62" rx="4" fill="#0a0a09" stroke="#3a3a32" stroke-dasharray="4 3"/>
+<rect x="54" y="670" width="40" height="16" rx="3" fill="#1a1a16"/>
+<text x="74" y="682" font-size="10" fill="#b8b3a6" text-anchor="middle">A 参考</text>
+<text x="126" y="710" font-size="10" fill="#6f6b60" text-anchor="middle">无参考 · 纯代码生成</text>
+<rect x="216" y="664" width="156" height="62" rx="4" fill="#0d0f12" stroke="#3a3a32"/>
+<rect x="222" y="670" width="40" height="16" rx="3" fill="#1a1a16"/>
+<text x="242" y="682" font-size="10" fill="#b8b3a6" text-anchor="middle">B 当前</text>
+<g transform="translate(256,684) scale(0.85)">
+  <use href="#heart"/>
+  <use href="#heart" x="36"/>
+  <use href="#heart" x="72"/>
+</g>
+<text x="48" y="746" font-size="10" fill="#8f8a7c">通道：代码生成 · 取自 自创</text>
+<text x="372" y="746" font-size="10" fill="#8fd18f" text-anchor="end">✓ 能画出</text>
+
+<!-- 中栏 -->
+<text x="416" y="84" font-size="10" letter-spacing="2" fill="#9a9469">OBJECT</text>
+<text x="416" y="112" font-size="21" font-weight="700" fill="#e8e4da">小信使·纸片小人</text>
+<text x="600" y="112" font-size="13" fill="#6f6b60" font-family="Menlo, monospace">hero_messenger</text>
+<text x="416" y="132" font-size="11" fill="#8f8a7c">角色·玩家 · 档位⑤ 纯创新 · 入口闸 ✓ · 游戏里现状：没用上（程序岗自己画了）</text>
+<rect x="776" y="92" width="96" height="30" rx="6" fill="none" stroke="#3b5a3b"/>
+<text x="824" y="111" font-size="12" fill="#8fd18f" text-anchor="middle">✓ 审定通过</text>
+<rect x="880" y="92" width="62" height="30" rx="6" fill="none" stroke="#4a2a26"/>
+<text x="911" y="111" font-size="12" fill="#e06c5a" text-anchor="middle">✗ 打回</text>
+<rect x="950" y="92" width="124" height="30" rx="6" fill="none" stroke="#c9a84c"/>
+<text x="1012" y="111" font-size="12" fill="#e3c766" text-anchor="middle">在游戏里定位 ›</text>
+
+<!-- 6 A/B 对比视口 -->
+<rect x="416" y="146" width="658" height="376" rx="6" fill="#0a0a09" stroke="#2a2a24"/>
+<line x1="745" y1="146" x2="745" y2="522" stroke="#2a2a24"/>
+<rect x="424" y="180" width="313" height="334" rx="4" fill="none" stroke="#3a3a32" stroke-dasharray="5 4"/>
+<rect x="426" y="156" width="62" height="20" rx="4" fill="#1a1a16"/>
+<text x="457" y="170" font-size="10" fill="#b8b3a6" text-anchor="middle">A · 参考</text>
+<text x="580" y="344" font-size="13" fill="#8f8a7c" text-anchor="middle">这一件没有参考图</text>
+<text x="580" y="364" font-size="11" fill="#6f6b60" text-anchor="middle">纯代码生成 · A 区留空</text>
+<path d="M770,440 H1060 M770,470 H1060 M770,495 H1060" stroke="#1c1c18"/>
+<use href="#msg" transform="translate(790,286) scale(2.6)" color="#e0563f"/>
+<rect x="755" y="156" width="86" height="20" rx="4" fill="#1a1a16"/>
+<text x="798" y="170" font-size="10" fill="#b8b3a6" text-anchor="middle">B · 当前渲染</text>
+<rect x="850" y="154" width="104" height="22" rx="4" fill="#0c0c0a" stroke="#c9a84c"/>
+<text x="902" y="169" font-size="10" fill="#e3c766" text-anchor="middle">B 通道 ▾ 代码生成</text>
+<rect x="962" y="154" width="44" height="22" rx="4" fill="#0c0c0a" stroke="#3a3a32"/>
+<text x="984" y="169" font-size="10" fill="#b8b3a6" text-anchor="middle">播放</text>
+<rect x="1014" y="154" width="52" height="22" rx="4" fill="#0c0c0a" stroke="#3a3a32"/>
+<text x="1040" y="169" font-size="10" fill="#b8b3a6" text-anchor="middle">重置 R</text>
+
+<!-- 7 视口工具条 -->
+<text x="416" y="557" font-size="11" fill="#8f8a7c">底色</text>
+<rect x="448" y="536" width="34" height="26" rx="4" fill="#26220f" stroke="#c9a84c"/>
+<text x="465" y="553" font-size="11" fill="#e3c766" text-anchor="middle">浅</text>
+<rect x="484" y="536" width="34" height="26" rx="4" fill="none" stroke="#2a2a24"/>
+<text x="501" y="553" font-size="11" fill="#b8b3a6" text-anchor="middle">深</text>
+<text x="534" y="557" font-size="11" fill="#8f8a7c">缩放</text>
+<rect x="566" y="536" width="34" height="26" rx="4" fill="#26220f" stroke="#c9a84c"/>
+<text x="583" y="553" font-size="11" fill="#e3c766" text-anchor="middle">1×</text>
+<rect x="602" y="536" width="34" height="26" rx="4" fill="none" stroke="#2a2a24"/>
+<text x="619" y="553" font-size="11" fill="#b8b3a6" text-anchor="middle">2×</text>
+<text x="652" y="557" font-size="11" fill="#8f8a7c">时刻</text>
+<line x1="684" y1="549" x2="820" y2="549" stroke="#3a3a32"/>
+<circle cx="742" cy="549" r="5" fill="#c9a84c"/>
+<rect x="900" y="536" width="174" height="32" rx="6" fill="none" stroke="#3a3a32"/>
+<text x="987" y="557" font-size="12" fill="#e8e4da" text-anchor="middle">截图给 AI</text>
+<text x="416" y="590" font-size="10" fill="#6f6b60">A/B 左右分屏：A 是参考图（有才显示），B 是资源台按入口约定自己画出来的样子。滚轮缩放，拖动平移，R 复位。</text>
+
+<!-- 8 档案与用料 -->
+<rect x="416" y="606" width="318" height="168" rx="6" fill="#11110f" stroke="#2a2a24"/>
+<text x="430" y="626" font-size="10" letter-spacing="2" fill="#9a9469">档案与用料</text>
+<text x="430" y="648" font-size="10" fill="#8f8a7c">来源</text>
+<text x="486" y="648" font-size="11" fill="#d8d3c6">自创（库里缺这类卡）</text>
+<text x="430" y="670" font-size="10" fill="#8f8a7c">档位</text>
+<text x="486" y="670" font-size="11" fill="#d8d3c6">⑤ 纯创新</text>
+<text x="430" y="692" font-size="10" fill="#8f8a7c">取自卡</text>
+<text x="486" y="692" font-size="11" fill="#d8d3c6">无</text>
+<text x="430" y="714" font-size="10" fill="#8f8a7c">入口闸</text>
+<text x="486" y="714" font-size="11" fill="#d8d3c6">✓ 能画出（修复器跑过后）</text>
+<rect x="430" y="734" width="74" height="24" rx="4" fill="none" stroke="#3a3a32"/>
+<text x="467" y="750" font-size="10" fill="#b8b3a6" text-anchor="middle">meta.yaml</text>
+<rect x="510" y="734" width="56" height="24" rx="4" fill="none" stroke="#3a3a32"/>
+<text x="538" y="750" font-size="10" fill="#b8b3a6" text-anchor="middle">recipe</text>
+<rect x="572" y="734" width="60" height="24" rx="4" fill="none" stroke="#3a3a32"/>
+<text x="602" y="750" font-size="10" fill="#b8b3a6" text-anchor="middle">draw.js</text>
+<rect x="638" y="734" width="82" height="24" rx="4" fill="none" stroke="#3a3a32"/>
+<text x="679" y="750" font-size="10" fill="#b8b3a6" text-anchor="middle">预览页</text>
+
+<!-- 9 生成参数直调 -->
+<rect x="756" y="606" width="318" height="168" rx="6" fill="#11110f" stroke="#2a2a24"/>
+<text x="770" y="626" font-size="10" letter-spacing="2" fill="#9a9469">生成参数 · 直接调</text>
+<text x="1060" y="626" font-size="10" fill="#6f6b60" text-anchor="end">数值示意</text>
+<text x="770" y="652" font-size="10" fill="#8f8a7c">主色</text>
+<rect x="820" y="636" width="40" height="22" rx="3" fill="#f2c14e" stroke="#2a2a24"/>
+<rect x="866" y="636" width="40" height="22" rx="3" fill="#2b2622" stroke="#3a3a32"/>
+<rect x="912" y="636" width="40" height="22" rx="3" fill="#e0563f" stroke="#2a2a24"/>
+<text x="962" y="652" font-size="10" fill="#b8b3a6" font-family="Menlo, monospace">#F2C14E</text>
+<text x="770" y="680" font-size="10" fill="#8f8a7c">墨线宽</text>
+<line x1="820" y1="676" x2="980" y2="676" stroke="#3a3a32"/>
+<circle cx="872" cy="676" r="5" fill="#c9a84c"/>
+<text x="992" y="680" font-size="10" fill="#d8d3c6">2.25 px</text>
+<text x="770" y="708" font-size="10" fill="#8f8a7c">折角</text>
+<line x1="820" y1="704" x2="980" y2="704" stroke="#3a3a32"/>
+<circle cx="846" cy="704" r="5" fill="#c9a84c"/>
+<text x="992" y="708" font-size="10" fill="#d8d3c6">30°</text>
+<text x="770" y="736" font-size="10" fill="#8f8a7c">摆动</text>
+<line x1="820" y1="732" x2="980" y2="732" stroke="#3a3a32"/>
+<circle cx="934" cy="732" r="5" fill="#c9a84c"/>
+<text x="992" y="736" font-size="10" fill="#d8d3c6">12 fps</text>
+<text x="770" y="764" font-size="10" fill="#6f6b60">拖一下立即重渲染，不用问 AI；要大改再找右边。</text>
+
+<!-- 10 AI 栏 -->
+<text x="1106" y="88" font-size="14" font-weight="700" fill="#e8e4da">AI 调整</text>
+<rect x="1362" y="74" width="82" height="22" rx="11" fill="#11110f" stroke="#3a3a32"/>
+<circle cx="1376" cy="85" r="6" fill="#8f8a7c"/>
+<text x="1390" y="89" font-size="10" fill="#b8b3a6">免确认</text>
+<rect x="1106" y="102" width="338" height="34" rx="6" fill="#17150e" stroke="#6b5a24"/>
+<text x="1118" y="124" font-size="12" fill="#e3c766">正在调：小信使 · hero_messenger</text>
+<text x="1432" y="124" font-size="10" fill="#8f8a7c" text-anchor="end">换对象点左边或画面</text>
+<rect x="1216" y="156" width="228" height="34" rx="8" fill="#1f2a36"/>
+<text x="1330" y="178" font-size="12" fill="#e8e4da" text-anchor="middle">披风改成深蓝</text>
+<rect x="1106" y="202" width="338" height="92" rx="8" fill="#15140f" stroke="#2a2a24"/>
+<text x="1118" y="226" font-size="12" fill="#e8e4da">把披风改成深蓝，其余不动。</text>
+<rect x="1258" y="242" width="88" height="30" rx="6" fill="#c9a84c"/>
+<text x="1302" y="262" font-size="12" font-weight="700" fill="#14120a" text-anchor="middle">✓ 改</text>
+<rect x="1354" y="242" width="78" height="30" rx="6" fill="none" stroke="#3a3a32"/>
+<text x="1393" y="262" font-size="11" fill="#b8b3a6" text-anchor="middle">✗ 不对</text>
+<text x="1118" y="284" font-size="10" fill="#6f6b60">改前自动存档</text>
+<rect x="1106" y="306" width="338" height="64" rx="8" fill="#0f140f" stroke="#3b5a3b"/>
+<text x="1118" y="330" font-size="12" fill="#8fd18f">✓ 已改 2 处 · 1 分 12 秒</text>
+<rect x="1258" y="342" width="88" height="24" rx="6" fill="none" stroke="#3a3a32"/>
+<text x="1302" y="358" font-size="11" fill="#b8b3a6" text-anchor="middle">看对照</text>
+<rect x="1354" y="342" width="78" height="24" rx="6" fill="none" stroke="#3a3a32"/>
+<text x="1393" y="358" font-size="11" fill="#b8b3a6" text-anchor="middle">撤销</text>
+<text x="1106" y="400" font-size="10" fill="#6f7a5a">● 就绪</text>
+<text x="1106" y="712" font-size="10" fill="#6f6b60">回车发送 · 当前画面随消息自动附上</text>
+<rect x="1106" y="726" width="262" height="40" rx="8" fill="#0d0d0c" stroke="#2a2a24"/>
+<text x="1120" y="751" font-size="12" fill="#6f6b60">说想怎么改…</text>
+<rect x="1378" y="726" width="66" height="40" rx="8" fill="#c9a84c"/>
+<text x="1411" y="754" font-size="18" font-weight="700" fill="#14120a" text-anchor="middle">↑</text>
+
+<!-- 编号圈 -->
+<g font-size="12" font-weight="700" text-anchor="middle">
+  <circle cx="12" cy="8" r="10" fill="#c9a84c"/><text x="12" y="12" fill="#14120a">1</text>
+  <circle cx="36" cy="138" r="10" fill="#c9a84c"/><text x="36" y="142" fill="#14120a">2</text>
+  <circle cx="36" cy="230" r="10" fill="#c9a84c"/><text x="36" y="234" fill="#14120a">3</text>
+  <circle cx="36" cy="362" r="10" fill="#c9a84c"/><text x="36" y="366" fill="#14120a">4</text>
+  <circle cx="1084" cy="80" r="10" fill="#c9a84c"/><text x="1084" y="84" fill="#14120a">5</text>
+  <circle cx="416" cy="146" r="10" fill="#c9a84c"/><text x="416" y="150" fill="#14120a">6</text>
+  <circle cx="416" cy="536" r="10" fill="#c9a84c"/><text x="416" y="540" fill="#14120a">7</text>
+  <circle cx="416" cy="606" r="10" fill="#c9a84c"/><text x="416" y="610" fill="#14120a">8</text>
+  <circle cx="756" cy="606" r="10" fill="#c9a84c"/><text x="756" y="610" fill="#14120a">9</text>
+  <circle cx="1090" cy="62" r="10" fill="#c9a84c"/><text x="1090" y="66" fill="#14120a">10</text>
+</g>
+
+<!-- 逐块说明 -->
+<text x="20" y="826" font-size="14" font-weight="700" fill="#e8e4da">逐块说明</text>
+<g font-size="12" font-weight="700" fill="#e8e4da">
+  <text x="48" y="854">1 顶栏 · 我们现有</text>
+  <text x="48" y="906">2 概览数字 · 照 LookDev</text>
+  <text x="48" y="958">3 搜索 + 分类计数 · 照 LookDev</text>
+  <text x="48" y="1010">4 对象列表 · 照 LookDev 的 A/B 双缩略图</text>
+  <text x="48" y="1062">5 对象标题与审定动作 · 我们加的</text>
+  <text x="778" y="854">6 A/B 对比大视口 · 照 LookDev</text>
+  <text x="778" y="906">7 视口工具条 · 我们加的</text>
+  <text x="778" y="958">8 档案与用料 · 我们现有，换位置</text>
+  <text x="778" y="1010">9 生成参数直调 · 新增</text>
+  <text x="778" y="1062">10 AI 栏 · 新增</text>
+</g>
+<g font-size="11" fill="#8f8a7c">
+  <text x="48" y="872">页签不动：运行时资源 / 资源对象 / 对象表。右边常驻本单概况：几件、几件过、几件待修。</text>
+  <text x="48" y="924">一眼看清这单对象健不健康。「用进游戏」是新加的硬指标——美术做了却没被程序用上，</text>
+  <text x="48" y="940">在这里就露馅（017 是 0 件）。</text>
+  <text x="48" y="976">按名字、类型、来源卡搜；分类条带数量，一点就筛。</text>
+  <text x="48" y="1028">每件两张缩略图：A 参考（有才显示）、B 当前渲染；底部写通道和出处，右上标「能画出 / 待修」。</text>
+  <text x="48" y="1044">画不出的直接给「让 AI 修这件」。</text>
+</g>
+<g font-size="11" fill="#8f8a7c">
+  <text x="48" y="1080">类型、档位、入口闸结论、这件在游戏里的现状。右边三个动作：审定通过 / 打回 / 在游戏里定位。</text>
+  <text x="778" y="872">左边参考、右边我们按入口约定自己画出来的样子。B 区可切通道（代码生成 / 参考 / 衍生，</text>
+  <text x="778" y="888">对应 LookDev 的「B 复原 / 程序化」）；播放 / 暂停、重置视角。</text>
+  <text x="778" y="924">底色、缩放、时刻拖杆、截图给 AI。原来挤在对话栏的截帧、暂停、试玩窗、回滚点，</text>
+  <text x="778" y="940">都挪到这里或顶栏。</text>
+  <text x="778" y="976">对应 LookDev「来源与中间资源」：来源卡、档位、校准刻度、各级文件。内容是现成的，只换了位置。</text>
+  <text x="778" y="1028">对应 LookDev「代码化语义」：颜色、线宽、角度、帧率直接拖，立即重渲染。</text>
+  <text x="778" y="1044">小调整不用问 AI——这是给 AI 栏减负的关键。</text>
+  <text x="778" y="1080">你要的对话框：直接说、一句话确认、可撤销。交互细节见《AI 对话框·简化小样》。</text>
+</g>
+</g>
+</svg>

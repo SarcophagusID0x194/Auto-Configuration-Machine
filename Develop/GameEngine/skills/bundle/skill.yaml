@@ -1,0 +1,14 @@
+# 技能档案 · bundle
+id: bundle
+name: 内联器
+type: tool
+category: 引擎技能库
+version: "1.0.0"
+description: 把入口文件和它引到的所有东西拼成一个文件或一个网页（game.html）。整合台的雏形。打包前过契约检查。
+core: ">=0.3"
+entry:
+  script: scripts/bundle.mjs
+selftest: node tests/run.mjs
+source:
+  origin: 无（自研）
+  license: 无（自研）

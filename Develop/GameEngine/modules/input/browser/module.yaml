@@ -1,0 +1,15 @@
+# 模块档案 · browser
+name: browser
+library: input
+version: "0.1.0"
+core: "0.3"
+requires: []
+provides: [输入驱动, 帧循环]
+events: { emits: [pointer, key, ui], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

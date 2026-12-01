@@ -1,0 +1,15 @@
+# 模块档案 · anim
+name: anim
+library: fx
+version: "0.1.0"
+core: "0.3"
+requires: []
+provides: [组件 anim, 动作 clip, 事件 anim_end, 表现提示 fx_anim]
+events: { emits: [anim_end, fx_anim], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

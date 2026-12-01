@@ -1,0 +1,15 @@
+# 模块档案 · grid（网格寻路）
+name: grid
+library: nav
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [网格 A* 寻路, 地图可走判定]
+events: { emits: [], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

@@ -1,0 +1,20 @@
+# 文件夹档案 · GameEngine（游戏引擎）
+group: engine
+meaning: >
+  自研游戏引擎（「我们的 Unity」）：写一次、测好、定版本，所有小游戏共用；AI 在它上面做游戏。
+  骨架小而稳、带版本号；功能全在模块里，靠装配清单拼接。运行期模块会进游戏包，生产期工具不进。
+  不在资源库（AssetLib）下，管理台不显示它：它靠自己的 README、说明书、能力表和自测管自己。
+  需求与方案在 ../1-项目开发/游戏引擎框架/01-专项方案.md；实现开始以后以本目录为准。
+  规矩：骨架和模块分开、运行期和生产期分开、一件模块一个文件夹、没有内容不建空库、开发记录只增不改。
+entries:
+  - { dir: core,   role: 骨架。src/ 一件一文件，对外只从 core/src/index.ts 拿东西——世界、实体、事件、时间与计时、随机源、流程、模块骨架、规则引擎、渲染接口、日志、校验器。稳定、小、带版本号（core/src/version.ts）；改它走另一条路：自测全绿、升版本、写开发记录、说明书同步 }
+  - { dir: docs,   role: 说明书（契约），和骨架同版本发布 }
+  - { dir: tests,  role: 自测总入口 tests/run.mjs（一条命令：契约检查 → 类型检查 → 自测，含回放对比）；收骨架、模块、样例、技能库里各自的 tests/；fixtures/ 是回放对比的存档；browser.mjs 是无头浏览器测试工具 }
+  - { dir: modules, role: 功能库（运行期，会进游戏包）。一件模块一个文件夹 modules/<库>/<模块>/（module.yaml·src·tests·README）；现有十五件 render/canvas2d/three、fx/anim、ui/kit、input/browser、combat/gas、world/common/trigger、ai/bt、audio/basic、save/local/replay、gameplay/quest、nav/grid、net/sim；dom.d.ts 是共用的浏览器类型声明。能力表在 modules/README.md；没有内容不建空库 }
+  - { dir: skills,  role: 技能库（开发期，不进游戏包）：教 AI 和人怎么用引擎的技能，加工具。现有 skills/bundle 内联器、skills/caps 机读能力清单（SKILL.md·skill.yaml·README·scripts·tests） }
+  - { dir: samples, role: 样例与打样，每个是一局能跑的游戏，也是回归测试。现有 samples/hello 点点方块：逻辑 src/game.ts、壳 src/main.ts、build.mjs 拼成 game.html、逻辑自测、端到端、截图 }
+  - { dir: DevLog, role: 开发记录：每次修改一份日期文档，只增不改 }
+source:
+  kind: original
+upgrade:
+  upstream_watch: []

@@ -1,0 +1,15 @@
+# 模块档案 · 区域触发
+name: trigger
+library: world
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [进出区域发事件]
+events: { emits: [区域触发], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

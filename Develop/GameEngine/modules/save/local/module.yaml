@@ -1,0 +1,15 @@
+# 模块档案 · 存档
+name: save
+library: save
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [快照存取]
+events: { emits: [存档存读], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

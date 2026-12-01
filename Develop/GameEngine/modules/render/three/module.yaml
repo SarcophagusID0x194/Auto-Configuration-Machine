@@ -1,0 +1,15 @@
+# 模块档案 · three（3D 后端包壳）
+name: three
+library: render
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [3D 后端壳, 透视相机数学, 射线拾取, 相机控制器, PBR/matcap 配置单]
+events: { emits: [], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研；不内嵌 three.js，真绘制由游戏侧适配器接入）
+  license: 无（自研）

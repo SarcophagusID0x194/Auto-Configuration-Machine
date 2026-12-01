@@ -1,0 +1,15 @@
+# 模块档案 · gas（GAS 薄版）
+name: gas
+library: combat
+version: "0.1.0"
+core: "0.4"
+requires: []
+provides: [属性叠加, 状态效果, 技能包, 动作 apply/ability/attr]
+events: { emits: [ability_done, effect_end, effect_tick, fx_dash], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 规格照 GASDocumentation（6,001★ MIT）与 EX-GAS（857★ MIT）；代码自研薄版
+  license: 无（自研；参照的是公开规格，未搬代码）

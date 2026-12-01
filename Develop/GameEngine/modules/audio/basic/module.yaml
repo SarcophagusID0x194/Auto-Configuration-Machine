@@ -1,0 +1,15 @@
+# 模块档案 · 音频薄版
+name: audio
+library: audio
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [表现提示映射成音频事件]
+events: { emits: [表现提示→音频事件], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

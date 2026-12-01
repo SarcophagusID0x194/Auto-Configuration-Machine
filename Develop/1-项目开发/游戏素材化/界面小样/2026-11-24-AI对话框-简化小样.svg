@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 930" width="1480" height="930" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+<title>AI 对话框 · 简化后的交互小样（说一句 → 确认一次 → 可撤销）</title>
+<defs>
+  <g id="msg">
+    <ellipse cx="50" cy="88" rx="26" ry="4" fill="#000" opacity="0.25"/>
+    <path d="M44,70 L40,86 M56,70 L62,86" stroke="#2b2622" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M36,42 L20,34 L30,50 Z" fill="currentColor" stroke="#2b2622" stroke-width="1.5"/>
+    <rect x="36" y="38" width="28" height="34" rx="4" fill="#efe6d2" stroke="#2b2622" stroke-width="2"/>
+    <path d="M62,48 L74,58" stroke="#2b2622" stroke-width="3" stroke-linecap="round"/>
+    <rect x="70" y="54" width="10" height="7" fill="#fffdf6" stroke="#2b2622" stroke-width="1.5"/>
+    <circle cx="50" cy="26" r="13" fill="#f6efdd" stroke="#2b2622" stroke-width="2"/>
+    <path d="M37,22 Q50,6 63,22 Z" fill="#2b2622"/>
+    <circle cx="55" cy="28" r="1.8" fill="#2b2622"/>
+  </g>
+</defs>
+
+<rect width="1480" height="930" fill="#060605"/>
+<text x="30" y="40" font-size="18" font-weight="700" fill="#e8e4da">AI 对话框 · 简化后的交互</text>
+<text x="30" y="64" font-size="12" fill="#8f8a7c">调改台和资源台共用这一套 · 核心：说一句 → 确认一次 → 可撤销</text>
+
+<!-- 现在 -->
+<text x="30" y="98" font-size="12" font-weight="700" fill="#e3c766">现在：改一次要走的路</text>
+<g font-size="11" fill="#b8b3a6" text-anchor="middle">
+  <rect x="30" y="108" width="176" height="52" rx="6" fill="#11110f" stroke="#2a2a24"/>
+  <text x="118" y="139">输入并发送</text>
+  <rect x="232" y="108" width="176" height="52" rx="6" fill="#11110f" stroke="#2a2a24"/>
+  <text x="320" y="132">读理解卡</text><text x="320" y="148" fill="#8f8a7c">问题 · 方案 · 选项大卡</text>
+  <rect x="434" y="108" width="176" height="52" rx="6" fill="#11110f" stroke="#2a2a24"/>
+  <text x="522" y="132">点选项</text><text x="522" y="148" fill="#8f8a7c">拿不准会来回几轮</text>
+  <rect x="636" y="108" width="176" height="52" rx="6" fill="#11110f" stroke="#2a2a24"/>
+  <text x="724" y="139">点「开工」</text>
+  <rect x="838" y="108" width="176" height="52" rx="6" fill="#11110f" stroke="#2a2a24"/>
+  <text x="926" y="132">答「保存热改？」</text><text x="926" y="148" fill="#8f8a7c">（调改台）</text>
+  <rect x="1040" y="108" width="176" height="52" rx="6" fill="#11110f" stroke="#2a2a24"/>
+  <text x="1128" y="132">等修改</text><text x="1128" y="148" fill="#8f8a7c">约 1~3 分钟</text>
+  <rect x="1242" y="108" width="176" height="52" rx="6" fill="#11110f" stroke="#2a2a24"/>
+  <text x="1330" y="139">看改前 / 改后对照</text>
+</g>
+<g font-size="16" fill="#6f6b60" text-anchor="middle">
+  <text x="219" y="139">›</text><text x="421" y="139">›</text><text x="623" y="139">›</text>
+  <text x="825" y="139">›</text><text x="1027" y="139">›</text><text x="1229" y="139">›</text>
+</g>
+<g font-size="12" font-weight="700" text-anchor="middle">
+  <circle cx="408" cy="108" r="9" fill="#e06c5a"/><text x="408" y="112" fill="#fff">×</text>
+  <circle cx="610" cy="108" r="9" fill="#e06c5a"/><text x="610" y="112" fill="#fff">×</text>
+  <circle cx="812" cy="108" r="9" fill="#e06c5a"/><text x="812" y="112" fill="#fff">×</text>
+  <circle cx="1014" cy="108" r="9" fill="#e06c5a"/><text x="1014" y="112" fill="#fff">×</text>
+</g>
+<text x="30" y="182" font-size="11" fill="#8f8a7c">至少 3~4 次点击，还要先读懂一张卡。红 × = 下面建议里合并或取消的步骤。</text>
+
+<!-- 建议流程标题 -->
+<g font-size="13" font-weight="700" fill="#e8e4da">
+  <text x="46" y="204">① 打开就能说</text>
+  <text x="541" y="204">② 一句话确认</text>
+  <text x="1036" y="204">③ 改完</text>
+</g>
+<g font-size="11" fill="#e3c766" text-anchor="middle">
+  <text x="492" y="500">说一句 ›</text>
+  <text x="987" y="500">点「改」 ›</text>
+</g>
+
+<!-- 三个面板外壳 -->
+<g fill="#0c0c0a" stroke="#2a2a24">
+  <rect x="30" y="214" width="430" height="560" rx="10"/>
+  <rect x="525" y="214" width="430" height="560" rx="10"/>
+  <rect x="1020" y="214" width="430" height="560" rx="10"/>
+</g>
+
+<!-- 面板 1 -->
+<text x="48" y="246" font-size="14" font-weight="700" fill="#e8e4da">AI 调整</text>
+<rect x="348" y="228" width="94" height="22" rx="11" fill="#11110f" stroke="#3a3a32"/>
+<circle cx="362" cy="239" r="6" fill="#8f8a7c"/>
+<text x="376" y="243" font-size="10" fill="#b8b3a6">免确认 关</text>
+<rect x="48" y="260" width="394" height="34" rx="6" fill="#17150e" stroke="#6b5a24"/>
+<text x="60" y="282" font-size="12" fill="#e3c766">正在调：小信使 · hero_messenger</text>
+<text x="430" y="282" font-size="10" fill="#8f8a7c" text-anchor="end">点左边或画面换</text>
+<text x="245" y="494" font-size="15" fill="#b8b3a6" text-anchor="middle">说想怎么改</text>
+<text x="245" y="520" font-size="12" fill="#8f8a7c" text-anchor="middle">也可以直接点画面，指哪里不对</text>
+<text x="48" y="704" font-size="10" fill="#6f7a5a">● 就绪</text>
+<rect x="48" y="714" width="316" height="40" rx="8" fill="#0d0d0c" stroke="#2a2a24"/>
+<text x="62" y="739" font-size="12" fill="#6f6b60">说想怎么改…</text>
+<rect x="374" y="714" width="68" height="40" rx="8" fill="#c9a84c"/>
+<text x="408" y="741" font-size="18" font-weight="700" fill="#14120a" text-anchor="middle">↑</text>
+
+<!-- 面板 2 -->
+<text x="543" y="246" font-size="14" font-weight="700" fill="#e8e4da">AI 调整</text>
+<rect x="843" y="228" width="94" height="22" rx="11" fill="#11110f" stroke="#3a3a32"/>
+<circle cx="857" cy="239" r="6" fill="#8f8a7c"/>
+<text x="871" y="243" font-size="10" fill="#b8b3a6">免确认 关</text>
+<rect x="543" y="260" width="394" height="34" rx="6" fill="#17150e" stroke="#6b5a24"/>
+<text x="555" y="282" font-size="12" fill="#e3c766">正在调：小信使 · hero_messenger</text>
+<text x="925" y="282" font-size="10" fill="#8f8a7c" text-anchor="end">点左边或画面换</text>
+<rect x="705" y="318" width="232" height="34" rx="8" fill="#1f2a36"/>
+<text x="821" y="340" font-size="12" fill="#e8e4da" text-anchor="middle">披风改成深蓝</text>
+<rect x="543" y="364" width="394" height="96" rx="8" fill="#15140f" stroke="#2a2a24"/>
+<text x="555" y="390" font-size="12" fill="#e8e4da">把披风改成深蓝，其余不动。</text>
+<rect x="723" y="406" width="100" height="32" rx="6" fill="#c9a84c"/>
+<text x="773" y="427" font-size="12" font-weight="700" fill="#14120a" text-anchor="middle">✓ 改</text>
+<rect x="833" y="406" width="88" height="32" rx="6" fill="none" stroke="#3a3a32"/>
+<text x="877" y="427" font-size="11" fill="#b8b3a6" text-anchor="middle">✗ 不对</text>
+<text x="555" y="452" font-size="10" fill="#6f6b60">改前自动存档</text>
+<text x="543" y="490" font-size="10" letter-spacing="1" fill="#9a9469">AI 拿不准时，才多这一个行内下拉：</text>
+<rect x="543" y="504" width="394" height="190" rx="8" fill="#15140f" stroke="#2a2a24"/>
+<text x="555" y="530" font-size="12" fill="#e8e4da">把披风改成</text>
+<rect x="637" y="513" width="80" height="24" rx="4" fill="#1c1a12" stroke="#c9a84c"/>
+<text x="647" y="530" font-size="12" fill="#e3c766">深蓝 ▾</text>
+<text x="725" y="530" font-size="12" fill="#e8e4da">，其余不动。</text>
+<rect x="637" y="543" width="150" height="78" rx="6" fill="#15140f" stroke="#6b5a24"/>
+<rect x="642" y="548" width="140" height="23" rx="4" fill="#26220f"/>
+<text x="651" y="564" font-size="12" fill="#e3c766">✓ 深蓝</text>
+<text x="651" y="586" font-size="12" fill="#b8b3a6">天蓝</text>
+<text x="651" y="608" font-size="12" fill="#b8b3a6">墨蓝</text>
+<rect x="723" y="650" width="100" height="32" rx="6" fill="#c9a84c"/>
+<text x="773" y="671" font-size="12" font-weight="700" fill="#14120a" text-anchor="middle">✓ 改</text>
+<rect x="833" y="650" width="88" height="32" rx="6" fill="none" stroke="#3a3a32"/>
+<text x="877" y="671" font-size="11" fill="#b8b3a6" text-anchor="middle">✗ 不对</text>
+<text x="561" y="704" font-size="10" fill="#e3c766">● 修改中… 约 1~3 分钟</text>
+<rect x="543" y="714" width="316" height="40" rx="8" fill="#0d0d0c" stroke="#2a2a24"/>
+<text x="557" y="739" font-size="12" fill="#6f6b60">再说一句…</text>
+<rect x="869" y="714" width="68" height="40" rx="8" fill="#c9a84c"/>
+<text x="903" y="741" font-size="18" font-weight="700" fill="#14120a" text-anchor="middle">↑</text>
+
+<!-- 面板 3 -->
+<text x="1038" y="246" font-size="14" font-weight="700" fill="#e8e4da">AI 调整</text>
+<rect x="1338" y="228" width="94" height="22" rx="11" fill="#11110f" stroke="#3a3a32"/>
+<circle cx="1352" cy="239" r="6" fill="#8f8a7c"/>
+<text x="1366" y="243" font-size="10" fill="#b8b3a6">免确认 关</text>
+<rect x="1038" y="260" width="394" height="34" rx="6" fill="#17150e" stroke="#6b5a24"/>
+<text x="1050" y="282" font-size="12" fill="#e3c766">正在调：小信使 · hero_messenger</text>
+<text x="1420" y="282" font-size="10" fill="#8f8a7c" text-anchor="end">点左边或画面换</text>
+<rect x="1200" y="318" width="232" height="34" rx="8" fill="#1f2a36"/>
+<text x="1316" y="340" font-size="12" fill="#e8e4da" text-anchor="middle">披风改成深蓝</text>
+<rect x="1038" y="364" width="394" height="64" rx="8" fill="#0f140f" stroke="#3b5a3b"/>
+<text x="1050" y="390" font-size="12" fill="#8fd18f">✓ 已改 2 处 · 1 分 12 秒</text>
+<rect x="1244" y="390" width="88" height="26" rx="6" fill="none" stroke="#3a3a32"/>
+<text x="1288" y="407" font-size="11" fill="#b8b3a6" text-anchor="middle">看对照</text>
+<rect x="1340" y="390" width="80" height="26" rx="6" fill="none" stroke="#c9a84c"/>
+<text x="1380" y="407" font-size="11" fill="#e3c766" text-anchor="middle">撤销</text>
+<rect x="1038" y="442" width="394" height="120" rx="8" fill="#0d0d0c" stroke="#2a2a24"/>
+<rect x="1050" y="454" width="180" height="96" rx="4" fill="#0d0f12" stroke="#3a3a32"/>
+<rect x="1056" y="460" width="36" height="16" rx="3" fill="#1a1a16"/>
+<text x="1074" y="472" font-size="10" fill="#b8b3a6" text-anchor="middle">改前</text>
+<use href="#msg" transform="translate(1107,464) scale(0.66)" color="#e0563f"/>
+<rect x="1240" y="454" width="180" height="96" rx="4" fill="#0d0f12" stroke="#3a3a32"/>
+<rect x="1246" y="460" width="36" height="16" rx="3" fill="#1a1a16"/>
+<text x="1264" y="472" font-size="10" fill="#b8b3a6" text-anchor="middle">改后</text>
+<use href="#msg" transform="translate(1297,464) scale(0.66)" color="#2f4f8f"/>
+<text x="1038" y="586" font-size="10" fill="#6f6b60">中间视口已自动重画；不满意点「撤销」回到改前。</text>
+<rect x="1038" y="606" width="394" height="76" rx="8" fill="#12110d" stroke="#3a3a32" stroke-dasharray="5 4"/>
+<text x="1050" y="632" font-size="11" fill="#e3c766">免确认打开时</text>
+<text x="1050" y="654" font-size="11" fill="#b8b3a6">没有 ②：说完直接到这张结果卡，靠「撤销」兜底。</text>
+<text x="1038" y="704" font-size="10" fill="#6f7a5a">● 就绪</text>
+<rect x="1038" y="714" width="316" height="40" rx="8" fill="#0d0d0c" stroke="#2a2a24"/>
+<text x="1052" y="739" font-size="12" fill="#6f6b60">说想怎么改…</text>
+<rect x="1364" y="714" width="68" height="40" rx="8" fill="#c9a84c"/>
+<text x="1398" y="741" font-size="18" font-weight="700" fill="#14120a" text-anchor="middle">↑</text>
+
+<!-- 编号圈 -->
+<g font-size="12" font-weight="700" text-anchor="middle">
+  <circle cx="48" cy="734" r="10" fill="#c9a84c"/><text x="48" y="738" fill="#14120a">a</text>
+  <circle cx="543" cy="364" r="10" fill="#c9a84c"/><text x="543" y="368" fill="#14120a">b</text>
+  <circle cx="543" cy="504" r="10" fill="#c9a84c"/><text x="543" y="508" fill="#14120a">c</text>
+  <circle cx="543" cy="450" r="10" fill="#c9a84c"/><text x="543" y="454" fill="#14120a">d</text>
+  <circle cx="545" cy="701" r="10" fill="#c9a84c"/><text x="545" y="705" fill="#14120a">e</text>
+  <circle cx="1426" cy="388" r="10" fill="#c9a84c"/><text x="1426" y="392" fill="#14120a">f</text>
+</g>
+
+<!-- 逐项说明 -->
+<text x="30" y="812" font-size="13" font-weight="700" fill="#e8e4da">逐项说明（红 × 的去向）</text>
+<g font-size="12" font-weight="700" text-anchor="middle">
+  <circle cx="40" cy="836" r="10" fill="#c9a84c"/><text x="40" y="840" fill="#14120a">a</text>
+  <circle cx="40" cy="866" r="10" fill="#c9a84c"/><text x="40" y="870" fill="#14120a">b</text>
+  <circle cx="40" cy="896" r="10" fill="#c9a84c"/><text x="40" y="900" fill="#14120a">c</text>
+  <circle cx="760" cy="836" r="10" fill="#c9a84c"/><text x="760" y="840" fill="#14120a">d</text>
+  <circle cx="760" cy="866" r="10" fill="#c9a84c"/><text x="760" y="870" fill="#14120a">e</text>
+  <circle cx="760" cy="896" r="10" fill="#c9a84c"/><text x="760" y="900" fill="#14120a">f</text>
+</g>
+<g font-size="11" fill="#8f8a7c">
+  <text x="58" y="840">输入框只剩一行：说话、回车。当前画面随消息自动附上，不用再点「截当前画面」。</text>
+  <text x="58" y="870">理解卡（问题 / 方案 / 选项大卡）→ 一句话复述，不用读卡。</text>
+  <text x="58" y="900">选项大卡 → 只有 AI 拿不准时才出一个行内下拉，点一下选定。</text>
+  <text x="778" y="840">「开工」+「保存热改？」两道闸 → 一个「改」；改前自动存档，不再问你。</text>
+  <text x="778" y="870">进度只占输入框上方一行字（理解中… / 修改中…），不插进对话里打断阅读。</text>
+  <text x="778" y="900">每次修改前自动存档，「撤销」一键回到改前；对照图想看才展开。</text>
+</g>
+</svg>

@@ -1,0 +1,15 @@
+# 模块档案 · kit
+name: ui
+library: ui
+version: "0.1.0"
+core: "0.3"
+requires: []
+provides: [界面套件, 输入事件 ui, 叠层画面函数]
+events: { emits: [], receives: [ui] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

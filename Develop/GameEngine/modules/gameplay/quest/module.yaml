@@ -1,0 +1,15 @@
+# 模块档案 · 任务与对话
+name: quest
+library: gameplay
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [任务阶段推进、对话分支]
+events: { emits: [任务对话], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

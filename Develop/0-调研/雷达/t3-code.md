@@ -4,6 +4,7 @@
 - 一句话：多编码 agent 的统一控制台（"harness for your AI harnesses"）——管家壳，不是管家。
 - 关键事实：
   - MIT 开源（74.9k★，2026-10 爆发）；不卖 token，驱动你本机已登录的 agent：Claude Code/Codex/Cursor/OpenCode/Grok Build 等 10 provider + ACP 通用。
+  - 自定义端点（2026-11-24 查证修正）：自身无填 key 字段，但可借底层 agent 环境变量捅进去（Claude Code 设 ANTHROPIC_BASE_URL/ANTHROPIC_AUTH_TOKEN 指向兼容端点，v0.1.7+；pi 可 /login 填 key）——端点能力属底层 agent 非 T3。
   - 结构：Environment(本地服务器) → Project → Workspace(git worktree 隔离) → Thread → Turn(每轮 git checkpoint)；桌面/网页/手机同服同步。
   - 亮点：手机锁屏审批、跨 provider 委派 delegate_task、中途换脑"可移植交接"（上下文预算化传输）、四级权限、四范围 diff+内置浏览器、PR Watch（CI 失败唤醒）、request_secret 不进聊天记录。
   - 有 app-owned MCP endpoint（orchestration-v2）与 headless 模式——可被外部程序驱动，但单元是 Thread 非命名 bot。

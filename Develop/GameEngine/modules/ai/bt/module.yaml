@@ -1,0 +1,15 @@
+# 模块档案 · 行为树
+name: bt
+library: ai
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [selector/sequence/condition/action 四种节点]
+events: { emits: [selector、sequence、condition、action], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

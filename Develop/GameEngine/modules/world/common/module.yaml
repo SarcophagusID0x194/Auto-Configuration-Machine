@@ -1,0 +1,15 @@
+# 模块档案 · common（通用帧处理小库）
+name: common
+library: world
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [移动, 跟随, 限制范围, 寿命, 周期, 冷却, 动作 move/life/period]
+events: { emits: [expired, period_done], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

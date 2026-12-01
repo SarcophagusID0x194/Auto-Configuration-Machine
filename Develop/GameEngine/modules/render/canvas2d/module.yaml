@@ -1,0 +1,15 @@
+# 模块档案 · canvas2d
+name: canvas2d
+library: render
+version: "0.1.0"
+core: "0.3"
+requires: []
+provides: [渲染后端 canvas2d]
+events: { emits: [], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 无（自研）
+  license: 无（自研）

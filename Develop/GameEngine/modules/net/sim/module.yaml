@@ -1,0 +1,15 @@
+# 模块档案 · sim（模拟联网）
+name: sim
+library: net
+version: "0.1.0"
+core: "0.5"
+requires: []
+provides: [本地多端交换输入, 延迟与乱序模拟, 快照比对, 服务器权威检查]
+events: { emits: [], receives: [] }
+status: candidate
+entry: src/index.ts
+selftest: node tests/run.mjs
+source:
+  kind: original
+  upstream: 分法参照虚幻官方文档 Networking Overview（4.27）；代码自研
+  license: 无（自研）
