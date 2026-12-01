@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * 错误处理纪律（2026-11-27 一期·厂长批准）：两层制——【管道层】调度/验收/打包/派单的 catch 必须 fail fast：异常进失败详情/retry_note/交付缺件人话，不许只留一行消息就继续；catch 后 return true 的「静默放行」一律禁止。
+ *   【账本层】usage/facts/refs 预抓/noteBrief 允许降级不阻塞，但必须 events 留痕。契约真源=contracts/contract.yaml（brief 生成+验收校验+下游消费三处共用）。
  * runner · 小游戏全自动流水线执行器（薄入口：装配上下文 + 主循环；专项逻辑在 runner/ 模块组）
  * 调用：node runner.mjs --run <runDir>（控制台 detached 派生；状态真源 = run 目录文件，runner 可被随时重启续跑）
  * 模型：
@@ -20,7 +22,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseFlow, parseFlat } from './runner/yamlmini.mjs';
 import { iso, save, ev, setStep, botMsg } from './runner/ledger.mjs';
 import { primeRefs } from './runner/refs.mjs';
@@ -70,6 +72,10 @@ const ctx = { runDir, APP, ROOT, S, WS, wsOf, flow, meta, state, bindings, BOT, 
   state.runner_pid = process.pid;
   save(ctx);
   await primeRefs(ctx);   /* 参考源预处理：refs 里 URL 行开工即预抓成快照文件（确定性活归 local-exec，大脑不必有网） */
+  /* 进场体检（2026-11-27 三期 · 画面真值线）：参考件能启动→截帧采数进 docs/study/；起不来→不修，静态五类搜（厂长原则）。
+     板载确定性活、失败只留痕不阻塞产线（账本层纪律）；幂等（study.json 在即跳过） */
+  try { const { primeStudy } = await import(pathToFileURL(path.join(APP, 'bots', '_study.mjs')).href); const st = await primeStudy(ctx); if (st) ev(ctx, { kind: 'note', text: '进场体检：' + (st.run === 'ok' ? '参考件启动成功 · 截帧 ' + (st.frames || []).length + ' 张 → docs/study/（研究/美术照帧量参）' : '参考件起不来（不修·当矿搜）——' + String(st.reason || '').slice(0, 140)) }); }
+  catch (e) { ev(ctx, { kind: 'note', text: '进场体检异常（不阻塞）：' + String(e?.message || e).slice(0, 100) }); }
 
   for (;;) {
     if (['done', 'failed', 'cancelled', 'needs-human'].includes(state.status)) break;
@@ -108,7 +114,10 @@ const ctx = { runDir, APP, ROOT, S, WS, wsOf, flow, meta, state, bindings, BOT, 
       try { const p = writeFacts(runDir, ROOT); ev(ctx, { kind: 'note', text: '事实单已生成：' + path.relative(ROOT, p) }); } catch (e) { ev(ctx, { kind: 'note', text: '事实单生成失败（不阻塞）：' + (e?.message || e) }); }
       break;
     }
-    const results = await Promise.all(ready.map((s) => runStep(ctx, s)));
+    /* 2026-11-24 修：上面「人机共存先跑机器步」判对了，这一句却仍跑全部就绪步骤——返工单一执行，accept 与 code/art
+       同一拍 ready，人工的验收步被当普通步骤并发跑了，立刻因「没有验收记录」判失败，返工轮永远到不了验收闸
+       （一次性测试单实录）。人工步留在 pending，等机器步跑完由上面的分支置 needs-human。 */
+    const results = await Promise.all(machine.map((s) => runStep(ctx, s)));
     if (results.includes(false)) {
       /* v1.0.4 失败路由：不直接停线——triage 待命且裁决预算未尽 → 回主循环由优化策划故障裁决接管 */
       const t = state.steps.triage;

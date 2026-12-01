@@ -22,18 +22,33 @@
 # 技能装备两层制（2026-11-23 v1.2.1 厂长定调「每个岗位的技能提前选定；运行期选的只限与游戏内容相关的」）：
 #   常备技能=skills.yaml standing（随角色走，每单都带）；运行期技能=skills.yaml runtime 池，素材卡管理员配料时按本单契约选（pick.json.skills）。
 #   任务书不再注入全量技能清单（曾占 58%）。
+# 两次策划+找料+预演（2026-11-26 v1.3.0 厂长拍板）：策划段重排为「需求理解 → 第一次策划五维并行 → 合对 → 找料
+#   （参考项目解剖＋复制/换皮/换玩法三意图判定）→ 分专业核对五路并行 → 核对合对 → 预演 → 配料 → 策划总案 → 制作」。
+#   核对与预演的问题不物理回退：修正案由策划总案强制吸收（总案任务书要求逐条回应）；预演只能「放行/打回+问题清单」，不改 GDD。
+#  找料拆两段+参考项目第一优先矿（2026-11-26 v1.3.1 厂长拍板）：段一「参考研究」前置到首次策划前——解剖参考项目
+#   （机制/实现/内容/许可四层挖掘报告）+判定复制/换皮/换玩法；段二「物料搜寻」保持在一策合对后，按缺口搜，
+#   第一优先挖参考项目本身（可运行工程可整段复用=原型直用的情报源），第二本地库，第三网上同类。
+#   取料线（minigame-feed-flow）退役：深读能力（拉源码 bots/_findfetch.mjs·三道只读防线）收编给找料员，两道人工闸取消（留痕账替代）。
+# 画面真值线+界面专项（2026-11-27 v1.4.0 厂长批准「请执行完毕」）：一期=素材对账闸（pack）+试玩员对照图/量数偏差/资源404带名（bots 层，不动图）；
+#   v1.4.1（2026-11-28）：+驳回回环边 rework→ui-design（返工单 redo 可点名界面设计师重出稿；applyRevised 白名单已加）+程序岗「界面照稿机检」（ui.json 组件 id ⊂ src 源码）+uicheck 硬闸修复（跳转起终点/词表外 kind/状态画面层/骨架 anatomy）；
+#   二期=新岗「界面设计师」+新步「界面设计」（ui-design：解剖参考 UI 六维带出处 → 每页 SVG 逐元素标注 → 程序照稿实现；
+#   板载兜底=scene-map 驱动骨架，绑定管家后出写实稿；uicheck 机检守底线）+找料强行规则（逐槽必查清单+板载商店抓取 _fetchres）
+#   +参数表 spec.json（研究步画面真值，软观察）+程序契约四条（画面参数集中一处/?seed/?autostart/直达地点）+试玩脚本 play.mjs+录像试玩。
 id: minigame-develop-flow
 name: 小游戏开发流
-version: 1.2.1
+version: 1.4.1
 entry: runner.mjs
 
 # 编制 = 本流程 bot 资源库模板（发起时按引擎绑定实例化为 run 的 bots/*.yaml 卡）
 bots:
   - { id: analyst, name: 需求理解师, avatar: 📋, role: 需求理解, kind: ai, caps: contract }
+  - { id: scout, name: 找料员, avatar: 🔍, role: 找料研究, kind: ai, caps: find }
+  - { id: premortem, name: 预演员, avatar: 🎬, role: 预演体检, kind: ai, caps: premortem }
   - { id: pickman, name: 素材卡管理员, avatar: 🗂️, role: 配料, kind: tool, caps: pick }
   - { id: planner, name: 策划官, avatar: 🧭, role: 需求策划, kind: ai, caps: gdd }
   - { id: coder, name: 首席程序, avatar: ⌨️, role: 玩法总装, kind: ai, caps: code }
   - { id: artist, name: 美术官, avatar: 🎨, role: 画面资产, kind: ai, caps: art }
+  - { id: ui, name: 界面设计师, avatar: 🖼️, role: 界面设计, kind: ai, caps: ui }
   - { id: fx, name: 特效师, avatar: ✨, role: 特效模块, kind: ai, caps: fx }
   - { id: audio, name: 音效师, avatar: 🔊, role: 音频模块, kind: ai, caps: audio }
   - { id: toolman, name: 工具师, avatar: 🔧, role: 工具资产, kind: ai, caps: tool }
@@ -48,36 +63,79 @@ bots:
 
 # 步骤（needs 全满足才可运行——done 或 skipped 都算满足；accept 步骤后按验收结论分流：通过→publish / 驳回→rework）
 steps:
-  - { id: intake, name: 需求理解, mode: ai, bot: analyst, needs: , out: docs/contract.md, x: 36, y: 150, accept: 契约含原话逐条解读、基底与修正裁决、最终素材特征表、资源标定与分配 + 工位扩编单 expand.json }
-  - { id: pick, name: 配料查架, mode: tool, bot: pickman, needs: intake, out: docs/pick.md, x: 36, y: 366, accept: 配料候选单逐槽齐（候选或缺口如实）+ pick.json 可读 }
-  - { id: plan, name: 需求策划, mode: ai, bot: planner, needs: pick, out: docs/gdd.md, x: 248, y: 150, accept: gdd 含玩法/数值/美术清单条目分配表（带取自列）/验收标准 }
-  - { id: code, name: 程序总装, mode: ai, bot: coder, needs: plan+art-fx+art-audio+mod-a+mod-b+mod-c, out: src/, x: 460, y: 56, accept: src/index.html 自包含可运行 + docs/structure.json 层覆盖≥6（架构清单）+ 上游模块整段并入 }
-  - { id: art, name: 画面资产, mode: ai, bot: artist, needs: plan, out: assets/, x: 460, y: 258, accept: 每件资产一个资源对象文件夹（meta.yaml+out/，收工汇总 manifest）或散件+manifest 逐件 source+usage+calibration }
-  - { id: art-fx, name: 特效模块, mode: ai, bot: fx, needs: plan, out: src/fx.js, x: 460, y: 452, when: expand.fx, accept: src/fx.js 特效函数族 + assets/fx-manifest.json 逐件 source+usage }
-  - { id: art-audio, name: 音频模块, mode: ai, bot: audio, needs: plan, out: src/audio.js, x: 460, y: 570, when: expand.audio, accept: src/audio.js 音频接口 + assets/audio-manifest.json 逐件 source+usage }
-  - { id: mod-a, name: 模块工位A, mode: ai, bot: modular1, needs: plan, out: src/modules/mod-a.js, x: 460, y: 688, when: expand.mod-a, accept: 按扩编单任务的独立模块 + 文件头 usage 说明 }
-  - { id: mod-b, name: 模块工位B, mode: ai, bot: modular2, needs: plan, out: src/modules/mod-b.js, x: 460, y: 806, when: expand.mod-b, accept: 按扩编单任务的独立模块 + 文件头 usage 说明 }
-  - { id: mod-c, name: 模块工位C, mode: ai, bot: modular3, needs: plan, out: src/modules/mod-c.js, x: 460, y: 924, when: expand.mod-c, accept: 按扩编单任务的独立模块 + 文件头 usage 说明 }
-  - { id: art-tool, name: 工具资产, mode: ai, bot: toolman, needs: plan, out: assets/tool/, x: 672, y: 452, when: expand.tool, accept: assets/tool 工具产出资产 + assets/tool-manifest.json 逐件 source+usage }
-  - { id: pack, name: 整合打包, mode: tool, bot: packer, needs: code+art+art-tool, out: output/game.html, x: 672, y: 150, accept: game.html 单文件可玩 + build.zip + report.md }
-  - { id: autoplay, name: 试玩体检, mode: tool, bot: autoplay, needs: pack, out: docs/autoplay-report.md, x: 884, y: 396, accept: 体检报告齐全（硬门：零外链/配置/结构/manifest 对账；长眼睛量数不拦线——档位见 run.yaml eyes） }
-  - { id: accept, name: 人工验收, mode: human, bot: reviewer, needs: autoplay, out: review/, x: 884, y: 150, accept: 厂长试玩并通过（或驳回附原因） }
-  - { id: publish, name: 归档发布, mode: tool, bot: publisher, needs: accept, out: output/final/, x: 1096, y: 56, accept: final 清单与归档包齐 }
-  - { id: rework, name: 返工策划, mode: ai, bot: replanner, needs: accept, out: rework-order.json, x: 1096, y: 258, accept: 工单含重做范围与分配（params 或 gddPatch 至少其一） }
-  - { id: triage, name: 故障裁决, mode: ai, bot: replanner, needs: , out: repair-order.json, x: 1096, y: 396, accept: 工单含 action（retry 带修复提示 / stop） }
+  - { id: intake, desc: 把你的一句话与参考材料裁决成《需求契约》——原话至高、全产线照它干活, name: 需求理解, mode: ai, bot: analyst, needs: , out: docs/contract.md, x: 36, y: 150, accept: 契约含原话逐条解读、基底与修正裁决、最终素材特征表、资源标定与分配 + 工位扩编单 expand.json }
+  - { id: research, desc: 找料·段一：解剖参考项目（机制/实现/内容/许可四层挖掘）+判定复制换皮换玩法；无参考出品类画像, name: 参考研究, mode: ai, bot: scout, needs: intake, out: docs/research.md, x: 36, y: 316, accept: 挖掘报告四层（机制/实现/内容/许可）+意图判定（复制/换皮/换玩法）+可挖清单；无参考时出品类画像 }
+  - { id: p1-gameplay, desc: 首次策划·玩法维度：核心循环与机制清单草案、参考怎么学、缺什么, name: 一策·玩法, mode: ai, bot: planner, needs: research, out: docs/plan1/玩法.md, x: 248, y: 36, accept: 玩法维度单：核心循环/机制清单/参考项目与学什么/资源需求 }
+  - { id: p1-art, desc: 首次策划·画面维度：画风与刻度、资产清单与档位, name: 一策·画面, mode: ai, bot: planner, needs: research, out: docs/plan1/画面.md, x: 248, y: 154, accept: 画面维度单：画风与刻度/参考与量化/资产清单（档位⑤~①） }
+  - { id: p1-ui, desc: 首次策划·界面维度：页面清单、布局与跳转, name: 一策·界面, mode: ai, bot: planner, needs: research, out: docs/plan1/界面.md, x: 248, y: 272, accept: 界面维度单：页面清单/布局与跳转/SVG 布局示意 }
+  - { id: p1-audio, desc: 首次策划·音效维度：音效清单、合成或素材来源, name: 一策·音效, mode: ai, bot: planner, needs: research, out: docs/plan1/音效.md, x: 248, y: 390, accept: 音效维度单：cue 清单/合成或素材来源/触发时机 }
+  - { id: p1-tech, desc: 首次策划·技术维度：引擎能力对照、模块缺口、技术风险, name: 一策·技术, mode: ai, bot: planner, needs: research, out: docs/plan1/技术.md, x: 248, y: 508, accept: 技术维度单：引擎能力对照（caps 清单）/模块与缺口/风险 }
+  - { id: plan1-merge, desc: 五张维度单合对成《总单》——维度打架当场调、物料缺口汇总成清单, name: 一策合对, mode: ai, bot: planner, needs: p1-gameplay+p1-art+p1-ui+p1-audio+p1-tech, out: docs/plan1/总单.md, x: 460, y: 68, accept: 总单=五维合订+维度打架处已调+物料缺口清单 }
+  - { id: find, desc: 找料·段二：按缺口搜物料——第一优先挖参考项目本身（可拉源码深读）→本地库→网上同类, name: 找料, mode: ai, bot: scout, needs: plan1-merge, out: docs/find.md, x: 460, y: 186, accept: 按缺口搜寻：第一优先挖参考项目本身（可拉源码深读）→本地库→网上同类；逐条带来源 }
+  - { id: ck-gameplay, desc: 二次策划·玩法核对：本专业行家核「做得了吗、代价多大、缺什么」, name: 核对·玩法, mode: ai, bot: planner, needs: find, out: docs/checks/玩法.md, x: 672, y: 36, accept: 玩法可行性核对：结论 pass 或风险+修正建议 }
+  - { id: ck-value, desc: 二次策划·数值核对：区间、成长曲线与工作量是否可行, name: 核对·数值, mode: ai, bot: coder, needs: find, out: docs/checks/数值.md, x: 672, y: 154, accept: 数值可行性核对：区间/成长曲线/工作量 }
+  - { id: ck-art, desc: 二次策划·美术核对：档位与件数、生成路径、工时是否可行, name: 核对·美术, mode: ai, bot: artist, needs: find, out: docs/checks/美术.md, x: 672, y: 272, accept: 美术可行性核对：档位与件数/生成路径/工时 }
+  - { id: ck-audio, desc: 二次策划·音频核对：音效数量与合成参数可得性, name: 核对·音频, mode: ai, bot: audio, needs: find, out: docs/checks/音频.md, x: 672, y: 390, accept: 音频可行性核对：cue 数/合成参数可得性 }
+  - { id: ck-prog, desc: 二次策划·程序核对：引擎能力够不够、模块缺口、工期, name: 核对·程序, mode: ai, bot: coder, needs: find, out: docs/checks/程序.md, x: 672, y: 508, accept: 程序可行性核对：引擎能力够不够/模块缺口/工期 }
+  - { id: reconcile, desc: 五份核对单合对：全过放行；有风险出逐条修正案给总案吸收, name: 核对合对, mode: ai, bot: planner, needs: ck-gameplay+ck-value+ck-art+ck-audio+ck-prog, out: docs/reconcile.md, x: 884, y: 150, accept: 五路核对合订：放行结论或修正案（逐条可执行） }
+  - { id: premortem, desc: 站在「这单会怎么失败」做最后检查：硬门推演+失败点对策；只给放行或打回+问题清单, name: 预演, mode: ai, bot: premortem, needs: reconcile, out: docs/premortem.md, x: 884, y: 300, accept: 硬门清单推演+失败点推演；末行必须是「结论: 放行」或「结论: 打回」（打回附问题清单） }
+  - { id: pick, desc: 素材卡管理员按契约与总单逐槽查架：库里的卡与引擎能力，缺口如实标, name: 配料查架, mode: tool, bot: pickman, needs: premortem, out: docs/pick.md, x: 1096, y: 150, accept: 配料候选单逐槽齐（候选或缺口如实）+ pick.json 可读 }
+  - { id: plan, desc: 策划总案：上游全部收口成 GDD（玩法/数值/美术条目分配表/验收标准），强制吸收修正案与预演问题, name: 策划总案, mode: ai, bot: planner, needs: pick, out: docs/gdd.md, x: 1096, y: 300, accept: gdd 含玩法/数值/美术清单条目分配表（带取自列）/验收标准 + 逐条回应预演问题与核对修正案 }
+  - { id: code, desc: 程序总装：按 GDD 装配引擎模块与玩法代码，产出可运行游戏, name: 程序总装, mode: ai, bot: coder, needs: plan+ui-design+art-fx+art-audio+mod-a+mod-b+mod-c, out: src/, x: 1308, y: 56, accept: src/index.html 自包含可运行 + docs/structure.json 层覆盖≥6（架构清单）+ 上游模块整段并入 }
+  - { id: art, desc: 画面资产：按美术清单逐条产出资源对象（一对象一夹）, name: 画面资产, mode: ai, bot: artist, needs: plan, out: assets/, x: 1308, y: 258, accept: 每件资产一个资源对象文件夹（meta.yaml+out/，收工汇总 manifest）或散件+manifest 逐件 source+usage+calibration }
+  - { id: ui-design, desc: 界面设计：解剖参考 UI（六维带出处）→ 每页 SVG 图纸逐元素标注 → 程序照稿实现, name: 界面设计, mode: ai, bot: ui, needs: plan, out: docs/ui/, x: 1096, y: 452, accept: 每页 SVG 带 data-* 逐元素标注 + flow.svg 页面跳转 + anatomy.md 六维带出处 + ui.json（板载汇出）+ 可交互组件必有按下态 }
+  - { id: art-fx, desc: 特效模块：特效函数族与逐件清单, name: 特效模块, mode: ai, bot: fx, needs: plan, out: src/fx.js, x: 1308, y: 452, when: expand.fx, accept: src/fx.js 特效函数族 + assets/fx-manifest.json 逐件 source+usage }
+  - { id: art-audio, desc: 音频模块：音频接口与音效清单, name: 音频模块, mode: ai, bot: audio, needs: plan, out: src/audio.js, x: 1308, y: 570, when: expand.audio, accept: src/audio.js 音频接口 + assets/audio-manifest.json 逐件 source+usage }
+  - { id: mod-a, desc: 模块工位A：按扩编单写独立玩法模块, name: 模块工位A, mode: ai, bot: modular1, needs: plan, out: src/modules/mod-a.js, x: 1308, y: 688, when: expand.mod-a, accept: 按扩编单任务的独立模块 + 文件头 usage 说明 }
+  - { id: mod-b, desc: 模块工位B：按扩编单写独立玩法模块, name: 模块工位B, mode: ai, bot: modular2, needs: plan, out: src/modules/mod-b.js, x: 1308, y: 806, when: expand.mod-b, accept: 按扩编单任务的独立模块 + 文件头 usage 说明 }
+  - { id: mod-c, desc: 模块工位C：按扩编单写独立玩法模块, name: 模块工位C, mode: ai, bot: modular3, needs: plan, out: src/modules/mod-c.js, x: 1308, y: 924, when: expand.mod-c, accept: 按扩编单任务的独立模块 + 文件头 usage 说明 }
+  - { id: art-tool, desc: 工具资产：工具类产出与清单, name: 工具资产, mode: ai, bot: toolman, needs: plan, out: assets/tool/, x: 1520, y: 452, when: expand.tool, accept: assets/tool 工具产出资产 + assets/tool-manifest.json 逐件 source+usage }
+  - { id: pack, desc: 整合打包：拼成单文件可玩 game.html + 构建包, name: 整合打包, mode: tool, bot: packer, needs: code+art+art-tool, out: output/game.html, x: 1520, y: 150, accept: game.html 单文件可玩 + build.zip + report.md }
+  - { id: autoplay, desc: 试玩体检：硬门检查（零外链/配置/结构/对账）+ 量数报告, name: 试玩体检, mode: tool, bot: autoplay, needs: pack, out: docs/autoplay-report.md, x: 1732, y: 396, accept: 体检报告齐全（硬门：零外链/配置/结构/manifest 对账；长眼睛量数不拦线——档位见 run.yaml eyes） }
+  - { id: accept, desc: 人工验收：你试玩游戏，通过或驳回附原因——全流程唯一必经人工点, name: 人工验收, mode: human, bot: reviewer, needs: autoplay, out: review/, x: 1732, y: 150, accept: 厂长试玩并通过（或驳回附原因） }
+  - { id: publish, desc: 归档发布：出归档包、入库候选与转正核算；总结自动入库资源库与经验库, name: 归档发布, mode: tool, bot: publisher, needs: accept, out: output/final/, x: 1944, y: 56, accept: final 清单与归档包齐 }
+  - { id: rework, desc: 验收驳回后出返工工单：只重做点名岗位, name: 返工策划, mode: ai, bot: replanner, needs: accept, out: rework-order.json, x: 1944, y: 258, accept: 工单含重做范围与分配（params 或 gddPatch 至少其一） }
+  - { id: triage, desc: 制作中故障裁决：重试带修复提示或停止留人工（预算 2 次）, name: 故障裁决, mode: ai, bot: replanner, needs: , out: repair-order.json, x: 1944, y: 396, accept: 工单含 action（retry 带修复提示 / stop） }
 
 # 阶段眉标（全景画布列标题）
 lanes:
-  - { x: 36, label: ① 需求理解 · 配料 }
-  - { x: 248, label: ② 策划 }
-  - { x: 460, label: ③ 制作（总装 ∥ 画面 ∥ 扩编工位） }
-  - { x: 672, label: ④ 整合 }
-  - { x: 884, label: ⑤ 验收 / 体检 }
-  - { x: 1096, label: ⑥ 发布 / 返工 }
+  - { x: 36, label: ① 需求理解 · 参考研究 }
+  - { x: 248, label: ② 第一次策划（五维并行） }
+  - { x: 460, label: ③ 合对 · 找料 }
+  - { x: 672, label: ④ 分专业核对 }
+  - { x: 884, label: ⑤ 合对 · 预演 }
+  - { x: 1096, label: ⑥ 配料 · 策划总案 }
+  - { x: 1308, label: ⑦ 制作（总装 ∥ 画面 ∥ 扩编工位） }
+  - { x: 1520, label: ⑧ 整合 }
+  - { x: 1732, label: ⑨ 验收 / 体检 }
+  - { x: 1944, label: ⑩ 发布 / 返工 }
 
 # 连线（kind: h=直线 / elbow=正交折线 / loop=回环虚线；branch=1 虚线分支；label=画布语义标签；off=loop 落点偏移 px）
 edges:
-  - { a: intake, b: pick, kind: elbow, label: 分解结果 }
+  - { a: intake, b: research, kind: elbow, label: 需求契约 }
+  - { a: research, b: p1-gameplay, kind: elbow, label: 挖掘报告 }
+  - { a: research, b: p1-art, kind: elbow }
+  - { a: research, b: p1-ui, kind: elbow }
+  - { a: research, b: p1-audio, kind: elbow }
+  - { a: research, b: p1-tech, kind: elbow }
+  - { a: p1-gameplay, b: plan1-merge, kind: elbow }
+  - { a: p1-art, b: plan1-merge, kind: elbow }
+  - { a: p1-ui, b: plan1-merge, kind: elbow }
+  - { a: p1-audio, b: plan1-merge, kind: elbow }
+  - { a: p1-tech, b: plan1-merge, kind: elbow }
+  - { a: plan1-merge, b: find, kind: elbow, label: 总单 }
+  - { a: find, b: ck-gameplay, kind: elbow, label: 物料线索与深读件 }
+  - { a: find, b: ck-value, kind: elbow }
+  - { a: find, b: ck-art, kind: elbow }
+  - { a: find, b: ck-audio, kind: elbow }
+  - { a: find, b: ck-prog, kind: elbow }
+  - { a: ck-gameplay, b: reconcile, kind: elbow }
+  - { a: ck-value, b: reconcile, kind: elbow }
+  - { a: ck-art, b: reconcile, kind: elbow }
+  - { a: ck-audio, b: reconcile, kind: elbow }
+  - { a: ck-prog, b: reconcile, kind: elbow }
+  - { a: reconcile, b: premortem, kind: elbow, label: 放行或修正案 }
+  - { a: premortem, b: pick, kind: elbow, label: 预演通过 }
   - { a: pick, b: plan, kind: elbow, label: 配料候选单 }
   - { a: plan, b: code, kind: elbow }
   - { a: plan, b: art, kind: elbow }
@@ -93,7 +151,9 @@ edges:
   - { a: mod-c, b: code, kind: loop, branch: 1, off: 160, label: 模块C }
   - { a: code, b: pack, kind: elbow }
   - { a: art, b: pack, kind: elbow }
+  - { a: plan, b: ui-design, kind: elbow, label: 界面参考与页面清单 }
   - { a: plan, b: art-tool, kind: elbow }
+  - { a: ui-design, b: code, kind: loop, branch: 1, off: -160, label: 界面图纸 }
   - { a: art-tool, b: pack, kind: elbow, label: 工具产出 }
   - { a: pack, b: autoplay, kind: elbow, label: 体检 }
   - { a: autoplay, b: accept, kind: loop, label: 带报告验收 }
@@ -101,6 +161,7 @@ edges:
   - { a: accept, b: rework, kind: elbow, branch: 1, label: 驳回 }
   - { a: rework, b: code, kind: loop, branch: 1, off: -40, label: 按工单重走 }
   - { a: rework, b: art, kind: loop, branch: 1, off: -60, label: 或画面 }
+  - { a: rework, b: ui-design, kind: loop, branch: 1, off: -100, label: 或界面 }
   - { a: code, b: triage, kind: elbow, branch: 1 }
   - { a: art, b: triage, kind: elbow, branch: 1 }
   - { a: pack, b: triage, kind: elbow, branch: 1 }

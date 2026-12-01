@@ -63,13 +63,31 @@ export const PLAYGROUND_SRC = `
   var rawRaf = window.requestAnimationFrame.bind(window);
   /* 截当前帧（v1.2.0 · 2026-11-23）：请求挂 P.snapReq，等游戏画完这一帧再截——WebGL 画布的绘制缓冲区帧间会被清空，
      事后截是黑的，必须在游戏回调之后、同一帧里 drawImage */
+  /* 深度遍历（2026-11-27）：body 下全部元素，连同开放中的 Shadow DOM 里面的。
+     界面库常用 Shadow DOM 隔离样式，querySelectorAll 进不去——018 实录：点血条/生命数/经验条/波次/金币，
+     候选全是界面后面的三维场景（page、纸片批次、旅人），界面元素一个都不出来，厂长只能选「看图识别」被带偏 */
+  var deepAll = function () {
+    var out = [];
+    var walk = function (node) {
+      for (var n = node.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType !== 1) continue;
+        out.push(n);
+        if (n.shadowRoot) walk(n.shadowRoot);
+        walk(n);
+      }
+    };
+    try { walk(document.body); } catch (e) {}
+    return out;
+  };
   /* 页面上看得见的界面文字（DOM：标题/按钮/HUD）——画布截图里没有它们；标题页常是「空画布 + DOM 界面」（2026-11-23 实测踩坑） */
   var visibleTexts = function () {
     var out = [];
     try {
-      var all = document.body.querySelectorAll('h1,h2,h3,p,span,button,a,label,div,li,td');
+      var all = deepAll(), TAGS = { H1: 1, H2: 1, H3: 1, P: 1, SPAN: 1, BUTTON: 1, A: 1, LABEL: 1, DIV: 1, LI: 1, TD: 1 };
       for (var i = 0; i < all.length && out.length < 16; i++) {
-        var el = all[i], own = '';
+        var el = all[i];
+        if (!TAGS[el.tagName]) continue;
+        var own = '';
         for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
         own = own.replace(new RegExp('[ ' + String.fromCharCode(9, 10, 13) + ']+', 'g'), ' ').trim();   /* 钩子源码在模板字符串里，正则不能写 \s（反斜杠会被吃成 s+，把字母 s 换成空格）——2026-11-23 修 */
         if (!own || own.length > 40) continue;
@@ -374,7 +392,7 @@ export const PLAYGROUND_SRC = `
   var pickDom = function (x, y, c) {
     var units = [], res = [];
     try {
-      var all = document.querySelectorAll('body *');
+      var all = deepAll();
       var vw = window.innerWidth, vh = window.innerHeight, cr = c.getBoundingClientRect(), cl = cr.left, ct = cr.top;
       for (var i = 0; i < all.length && units.length < 12; i++) {
         var el = all[i];
@@ -409,6 +427,7 @@ export const PLAYGROUND_SRC = `
         var txt = pid2 ? '' : (units[a].textContent || '').trim().slice(0, 20);     /* 元素上的文字带进 sub */
         var name = (units[a].dataset && units[a].dataset.pickName) || pid2 || (idn ? base : (txt ? '「' + txt.slice(0, 10) + '」' : base));
         var ur = units[a].getBoundingClientRect();
+        if (!pid2 && ur.width >= vw - 2 && ur.height >= vh - 2) continue;   /* 铺满全屏的容器不算（Shadow DOM 的根常是一个铺满的容器——看得见它之后要挡掉） */
         res.push({ id: pid2 || 'dom:' + name, name: name, type: (units[a].dataset && units[a].dataset.pickType) || 'ui', dist: null, kind: pid2 ? 'ui:' + pid2 : 'dom:' + name,
           sub: (txt && name.indexOf(txt.slice(0, 8)) < 0) ? '「' + txt + '」' : '', rect: [ur.left - cl, ur.top - ct, ur.width, ur.height] });
       }

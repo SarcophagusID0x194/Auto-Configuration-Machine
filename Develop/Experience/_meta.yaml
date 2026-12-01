@@ -6,7 +6,8 @@ meaning: |
   三种去向分清（2026-11-23 厂长拍板）：总结原文留这里；可复用的做法回资源库出卡（先 candidate，走 resource-ops 流程）；
   产线自身的问题进 App 的 DevLog。模板五节固定（事实/结果/调教要点/建议回存/缺口），以后才能批量提纯。
 entries:
-  - { dir: minigame-develop-flow, role: 小游戏开发流的逐单总结——<RUN-xxxx-nnn>/{事实单.yaml（脚本自动生成）, 总结.md（开发总结师·按钮触发）, 回存候选/（验收后打包的资源对象，待入库处理）} }
+  - { dir: minigame-develop-flow, role: 小游戏开发流的逐单总结——<RUN-xxxx-nnn>/{事实单.yaml（脚本自动生成）, 总结.md（开发总结师·按钮触发）, 回存候选/（验收后打包的资源对象，总结阶段自动入资源库）} }
+  - { dir: minigame-feed-flow, role: 小游戏取料流的逐单产物——<RUN-xxxx-nnn>/{回存候选/取料-<RUN>/（入库候选包：选型结论 + 新线索 + 深读单 + 候选入库件带卡草稿 + 来源与版本锚点；总结阶段自动入资源库（candidate、不覆盖），无人工点名）} }
 source:
   kind: original
 upgrade:

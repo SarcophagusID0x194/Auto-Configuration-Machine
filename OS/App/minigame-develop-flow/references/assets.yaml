@@ -11,6 +11,14 @@ references:
   - { id: code-framework, name: 代码框架契约（四层+事件总线+表现层）, for: coder, files: [references/code-framework.md], bind: always }
   - { id: art-canvas, name: 画风配方（图片代码生成·参数级）, for: coder, files: [references/art-canvas.md], bind: always }
   - { id: ui-hud, name: UI·HUD 配方（canvas 标准件）, for: coder, files: [references/ui-hud.md], bind: always }
+  # video-to-game 交接稿（2026-11-27）：参考件→画面真值操典——研片写量化 spec/对照图验收/资产挂参考帧/Blender-only 管线；
+  # 2026-11-27 二期重绑（画面真值线）：找料员（spec 怎么填的第一手操典）与首席程序/界面设计师加入，交接稿开发路线部分已并入方案稿 DevLog
+  - { id: video-to-game, name: 参考件拆解与画面对照操典（video-to-game 交接）, for: scout, files: [references/video-to-game.md], bind: always }
+  - { id: video-to-game, name: 参考件拆解与画面对照操典（video-to-game 交接）, for: planner, files: [references/video-to-game.md], bind: always }
+  - { id: video-to-game, name: 参考件拆解与画面对照操典（video-to-game 交接）, for: coder, files: [references/video-to-game.md], bind: always }
+  - { id: video-to-game, name: 参考件拆解与画面对照操典（video-to-game 交接）, for: artist, files: [references/video-to-game.md], bind: always }
+  - { id: video-to-game, name: 参考件拆解与画面对照操典（video-to-game 交接）, for: toolman, files: [references/video-to-game.md], bind: always }
+  - { id: video-to-game, name: 参考件拆解与画面对照操典（video-to-game 交接）, for: ui, files: [references/video-to-game.md], bind: always }
   # 设计库（design/ 用户存储区·每 md 一篇玩法设计 skill）：scan 整目录自动收录——加文件零配置，任务书附索引按需读
   - { id: design-lib, name: 玩法设计库, for: planner, bind: always, scan: design }
   # 矿源分析配方（给定源项目时的现场抽取格式）+ 类型配方库（genres/ 按玩法类型，索引自选）——配方一元化 2026-11-17

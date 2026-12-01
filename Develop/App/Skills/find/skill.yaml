@@ -1,0 +1,33 @@
+# 技能档案 · find
+id: find
+name: 找入口·本地有没有现成的
+type: tool
+category: 工具与采集
+version: "1.0.0"
+description: 只读。动手之前先问本地有没有现成的——资源库的卡（带就绪判定）、引擎能力、参考档案、雷达登记的 GitHub 线索、经验库总结、取料线候选包，一个问法一次查完。零 AI、确定性、不上网。
+params:
+  - name: need
+    kind: text
+    required: true
+    description: 要什么；短语用顿号隔开
+  - name: kw
+    kind: text
+    required: false
+    description: 线索词，可以给几个
+  - name: max
+    kind: number
+    required: false
+    default: 5
+    description: 每一类最多列几条（最多 20）
+  - name: only-ready
+    kind: flag
+    required: false
+    default: false
+    description: 只列就绪的候选和已验证的卡
+entry:
+  script: scripts/find.mjs
+selftest: --selftest
+source:
+  origin: 无（自研）
+  license: 无（自研）
+location: scripts/find.mjs

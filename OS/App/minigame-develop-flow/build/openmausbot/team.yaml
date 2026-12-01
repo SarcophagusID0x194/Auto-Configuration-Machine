@@ -7,12 +7,13 @@
 # 编制（2026-11-17 扩编）：策划官/首席程序/修正手 三岗入队；美术官待生图路径拍板后入队。
 #   （2026-11-18 v1.0.2：修正手退役，优化策划顶替其编制——返工环升级为「策划裁决制」，见 flow.yaml）
 #   （2026-11-18 v1.0.3：新增需求理解师——产线第一站，用户原话至高，裁决《需求契约》供全岗让位）
+#   （2026-11-26 v1.3.0：新增找料员/预演员——两次策划+找料+预演段，flow.yaml 为真源同步扩编）
 version: 1
 
 teams:
   - name: 小游戏工厂
     brief: |
-      小游戏全自动流水线：原始输入 → 需求理解（契约） → 策划 → 制作 → 整合 → 人工验收 → 发布/返工。
+      小游戏全自动流水线：原始输入 → 需求理解（契约） → 两次策划（五维并行→合对→找料→分专业核对→预演） → 配料 → 策划总案 → 制作 → 整合 → 人工验收 → 发布/返工。
       铁律：文件是唯一真源——产物写进任务书指定的工作目录才算交付，仅回复文字不算。
       发起人原话至高：任务书含《需求契约》时，契约「已释放规则」优先于一切内置默认条款。
       不要向人提问：无人应答，提问即停单。完成即结束回合并附一句交付说明。
@@ -24,12 +25,30 @@ bots:
     model: deepseek/deepseek-official/deepseek-v4-flash   # 唯一活脑（2026-11-17 实测）；派单时 dispatch 仍按白名单即时改选
     approval: full        # 无人值守：不留权限卡
     computer: off         # 岗位只写文件，不用屏幕
+  - name: 找料员
+    title: 找料研究 · 小游戏工厂产线
+    soul: { file: souls/scout.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+  - name: 预演员
+    title: 预演体检 · 小游戏工厂产线
+    soul: { file: souls/premortem.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
   - name: 策划官
     title: 需求策划 · 小游戏工厂产线
     soul: { file: souls/planner.md }
     model: deepseek/deepseek-official/deepseek-v4-flash   # 唯一活脑（2026-11-17 实测）；派单时 dispatch 仍按白名单即时改选
     approval: full        # 无人值守：不留权限卡
     computer: off         # 岗位只写文件，不用屏幕
+  - name: 美术官
+    title: 画面资产 · 小游戏工厂产线
+    soul: { file: souls/artist.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash   # 2026-11-28 补：美术官此前缺团队条目，一直以降级模式（无人格）在跑——021 两轮空白资产的帮凶之一
+    approval: full
+    computer: off
   - name: 首席程序
     title: 玩法开发 · 小游戏工厂产线
     soul: { file: souls/coder.md }
@@ -85,5 +104,11 @@ bots:
     title: 工具资产 · 小游戏工厂产线
     soul: { file: souls/toolman.md }
     model: deepseek/deepseek-official/deepseek-v4-flash
+    approval: full
+    computer: off
+  - name: 界面设计师
+    title: 界面设计 · 小游戏工厂产线
+    soul: { file: souls/ui.md }
+    model: deepseek/deepseek-official/deepseek-v4-flash   # 解剖单/SVG 图纸=结构化输出+读锚图；2026-11-27 界面专项设岗
     approval: full
     computer: off

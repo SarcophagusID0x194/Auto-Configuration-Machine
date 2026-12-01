@@ -16,7 +16,7 @@ description: 管家（OpenMausBot）升级运行手册——用户说「升级�
 | `~/.openmausbot/` | bot 数据（messages/runtime/bursts.db）——**不在任何升级路径，永不动** |
 | `OS/Platform/proxy/` | lifecycle.mjs（stop/ensure）· mcp.mjs（butlerSnapshot）· dispatch.mjs（ensureTeam） |
 | `Develop/Resource/AssetLib/引擎与管家/openmausbot-source/` | 资源档案家：meta.yaml（version/last_checked）+ Source/指针档 |
-| `Develop/Engine/OpenMausBot/DevLog/` | 每次升级一份日期文档 |
+| `Develop/BotEngine/OpenMausBot/DevLog/` | 每次升级一份日期文档 |
 
 ## 第 0 步 · 前置检查（不做这些不动手）
 
@@ -84,7 +84,7 @@ node --input-type=module -e "import{ensureTeam}from'./OS/Platform/proxy/dispatch
 2. `AssetLib/引擎与管家/openmausbot-source/meta.yaml` — version / upgrade.last_checked / 事件记录
 3. 同 item `Source/指针档-原调研档.md` — 版本现状一句
 4. `Develop/1-项目开发/需求/采纳台账.md` — 追加「升级回访」行（含契约结论与坑）
-5. `Develop/Engine/OpenMausBot/DevLog/YYYY-MM-DD-管家升级<版>.md` — 全过程+坑+经验
+5. `Develop/BotEngine/OpenMausBot/DevLog/YYYY-MM-DD-管家升级<版>.md` — 全过程+坑+经验
 6. 记忆 `openmausbot-reference.md`（+MEMORY.md 行）— 版本事实与经验
 
 收尾：`rm -rf /tmp/omb-<v> /tmp/engine.yaml.stash`。

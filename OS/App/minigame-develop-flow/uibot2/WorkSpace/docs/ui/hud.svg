@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="system-ui">
+  <!-- 板载骨架（scene-map 驱动）· 位置为占位网格——界面设计师按解剖单六维重排并补交互态 -->
+  <rect width="1280" height="720" fill="#fbf6ea"/>
+  <g data-id="hud" data-name="纸卡 HUD" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="24" y="24" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="40" y="64" font-size="22" fill="#5a3a28">纸卡 HUD（hud）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="hud-lives" data-name="生命心" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="424" y="24" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="440" y="64" font-size="22" fill="#5a3a28">生命心（hud-lives）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="hud-xp" data-name="经验条" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="824" y="24" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="840" y="64" font-size="22" fill="#5a3a28">经验条（hud-xp）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="hud-wave" data-name="波次·计时" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="24" y="116" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="40" y="156" font-size="22" fill="#5a3a28">波次·计时（hud-wave）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="hud-coins" data-name="金币" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="424" y="116" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="440" y="156" font-size="22" fill="#5a3a28">金币（hud-coins）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="upgrade-panel" data-name="升级面板" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="824" y="116" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="840" y="156" font-size="22" fill="#5a3a28">升级面板（upgrade-panel）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="boss-bar" data-name="册妖血条" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="24" y="208" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="40" y="248" font-size="22" fill="#5a3a28">册妖血条（boss-bar）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="title-card" data-name="标题卡" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="424" y="208" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="440" y="248" font-size="22" fill="#5a3a28">标题卡（title-card）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+  <g data-id="result-card" data-name="结算卡" data-kind="panel" data-parent="hud" data-states="normal" data-action="" data-source="docs/scene-map.json">
+    <rect x="824" y="208" width="360" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="840" y="248" font-size="22" fill="#5a3a28">结算卡（result-card）｜作用：待界面设计师按参考锚图定位</text>
+  </g>
+</svg>

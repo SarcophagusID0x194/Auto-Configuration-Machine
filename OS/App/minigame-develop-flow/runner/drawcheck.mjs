@@ -207,12 +207,12 @@ export async function drawCheck(ws) {
   const chrome = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
   if (!chrome) { res.note = '未验：本机没找到 Chrome/Chromium/Edge（可设环境变量 CHROME_PATH 指定）'; return res; }
   if (typeof WebSocket === 'undefined') { res.note = '未验：Node 没有内置 WebSocket（需 ≥22）'; return res; }
-  const port = 9300 + Math.floor(Math.random() * 600);
-  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-draw-'));
-  const shell = path.join(prof, 'shell.html');
+  /* 常驻测试浏览器（bots/_chrome.mjs · 2026-11-28 事故根治）：无头实例复用，mock-keychain 不弹钥匙串；改 runner 对在跑单无效、下单生效 */
+  const { ensureChrome, closeAllTabs, EYES_PORT, EYES_PROFILE } = await import('../bots/_chrome.mjs');
+  const port = EYES_PORT;
+  const shell = path.join(os.tmpdir(), 'mg-draw-shell.html');
   fs.writeFileSync(shell, '<!doctype html><meta charset="utf-8"><body>');
-  const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check',
-    '--disable-extensions', '--mute-audio', '--allow-file-access-from-files', '--enable-unsafe-swiftshader', '--window-size=640,400', 'about:blank'], { stdio: 'ignore' });
+  await ensureChrome(chrome, port, EYES_PROFILE, ['--headless=new', '--allow-file-access-from-files', '--enable-unsafe-swiftshader', '--window-size=640,400']);
   let page = null;
   try {
     let up = false;
@@ -268,8 +268,7 @@ export async function drawCheck(ws) {
     res.note = '未验：' + String(e.message || e).slice(0, 160);
   } finally {
     try { if (page) page.close(); } catch { /* 已关 */ }
-    try { child.kill('SIGKILL'); } catch { /* 已退 */ }
-    try { fs.rmSync(prof, { recursive: true, force: true }); } catch { /* 临时档删不掉不碍事 */ }
+    try { await closeAllTabs(port); } catch { /* 常驻浏览器留着，本端口 tab 清掉 */ }
   }
   return res;
 }

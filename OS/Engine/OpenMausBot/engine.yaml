@@ -25,7 +25,7 @@ update: |
   月度回访（见采纳台账）。Resource 拉新版并登记版本 → 重拷本工作区（纯本体；
   本 engine.yaml 是我方档案文件、不在上游树——rsync --delete 前先暂存、拷后回放，
   2026-11-17 曾被误删后重建）→ 升级全局 CLI → lifecycle 重拉 → 契约测试 + 冒烟 → 完成。
-  改造过程记录在 Develop/Engine/OpenMausBot/DevLog/（每次修改一份日期文档）。
+  改造过程记录在 Develop/BotEngine/OpenMausBot/DevLog/（每次修改一份日期文档）。
 external_services:              # 可选外部服务——默认全部关闭（自包含无外部依赖要求）
   - { name: Boat 云电脑,   note: 第三方付费，默认关闭 }
   - { name: Composio,     note: 可选连接应用，默认关闭 }

@@ -22,5 +22,6 @@ dev_log: Develop/App/minigame-develop-flow/DevLog/  # 改造记录与补丁（�
 # assetCards 字段已退役（2026-11-20 集中货架删除；甄选走 scanProjectCards 扫 AssetLib 各项目 Cards/）
 skillLibs: Develop/App/Skills | OS/App/minigame-develop-flow/Skills | Develop/Resource/AssetLib/技能库 | Develop/Resource/AssetLib/游戏技能库   # 本地技能库索引源（S1 · 2026-11-19；ROOT 相对 | 分隔）：任务书注入技能索引（SKILL.md 自动提 name+desc，工具卡=点名精修层——00 标准第十二节；运行期只读）
 eyes: measure   # 长眼睛（v1.2.0 · 2026-11-23）：试玩员真开浏览器截帧——off 关 / measure 量数（零 token，默认）/ vision 看图（每单 ≤3 张，花 token）；发起向导可逐单覆盖（写进 run.yaml）
+auto_summary: true   # 自动写总结（2026-11-24 厂长同意）：人工验收一出结论（通过/驳回）就自动派开发总结师写这一单的 总结.md 进经验库（每次花一个 AI 回合，约 1~3 分钟）；写 false 关——「写总结」按钮仍可手动用
 upgrade:
   upstream_watch: []

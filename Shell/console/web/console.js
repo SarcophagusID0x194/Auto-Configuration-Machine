@@ -231,11 +231,11 @@ function renderStage() {
     dockHtml = '<div class="op-bar"><span class="chip ' + cls + '"><span class="cdot"></span>' + esc(label) + '<span class="code">' + esc(curRun.status) + '</span></span>'
       + '<span class="op-runmeta mono">' + esc(curRun.runId) + (curRun.progress ? ' · 进度 ' + esc(curRun.progress) : '') + '</span>'
       + '<div class="bar-btns">'
-        + (curRun.status === 'needs-human' ? '<button type="button" class="btn primary" id="review-btn">🚩 去验收</button>' : '')
+        + (curRun.status === 'needs-human' ? '<button type="button" class="btn primary" id="review-btn">🚩 ' + (isFeed() ? '去拍板' : '去验收') + '</button>' : '')
         + (['running', 'ready', 'needs-human'].includes(curRun.status) ? '<button type="button" class="btn" id="abort-run-btn">终止</button>' : '')
         + '<button type="button" class="btn" data-open="' + esc(curRun.dir) + '">打开目录</button>'
         + (['running', 'ready'].includes(curRun.status) ? '' : '<button type="button" class="btn" id="delete-run-btn">删除</button>')
-        + (summaryRunOk(curRun.status) ? '<button type="button" class="btn" id="summary-run-btn"' + (summaryBusy ? ' disabled' : '') + ' title="开发总结师：先刷新事实单（零 AI），再让 AI 按五节模板写这一单的开发总结，存进经验库的 Run 档案（花一次 AI 回合，约 1~3 分钟）">' + (summaryBusy ? '📝 总结中…' : '📝 写总结') + '</button>' : '')
+        + (summaryRunOk(curRun.status) && !isFeed() ? '<button type="button" class="btn" id="summary-run-btn"' + (summaryBusy ? ' disabled' : '') + ' title="开发总结师：先刷新事实单（零 AI），再让 AI 按五节模板写这一单的开发总结，存进经验库的 Run 档案（花一次 AI 回合，约 1~3 分钟）">' + (summaryBusy ? '📝 总结中…' : '📝 写总结') + '</button>' : '')
       + '</div></div>';
   } else if (vtabs.includes('操作视图') && curView === '操作视图') {
     dockHtml = '<div class="op-bar"><div class="bar-btns"><button type="button" class="btn" id="reset-btn">重制</button><button type="button" class="btn primary" id="convert-btn">转化</button></div></div>';
@@ -310,7 +310,7 @@ function renderStage() {
   const clr = document.getElementById('clear-btn');
   if (clr) clr.onclick = () => clearHistory(clr);
   const rvb = document.getElementById('review-btn');
-  if (rvb) rvb.onclick = () => openPlayground();
+  if (rvb) rvb.onclick = () => (isFeed() ? openFeedGate() : openPlayground());
   const ab = document.getElementById('abort-run-btn');
   if (ab) ab.onclick = () => abortRun(ab);
   const dl = document.getElementById('delete-run-btn');
@@ -1247,6 +1247,10 @@ function renderEngDev() {
    流程型 App（mode:flow）：发起向导 / 全景流程图 / Bot 库 / 结果
    ══════════════════════════════════════════════════════════════════ */
 let FLOW = null, flowKey = '', flowNode = null, flowBot = null, flowTimer = null, flowFetching = false;
+/* 取料流（minigame-feed-flow，2026-11-24）：一条没有游戏可试玩的流程线——人工闸是「过目」不是「调改」。
+   按 App 目录名认（console 里眼下只此一家；再来一家非游戏线，把 isFeed 换成 App 档案里的声明） */
+const FEED_APP = 'minigame-feed-flow';
+const isFeed = () => !!curApp && curApp.dir === FEED_APP;
 const flowDef = () => (FLOWS && FLOWS[curIdx]) || null;
 const fmtKB = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1024).toFixed(1) + ' KB';
 const fmtElapsed = (iso) => { if (!iso) return '—'; const ms = Date.now() - new Date(iso).getTime(); const m = Math.floor(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' 时 ' + (m % 60) + ' 分' : m + ' 分'; };
@@ -1254,9 +1258,23 @@ const fmtElapsed = (iso) => { if (!iso) return '—'; const ms = Date.now() - ne
 /* ── 启动视图：原始输入（参考游戏/画风/自定义提示）+ 偏好弹窗 + bot→引擎绑定（折叠）── */
 let wzImgs = { game: [], art: [], note: [] };   /* 图片暂存 {name,b64}：发起时随请求落 Run 的 refs/ */
 const REF_PH = '可选——玩法参考 / 画风参考 / 基本描述 / 想法 / 约束，一行一项混写：描述文字 / https://网址 / /本地/目录 —— 也可直接粘贴图片';
+/* 取料流的启动页：只有一个题目框（没有玩法模板 / 长眼睛 / 四空）。提交仍走 flow-start——题目落在 refs 的「想法」格 */
+function feedWizard(a) {
+  wzImgs = { proto: [], visual: [], gameplay: [], idea: [] };
+  return '<div class="flow-win wz-panel"><div class="flow-winbody"><div class="panel"><div class="panel-cap"><span>启动 · 题目</span><span class="mono">给个题目 → 找料 → 初评 → 你选名单</span></div>'
+    + '<div class="wz-grid">'
+      + '<div class="p-row titlerow" style="grid-column:1/-1"><span class="p-label">这一单叫什么</span><div class="titlerow-line"><input id="wz-title" type="text" maxlength="24" value="取料"></div></div>'
+    + '</div>'
+    + '<div class="wz-sec">题目 <span class="wz-sec-sub">想找什么、重点看什么——一行一项。已点名的仓库直接写 owner/repo。题目对得上哪几组种子就找哪几组；一组都没对上，按全部种子找</span></div>'
+    + '<div class="wz-blank"><span class="wz-blank-label">题目</span><textarea id="wz-topic" rows="7" placeholder="例：框架选型深读：ECS / 事件与响应式 / GAS 技能系统 / 2D 小引擎 / WebGPU 与 three 生态 / 调试小件"></textarea></div>'
+    + '<div class="actions"><span class="wz-feed-note" title="找料由板载脚本做，不花 token；之后每一步由管家派的岗位做">找料（不花 token）→ 初评 → 你拍板 → 深读 → 提炼 → 你过目 → 存候选包</span>'
+      + '<button type="button" class="btn primary wz-feed-go" id="wz-go">发起并运行</button></div>'
+    + '</div></div></div>';
+}
 function wizardView(a) {
   const flow = flowDef();
   if (!flow) return '<div class="flow-win wz-panel"><div class="flow-winbody"><div class="panel"><div class="panel-cap"><span>发起</span><span class="mono">flow.yaml 缺失</span></div><div class="empty-sm"><b>流程图纸缺失，无法发起</b></div></div></div></div>';
+  if (isFeed()) return feedWizard(a);
   wzImgs = { proto: [], visual: [], gameplay: [], idea: [] };
   /* 填空题（v3 基底+修正模型）：原型=全维基底；画面/玩法/想法=对某一部分的调整 */
   const BLANKS = [
@@ -1332,6 +1350,7 @@ function wireWizard() {
       if (j.inputs.game?.text) setB('proto', j.inputs.game.text);
       if (j.inputs.art?.text) setB('visual', j.inputs.art.text);
       if (j.inputs.note) setB('idea', j.inputs.note);
+      if (isFeed()) setB('topic', (j.inputs.idea && j.inputs.idea.text) || j.inputs.note || '');   /* 取料流：题目回填到题目框 */
       fillImgs('proto', j.inputs.proto?.images || j.inputs.game?.images || []);
       fillImgs('visual', j.inputs.visual?.images || j.inputs.art?.images || []);
       fillImgs('idea', j.inputs.noteImages || []);
@@ -1354,9 +1373,10 @@ function wireWizard() {
   }
   const goLabel = () => (go.dataset.mode === 'restart' ? '重新启动' : '发起并运行');
   go.onclick = () => {
-    const title = (document.getElementById('wz-title').value || '').trim() || '妙想小游戏';
+    const title = (document.getElementById('wz-title').value || '').trim() || (isFeed() ? '取料' : '妙想小游戏');
     /* 填空题五空（v3 基底+修正）：原型/画面/资源/玩法/想法 */
     const refs = Object.fromEntries(WZ_BLANK_KEYS.map((k) => [k, wzCollectBlank(k)]));
+    if (isFeed()) { const t = ((document.getElementById('wz-topic') || {}).value || '').trim(); refs.idea = t ? { text: t, images: [] } : null; }   /* 取料流的题目落在「想法」那一格（refs/idea.md + input.json.idea） */
     go.disabled = true; go.textContent = '发起中…';
     hintbar('正在建 Run（原始输入落 refs/）并派生 runner…');
     fetch('/api/flow-start', { method: 'POST', headers: { 'content-type': 'application/json' },
@@ -1384,7 +1404,7 @@ function wireWizard() {
   const tsBtn = document.getElementById('wz-titlesave');
   if (tsBtn) tsBtn.onclick = () => {
     if (!curRun || curRun.kind !== 'run') return;
-    const title = (document.getElementById('wz-title').value || '').trim() || '妙想小游戏';
+    const title = (document.getElementById('wz-title').value || '').trim() || (isFeed() ? '取料' : '妙想小游戏');
     tsBtn.disabled = true;
     fetch('/api/flow-rename', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ app: curApp.dir, run: curRun.runId, title }) })
@@ -1594,7 +1614,7 @@ function renderFlowCanvas(d) {
     const [sl, sc] = STEP_STATE[st.state] || [st.state || 'pending', 's-pending'];
     const bot = botOf(s.bot);
     const isGate = s.mode === 'human';
-    const cta = isGate && st.state === 'needs-human' ? '<div class="node-gate-cta"><button type="button" class="btn primary btn-sm" data-gate="' + esc(s.id) + '" style="width:100%;justify-content:center">🚩 去验收</button></div>' : '';
+    const cta = isGate && st.state === 'needs-human' ? '<div class="node-gate-cta"><button type="button" class="btn primary btn-sm" data-gate="' + esc(s.id) + '" style="width:100%;justify-content:center">🚩 ' + (isFeed() ? '去拍板' : '去验收') + '</button></div>' : '';
     return '<div class="fnode' + (flowNode === s.id ? ' is-selected' : '') + (isGate && st.state === 'needs-human' ? ' is-gate' : '') + '" data-node="' + esc(s.id) + '" style="left:' + Number(s.x) + 'px;top:' + Number(s.y) + 'px" role="button" tabindex="0">'
       + '<span class="fn-top"><span class="mode-tag' + (isGate ? ' human' : '') + '">' + esc(s.mode) + '</span>'
       + '<span class="fn-state ' + sc + '"><span class="dot"></span>' + sl + '</span></span>'
@@ -1626,7 +1646,7 @@ function renderFlowCanvas(d) {
       renderInsp();
     };
   });
-  body.querySelectorAll('[data-gate]').forEach((el) => { el.onclick = () => openPlayground(); });
+  body.querySelectorAll('[data-gate]').forEach((el) => { el.onclick = () => (isFeed() ? openFeedGate() : openPlayground()); });
   buildEdges(d);   /* 同步绘制（offset 读强制布局）；rAF 在后台页会被节流致连线缺失 */
 }
 /* 画布鼠标拖动平移：按住任意处拖=移动图纸（含节点上起手）；位移>4px 判为拖动并吞掉本次点击，
@@ -1728,22 +1748,171 @@ function renderResultView(d) {
   const fileURL = (name) => '/api/inbox-file?p=' + encodeURIComponent(curRun.dir + '/' + name);
   const disp = (n) => n.replace(/^WorkSpace\//, '');   /* 新布局产物带 WorkSpace/ 前缀：链接用真名，显示剥壳 */
   const acts = (name) => {
-    if (name.endsWith('.html')) return '<a class="btn btn-sm" href="' + fileURL(name) + '" target="_blank" rel="noreferrer">▶ 试玩</a>';
+    if (name.endsWith('.html') && !isFeed()) return '<a class="btn btn-sm" href="' + fileURL(name) + '" target="_blank" rel="noreferrer">▶ 试玩</a>';
     if (name.endsWith('.zip')) return '<a class="btn btn-sm" href="' + fileURL(name) + '&dl=1">下载</a>';
     return '<a class="btn btn-sm" href="' + fileURL(name) + '" target="_blank" rel="noreferrer">查看</a>';
   };
   const list = (d.artifacts || []).filter((x) => !disp(x.name).startsWith('output/build/') && !disp(x.name).startsWith('output/final/'));
   panel.innerHTML = '<div class="panel-cap"><span>产物 · ' + esc(d.state.run_id) + '</span><span class="mono">' + (d.artifacts || []).length + ' 文件</span>'
-    + ((curRun && curRun.runId === d.state.run_id) ? '<button type="button" class="btn btn-sm" onclick="openResources()" title="资源台：打包进游戏的运行时资源 + 资源对象 + 对象表（拾取名字可改）">🗄 资源台</button>' : '') + '</div>'
+    + ((curRun && curRun.runId === d.state.run_id && !isFeed()) ? '<button type="button" class="btn btn-sm" onclick="openResources()" title="资源台：打包进游戏的运行时资源 + 资源对象 + 对象表（拾取名字可改）">🗄 资源台</button>' : '') + '</div>'
     + (list.length ? '<table class="eng-table"><tr><th>文件</th><th>大小</th><th></th></tr>'
       + list.map((x) => '<tr><td class="mono">' + esc(disp(x.name)) + '</td><td class="mono">' + fmtKB(x.bytes) + '</td><td style="text-align:right">' + acts(x.name) + '</td></tr>').join('') + '</table>'
-      : '<div class="empty-sm"><b>尚未产出</b>整线进行到整合打包后，这里出现可试玩的 game.html</div>');
+      : '<div class="empty-sm"><b>尚未产出</b>' + (isFeed() ? '走到最后的「存候选包」，这里出现入库候选包' : '整线进行到整合打包后，这里出现可试玩的 game.html') + '</div>');
   if (rev) {
     rev.innerHTML = (d.reviews || []).length
       ? d.reviews.map((r) => '<div class="rev-row"><span class="chip ' + (r.verdict === 'accept' ? 'c-done' : 'c-failed') + '"><span class="cdot"></span>' + (r.verdict === 'accept' ? '通过' : '驳回') + '</span>'
-        + '<span class="mono">第 ' + r.round + ' 轮</span><span>' + esc(r.reason ? '驳回原因：' + r.reason : '验收通过，发布归档') + '</span><span class="time mono">' + fmtTime(new Date(r.at).getTime()) + '</span></div>').join('')
+        + '<span class="mono">第 ' + r.round + ' 轮</span><span>' + esc(r.reason ? (isFeed() ? '驳回：' : '驳回原因：') + r.reason : (isFeed() ? '通过' : '验收通过，发布归档')) + '</span><span class="time mono">' + fmtTime(new Date(r.at).getTime()) + '</span></div>').join('')
       : '<p class="insp-tip">尚无验收记录。</p>';
   }
+}
+/* ── 取料流的「过目」面板（人工闸）：左·这一道的材料 / 中·内容 / 右·通过 · 驳回 ──
+   取料流没有游戏可试玩，人工闸不走调改台。两道闸口看的都是这里：①选深读名单 ②过目选型结论与卡草稿。
+   材料清单由执行器进闸时写进 WorkSpace/docs/gate.json；验收动作与调改台同一个接口（POST /api/flow-action）。
+   渲染的内容来自外部（仓库简介）与 AI 产出——一律先转义再拼，不把任何原文直接当 HTML。 */
+/* 轻渲染：mdLite 的规则 + 表格（候选单与口味表都是表）+ 四反引号围栏（任务书包模板用） */
+function fgMd(t) {
+  const out = []; let fence = '';
+  let buf = [], rows = [];
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code class="doc-code">$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const flushTable = () => {
+    if (rows.length > 1) {
+      const body = rows.slice(1).filter((c) => !c.every((x) => /^:?-+:?$/.test(x.trim())));
+      out.push('<table><thead><tr>' + rows[0].map((c) => '<th>' + inline(c.trim()) + '</th>').join('') + '</tr></thead><tbody>'
+        + body.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c.trim()) + '</td>').join('') + '</tr>').join('') + '</tbody></table>');
+    } else if (rows.length) out.push(...rows.map((r) => '<div class="doc-p">' + inline(r.join(' | ')) + '</div>'));
+    rows = [];
+  };
+  const line = (l) => {
+    if (!l) { out.push('<div class="doc-gap"></div>'); return; }
+    const h = l.match(/^(#{1,4})\s+(.*)/);
+    if (h) { out.push('<div class="doc-h doc-h' + h[1].length + '">' + inline(h[2]) + '</div>'); return; }
+    if (l.startsWith('- ') || l.startsWith('* ')) { out.push('<div class="doc-li">· ' + inline(l.slice(2)) + '</div>'); return; }
+    const ol = l.match(/^(\d+)[.、)]\s+(.*)/);
+    if (ol) { out.push('<div class="doc-li">' + ol[1] + '. ' + inline(ol[2]) + '</div>'); return; }
+    if (l.startsWith('> ')) { out.push('<div class="doc-quote">' + inline(l.slice(2)) + '</div>'); return; }
+    out.push('<div class="doc-p">' + inline(l) + '</div>');
+  };
+  for (const raw of String(t).split(/\r?\n/)) {
+    const f = raw.trim().match(/^(`{3,}|~{3,})/);
+    if (f) {
+      if (!fence) { flushTable(); fence = f[1]; buf = []; }
+      else if (f[1][0] === fence[0] && f[1].length >= fence.length) { out.push('<pre class="doc-pre">' + esc(buf.join('\n')) + '</pre>'); fence = ''; }
+      else buf.push(raw);
+      continue;
+    }
+    if (fence) { buf.push(raw); continue; }
+    const l = raw.trim();
+    if (/^\|.*\|$/.test(l)) { rows.push(l.slice(1, -1).split('|')); continue; }
+    flushTable();
+    line(l);
+  }
+  flushTable();
+  if (fence) out.push('<pre class="doc-pre">' + esc(buf.join('\n')) + '</pre>');
+  return out.join('');
+}
+let fgStage = null;
+function closeFeedGate() {
+  if (!fgStage) return;
+  const m = fgStage;
+  fgStage = null;
+  m.classList.remove('open');
+  document.removeEventListener('keydown', fgKey, true);
+  setTimeout(() => m.remove(), 170);
+}
+const fgKey = (e) => { if (e.key === 'Escape') closeFeedGate(); };
+function openFeedGate() {
+  closeFeedGate();
+  if (!curRun || curRun.kind !== 'run') return;
+  const m = document.createElement('div');
+  m.className = 'pg-overlay';
+  m.innerHTML = '<div class="pg-panel fg-panel" role="dialog" aria-modal="true" aria-label="取料 · 过目">'
+    + '<div class="pg-head"><div class="modal-tt"><div class="modal-name">🧭 取料 · ' + esc(curRun.runId) + '</div>'
+      + '<div class="modal-sub" id="fg-sub">' + esc(curRun.title || '') + '</div></div>'
+      + '<div class="pg-headacts"><button type="button" class="btn btn-sm" id="fg-reload" title="重新读一遍（执行器可能刚写完）">↻ 刷新</button>'
+      + '<button type="button" class="btn btn-sm" id="fg-exit">✕ 退出</button></div></div>'
+    + '<div class="fg-hint" id="fg-hint" hidden></div>'
+    + '<div class="fg-body">'
+      + '<aside class="fg-files"><div class="insp-k">这一道的材料</div><div id="fg-list" class="fg-list"><p class="insp-tip">读取中…</p></div></aside>'
+      + '<main class="fg-main"><article class="fg-doc" id="fg-doc"><div class="empty-sm"><b>读取中…</b></div></article></main>'
+      + '<aside class="fg-side" id="fg-side"></aside>'
+    + '</div></div>';
+  document.body.appendChild(m);
+  fgStage = m;
+  requestAnimationFrame(() => m.classList.add('open'));
+  document.addEventListener('keydown', fgKey, true);
+  m.querySelector('#fg-exit').onclick = closeFeedGate;
+  m.querySelector('#fg-reload').onclick = () => load(true);
+  const file = (p) => '/api/run-file?app=' + encodeURIComponent(curApp.dir) + '&run=' + encodeURIComponent(curRun.runId) + '&p=' + encodeURIComponent(p);
+  let gate = null, cur = '';
+  const show = async (p) => {
+    cur = p;
+    const doc = m.querySelector('#fg-doc');
+    doc.innerHTML = '<div class="empty-sm"><b>读取中…</b></div>';
+    try {
+      const r = await fetch(file(p), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const t = await r.text();
+      if (cur !== p) return;   /* 已经点了别的文件 */
+      doc.innerHTML = /\.(md|markdown)$/i.test(p) ? fgMd(t) : '<pre class="doc-pre">' + esc(t) + '</pre>';
+      doc.scrollTop = 0;
+      m.querySelectorAll('.fg-file').forEach((b) => { const sz = b.querySelector('.fg-file-size'); if (sz && b.dataset.p === p) sz.textContent = t.length + ' 字'; });
+    } catch (e) { if (cur === p) doc.innerHTML = '<div class="empty-sm"><b>读不到这个文件</b>' + esc(e.message) + '</div>'; }
+  };
+  /* 你的决定：只有这一单停在「你拍板」节点时才出现通过 / 驳回 */
+  const decide = () => {
+    const side = m.querySelector('#fg-side');
+    const live = curRun.status === 'needs-human';
+    m.querySelector('#fg-sub').textContent = (curRun.title || '') + ' · ' + ((gate && gate.title) || '') + (live ? ' · 等你拍板' : ' · 现在不在拍板状态，只能看');
+    if (!live) { side.innerHTML = '<div class="insp-k">你的决定</div><p class="insp-tip">现在不在拍板状态。等这一单走到「你拍板」节点，这里出现通过 / 驳回。</p>'; return; }
+    const one = gate && gate.stage === 1;
+    side.innerHTML = '<div class="insp-k">你的决定</div>'
+      + '<button type="button" class="btn primary" id="fg-accept">' + (one ? '✅ 按这个名单读' : '✅ 通过，存候选包') + '</button>'
+      + '<label class="fg-rej"><span>驳回 · 写一句怎么改</span><textarea id="fg-reason" rows="9" maxlength="4000" placeholder="' + (one ? '例：只读前 5 个；去掉 owner/repo；加上 owner/repo' : '例：结论太浅，没说清 koota 的查询怎么缓存') + '"></textarea>'
+      + '<span class="fg-count mono"><i id="fg-n">0</i>/4000</span></label>'
+      + '<button type="button" class="btn" id="fg-reject">🔁 驳回</button>'
+      + (one ? '<p class="insp-tip">驳回后选料员按你的话重出名单，再请你拍板。</p>' : '<p class="insp-tip">不满意就驳回重提炼。深读完了想换名单：驳回并以「重选名单：…」开头，回到第①道。</p>');
+    const ta = side.querySelector('#fg-reason');
+    ta.oninput = () => { side.querySelector('#fg-n').textContent = String(ta.value.length); };
+    const send = (action, reason, btn) => {
+      btn.disabled = true;
+      hintbar(action === 'accept' ? '已通过——接着往下走…' : '已驳回——重做中…');
+      fetch('/api/flow-action', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: curApp.dir, run: curRun.runId, action, reason }) })
+        .then((x) => x.json()).then((j) => {
+          if (!j.ok) { btn.disabled = false; hintbar('提交失败：' + j.error); return; }
+          closeFeedGate(); flowKey = ''; refreshRuns(); setFlowPoll();
+        }).catch((e) => { btn.disabled = false; hintbar('提交失败：' + e.message); });
+    };
+    side.querySelector('#fg-accept').onclick = (e) => send('accept', '', e.currentTarget);
+    side.querySelector('#fg-reject').onclick = (e) => {
+      const why = ta.value.trim();
+      if (!why) { ta.focus(); hintbar('驳回要写一句怎么改——这是重做的唯一依据'); return; }
+      send('reject', why, e.currentTarget);
+    };
+  };
+  const load = async (keep) => {
+    const list = m.querySelector('#fg-list'), doc = m.querySelector('#fg-doc');
+    try {
+      const r = await fetch(file('WorkSpace/docs/gate.json'), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      gate = await r.json();
+    } catch {
+      gate = null;
+      list.innerHTML = '<p class="insp-tip">还没有过目清单——执行器走到「你拍板」节点时才写。</p>';
+      doc.innerHTML = '<div class="empty-sm"><b>还没到拍板的时候</b></div>';
+      decide();
+      return;
+    }
+    const hint = m.querySelector('#fg-hint');
+    hint.hidden = !gate.hint; hint.textContent = gate.hint || '';
+    const files = gate.files || [];
+    const first = keep && files.some((f) => f.path === cur) ? cur : (files[0] || {}).path;
+    list.innerHTML = files.length ? files.map((f) => '<button type="button" class="fg-file' + (f.path === first ? ' is-on' : '') + '" data-p="' + esc(f.path) + '"><span>' + esc(f.label) + '</span><span class="fg-file-size mono"></span></button>').join('')
+      : '<p class="insp-tip">这一道还没有材料。</p>';
+    list.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { list.querySelectorAll('.fg-file').forEach((x) => x.classList.remove('is-on')); b.classList.add('is-on'); show(b.dataset.p); }; });
+    if (first) show(first);
+    decide();
+  };
+  load(false);
 }
 /* ── 人工验收 = 调改台（2026-11-20 厂长拍板：验收闸直开调改台，试玩走独立窗口，验收弹窗/打包报告退役）── */
 let pgStage = null;
@@ -1766,11 +1935,11 @@ function openPlayground() {
   m.innerHTML = '<div class="pg-panel" role="dialog" aria-modal="true" aria-label="调改台">'
     + '<div class="pg-head">'
       + '<div class="modal-tt"><div class="modal-name">🎛 调改台 · ' + esc(curRun.runId) + '</div>'
-        + '<div class="modal-sub">' + esc(curRun.title || '') + ' · 验收即调改：场景树直改即时生效 · 聊天下单 AI 改并重打包</div></div>'
+        + '<div class="modal-sub">' + esc(curRun.title || '') + ' · 验收即调改：对 AI 说一句，它复述一句、你点「改」才动文件，不满意可撤销</div></div>'
       + '<div class="pg-headacts">'
         + '<select id="pg-cp" class="pg-cpsel" title="回滚点（每次修改前自动存档）"><option value="">回滚点…</option></select>'
         + '<button type="button" class="btn btn-sm" id="pg-summary" title="开发总结师（v1.2.0）：先自动刷新事实单（零 AI），再让 AI 按五节模板写这一单的开发总结，存进 Develop/Experience/minigame-develop-flow/<Run>/总结.md">📝 写总结</button>'
-        + '<button type="button" class="btn btn-sm" id="pg-res" title="资源台：这一局游戏打包进去的运行时资源 + 游戏里的对象表（拾取名字可改）">🗄 资源台</button>'
+        + '<button type="button" class="btn btn-sm" id="pg-res" title="资源审定台：逐件看资源对象（A 参考 / B 当前），对 AI 说怎么改；也能看打包进去的运行时资源和对象表">🗄 资源台</button>'
         + '<button type="button" class="btn btn-sm" id="pg-play" title="独立窗口沉浸试玩，关掉即回">🎮 试玩</button>'
         + '<button type="button" class="btn btn-sm primary" id="pg-accept">✅ 验收通过</button>'
         + '<button type="button" class="btn btn-sm" id="pg-reject">🔁 驳回</button>'
@@ -1778,12 +1947,7 @@ function openPlayground() {
       + '</div>'
     + '</div>'
     + '<div class="pg-body">'
-      + '<div class="pg-chat">'
-        + '<div id="pg-msgs" class="pg-msgs"></div>'
-        + '<div id="pg-chips" class="pg-chips"></div>'
-        + '<div class="pg-inputrow"><textarea id="pg-input" rows="2" placeholder="对 AI 说怎么改…（选中的元素会随消息附带）"></textarea>'
-          + '<button type="button" class="btn primary" id="pg-send">发送</button></div>'
-      + '</div>'
+      + '<div class="pg-chat">' + aiBoxHtml({ ids: { msgs: 'pg-msgs', input: 'pg-input', send: 'pg-send' }, ph: '说想怎么改…', extra: '<div id="pg-chips" class="pg-chips"></div>' }) + '</div>'   /* AI 栏（aibox）：说一句 → 一句话确认 → 可撤销 */
       + '<div class="pg-game">'
         + '<div class="pg-toolbar">'
           + '<button type="button" class="btn btn-sm" id="pg-pause" title="停掉 gameloop（画面定格，方便编辑找问题）">⏸ 暂停</button>'
@@ -1792,8 +1956,8 @@ function openPlayground() {
           + '<span class="pg-hookdot" id="pg-hookstate" title="连接中…"></span>'
         + '</div>'
         + '<iframe id="pg-frame" class="pg-frame" src="about:blank" title="game 运行"></iframe>'
-        + '<div class="pg-ledger"><div class="insp-k">📋 改动账<span class="pg-ledger-hint">未保存热改在开工确认时统一询问</span></div><div id="pg-ledlist" class="pg-ledlist"></div></div>'
-        + '<div class="pg-ledger" id="pg-objs" style="display:none"><div class="insp-k">🗂 资源对象<span class="pg-ledger-hint">点一件=选中，发消息时附它的档案 · 三级链：参考 › 改进 › 代码生成</span><button type="button" class="linklike" id="pg-stash-all" style="margin-left:auto" title="把全部资源对象拷进经验库的回存候选（经验库/<Run>/回存候选/）——只是候选包，还没入库；入库另走资源库的 [入库处理]">📦 全部存回候选</button></div><div id="pg-objlist" class="pg-objlist"></div></div>'
+        + '<div class="pg-ledger"><div class="insp-k">📋 改动账<span class="pg-ledger-hint">每次让 AI 改完记一行</span></div><div id="pg-ledlist" class="pg-ledlist"></div></div>'
+        + '<div class="pg-ledger" id="pg-objs" style="display:none"><div class="insp-k">🗂 资源对象<span class="pg-ledger-hint">点一件=选中，发消息时附它的档案 · 三级链：参考 › 改进 › 代码生成</span><button type="button" class="linklike" id="pg-stash-all" style="margin-left:auto" title="把全部资源对象拷进经验库的回存候选（经验库/<Run>/回存候选/）——只是留痕；归档发布时自动入资源库（candidate、不覆盖）">📦 全部存回候选</button></div><div id="pg-objlist" class="pg-objlist"></div></div>'
       + '</div>'
 
     + '</div>'
@@ -1808,8 +1972,15 @@ function openPlayground() {
    ① 运行时资源：打包进游戏的每一份资源（路径 / 类型 / 体积 / 进包方式）——这才是玩家真正加载到的东西；
       2026-11-23 实录：清单贴图从未进包，画面一直是素纸兜底，就是因为没人看这张账。
    ② 资源对象：WorkSpace/assets/<对象名>/ 的三级链（参考 › 改进 › 代码生成；当前生效哪一级、取自哪张卡）。
+      2026-11-24 改成「资源审定台」（rsBench）：照 LookDev 物品审核页的骨架——左清单 / 中 A·B 对比 / 右 AI 对话直接改。
    ③ 对象表：游戏里「这一类」的对象 + 各辅助系统的链接（拾取名字可改、可否拾取、对应资源对象 / 素材卡）。
    数据全走接口：/api/playground-resources · /api/playground-resthumb · /api/playground-assets · /api/playground-ext ── */
+/* 服务端能力（老进程=没有这些字段）：frameAuto=理解单认「自动附的画面只当现状看」（2026-11-24 起有）——没有就不自动附画面。
+   同一版起回滚点才整目录存档：老进程上「撤销」还原不了资源对象脚本和 src/ 里的其它文件，所以 aibox 撤销前按这个标记提醒 */
+let PGCAP = null;
+const pgCap = () => PGCAP || (PGCAP = fetch('/api/playground-history?app=' + encodeURIComponent(curApp.dir) + '&run=' + encodeURIComponent(curRun.runId)).then((x) => x.json())
+  .then((j) => (PGCAP = { frameAuto: !!(j && j.fa === 1) })).catch(() => (PGCAP = { frameAuto: false })));
+let pgIntent = null;   /* 带进调改台的意图（资源审定台点「在游戏里定位 / 让游戏用上」时设）：{asset: 对象名, mode: 'locate'|'wire'} */
 let rsStage = null;
 function closeResources() {
   if (!rsStage) return;
@@ -1869,15 +2040,8 @@ function openResources() {
       if (!j.ok) throw new Error(j.error);
       const os = j.objects || [];
       if (!os.length) { body.classList.remove('wb'); body.innerHTML = '<p class="insp-tip">这一局没有资源对象文件夹。老 Run 的散件资源在「运行时资源」里看。</p>'; return; }
-      body.innerHTML = '<div class="rs-wb">'   /* 四栏：左 清单｜中 渲染｜右 用料｜最右 AI */
-        + '<aside class="wb-col wb-list" id="wb-list"></aside>'
-        + '<section class="wb-col wb-view"><div class="wb-view-h" id="wb-vh"></div><div class="wb-stage" id="wb-stage"><img id="wb-img" alt="" hidden><div class="wb-err" id="wb-err" hidden></div></div></section>'
-        + '<section class="wb-col wb-mat"><div class="wb-sec-h">用料账</div><div class="wb-mat-body" id="wb-mat"></div>'
-        + '<div class="wb-viewer" id="wb-viewer" hidden><div class="wb-viewer-h"><span class="mono" id="wb-vp"></span><button type="button" class="linklike" id="wb-vx">✕</button></div><div id="wb-vc"></div></div></section>'
-        + '<section class="wb-col wb-ai"><div class="wb-sec-h">AI 改这件<b id="wb-ai-obj"></b></div><div class="pg-msgs wb-msgs" id="wb-msgs"></div>'
-        + '<div class="pg-inputrow"><textarea id="wb-input" rows="2" placeholder="说怎么改这件（⌘/Ctrl+Enter 发送）· AI 先出理解单，你确认后才动文件"></textarea><button type="button" class="btn primary" id="wb-send">发送</button></div></section>'
-        + '</div>';
-      rsWorkbench(body.querySelector('.rs-wb'), env, os, !!j.v2);   /* v2=后端已支持资源对象修改单（控制台重启后才有） */
+      body.innerHTML = RS_BENCH_HTML;   /* 资源审定台三栏（2026-11-24）：左 清单｜中 A·B 对比 + 档案 + 参数｜右 AI */
+      rsBench(body.querySelector('.rs-wb'), env, os, !!j.v2);   /* v2=后端已支持资源对象修改单（老进程没有这个字段=AI 栏先不给发） */
     },
     async kinds(body) {
       const j = await get('/api/playground-ext');
@@ -1905,7 +2069,8 @@ function openResources() {
     },
   };
   const render = async () => {
-    $('rs-tabs').innerHTML = TABS.map(([id, nm]) => '<button type="button" class="rs-tab' + (id === cur ? ' on' : '') + '" data-t="' + id + '">' + nm + '</button>').join('');
+    $('rs-tabs').innerHTML = TABS.map(([id, nm]) => '<button type="button" class="rs-tab' + (id === cur ? ' on' : '') + '" data-t="' + id + '">' + nm + '</button>').join('')
+      + '<span class="rs-runsum"' + (cur === 'objs' ? '' : ' hidden') + '></span>';   /* 右边常驻本单概况（资源审定台页签才显示）：几件、几件过、几件待修 */
     $('rs-tabs').querySelectorAll('.rs-tab').forEach((b) => { b.onclick = () => { cur = b.dataset.t; render(); }; });
     $('rs-body').dispatchEvent(new CustomEvent('rs-close'));   /* 旧工作台收尾（停掉后台检查、销毁小窗口） */
     $('rs-body').classList.toggle('wb', cur === 'objs');
@@ -1917,15 +2082,16 @@ function openResources() {
   render();
 }
 
-/* ══ 资源对象工作台（v1.2.2 · 2026-11-23 厂长定调）：资源台「资源对象」页签 = 四栏
-   左 成型物品（按类分组）｜中 渲染效果（资源台自己按统一约定画 / 嵌自带预览页）｜右 用料账（档案要点 + 各级文件，点开看内容）｜最右 AI（调改台同一条确认环，选中哪件就带哪件的档案）。
-   不加后端接口：对象清单走 /api/playground-assets，文件内容走 /api/run-file，截帧走 /api/playground-frame，理解单/改单走调改台同两个端点。
-   中间窗口和左栏缩略图共用一个「画图壳」（独立小窗口里加载一件对象）——判据与产线的对象入口闸一致：空参数调用 draw，三种摆位 × 两个时刻 × 白底黑底，取最看得清的一种 ── */
+/* ══ 资源对象工作台的公共件（v1.2.2 · 2026-11-23 立；2026-11-24 工作台本体换成三栏的资源审定台 rsBench，见文件后段）
+   这一段留的是两处都要用的：三种摆位 + 画图壳（RS_SHELL）+ 开窗（rsShell）+ 预览页内联（rsInlinePage）+ 分组与文件判定 ── */
 const RS_POSES = [{ w: 320, h: 320, sc: 2 }, { w: 320, h: 320, sc: 1 }, { w: 640, h: 360, sc: 1, full: 1 }];
-const RS_SHELL = '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}</style><canvas id="c"></canvas><script>'
+/* 画图壳（v2 · 2026-11-24 资源审定台）：小窗口里加载一件对象。在 v1（探针：空参数 draw × 三种摆位 × 两个时刻 × 白底黑底）之上加四样——
+   ① 视角：滚轮缩放、拖动平移（宿主发 set/play 带 zoom/px/py）；② 时刻：宿主定死 t（拖时刻杆）或按 acc 自己走；③ 参数直调：draw 的第 5 个参数 s 带 {key:值}；
+   ④ 回报参数表：第一帧带 M.params（对象入口约定的可选延伸），宿主据此画「参数 · 直接调」。暂停且没改动时不重画（省电）。 */
+const RS_SHELL = '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}</style><canvas id="c"></canvas><script>'
   + '(function () {'
   + 'var Q = JSON.parse(window.name || "{}"), cv = document.getElementById("c"), x = cv.getContext("2d");'
-  + 'var M = null, pose = null, st = { bg: "#efe0c2", zoom: 1, paused: false }, raf = 0, last = 0, acc = 0, dead = false, live = false;'
+  + 'var M = null, pose = null, st = { bg: "#efe0c2", zoom: 1, px: 0, py: 0, paused: false, t: -1, params: {} }, raf = 0, last = 0, acc = 0, dead = false, live = false, dirty = true;'
   + 'var POSES = ' + JSON.stringify(RS_POSES) + ';'
   + 'var send = function (o) { parent.postMessage(Object.assign({ rs: 1, id: Q.id }, o), "*"); };'
   + 'function load(file, cb) { fetch(file, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("读不到脚本（HTTP " + r.status + "）"); return r.text(); })'
@@ -1933,7 +2099,7 @@ const RS_SHELL = '<!doctype html><meta charset="utf-8"><style>html,body{margin:0
   + '.catch(function (e) { cb(String(e && e.message || e)); }); }'
   + 'function body(p, t, W, H, g) { g.save();'
   + 'if (p.full) { g.translate(W / 2, H / 2); g.scale(W / 640, H / 360); g.translate(-320, -180); } else { var k = p.sc * Math.min(W, H) / 320; g.translate(W / 2, H * 0.6); g.scale(k, k); }'
-  + 'M.draw(g, 0, 0, t, {}); g.restore(); }'
+  + 'M.draw(g, 0, 0, t, st.params || {}); g.restore(); }'
   + 'function paint(p, t, bg, W, H, g) { if (!g) { var c = document.createElement("canvas"); c.width = W; c.height = H; g = c.getContext("2d"); }'
   + 'g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = bg; g.fillRect(0, 0, W, H); body(p, t, W, H, g); return g.canvas; }'
   + 'function ink(c, bg) { var d; try { d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; } catch (e) { return 0; }'
@@ -1947,22 +2113,32 @@ const RS_SHELL = '<!doctype html><meta charset="utf-8"><style>html,body{margin:0
   + 'var ok = !!best && best.ink >= 0.5, thumb = "";'
   + 'if (best) { try { thumb = paint(best.pose, 0.13, "#efe0c2", 128, 128).toDataURL("image/png"); } catch (y) { /* 截不了图不碍事 */ } }'
   + 'send({ kind: "probed", ok: ok, ink: best ? Math.round(best.ink * 100) / 100 : 0, err: ok ? "" : (first || "空参数调用没画出东西"), pose: best ? best.pose : null, thumb: thumb }); }); }'
-  + 'function frame(now) { raf = 0; if (!M || !pose || dead) return; if (!last) last = now; var dt = Math.min(0.1, (now - last) / 1000); last = now; if (!st.paused) acc += dt;'
+  + 'function frame(now) { raf = 0; if (!M || !pose || dead) return; if (!last) last = now; var dt = Math.min(0.1, (now - last) / 1000); last = now;'
+  + 'if (!st.paused && st.t < 0) acc += dt; else if (!dirty) { raf = requestAnimationFrame(frame); return; }'
+  + 'var tt = st.t >= 0 ? st.t : 0.13 + acc;'
   + 'var W = Math.max(1, Math.round(cv.clientWidth * (window.devicePixelRatio || 1))), H = Math.max(1, Math.round(cv.clientHeight * (window.devicePixelRatio || 1)));'
   + 'if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }'
   + 'try { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = st.bg; x.fillRect(0, 0, W, H); x.save();'
-  + 'if (st.zoom !== 1) { x.translate(W / 2, H / 2); x.scale(st.zoom, st.zoom); x.translate(-W / 2, -H / 2); }'
-  + 'body(pose, 0.13 + acc, W, H, x); x.restore(); } catch (y) { dead = true; return send({ kind: "failed", err: String(y && y.message || y) }); }'
-  + 'if (!live) { live = true; send({ kind: "live" }); }'
+  + 'x.translate(W / 2 + st.px, H / 2 + st.py); x.scale(st.zoom, st.zoom); x.translate(-W / 2, -H / 2);'
+  + 'body(pose, tt, W, H, x); x.restore(); } catch (y) { dead = true; return send({ kind: "failed", err: String(y && y.message || y) }); }'
+  + 'dirty = false;'
+  + 'if (!live) { live = true; send({ kind: "live", params: M && Array.isArray(M.params) ? M.params : null }); }'
   + 'raf = requestAnimationFrame(frame); }'
   + 'function run() { if (!raf && !dead) { last = 0; raf = requestAnimationFrame(frame); } }'
+  + 'function view() { dirty = true; run(); }'
+  + 'cv.addEventListener("wheel", function (e) { e.preventDefault(); st.zoom = Math.min(8, Math.max(0.5, st.zoom * (e.deltaY < 0 ? 1.12 : 0.89))); view(); send({ kind: "view", zoom: st.zoom }); }, { passive: false });'
+  + 'var drag = false, sx = 0, sy = 0, ox = 0, oy = 0;'
+  + 'cv.addEventListener("pointerdown", function (e) { drag = true; sx = e.clientX; sy = e.clientY; ox = st.px; oy = st.py; cv.setPointerCapture(e.pointerId); });'
+  + 'cv.addEventListener("pointermove", function (e) { if (!drag) return; st.px = ox + e.clientX - sx; st.py = oy + e.clientY - sy; view(); });'
+  + 'cv.addEventListener("pointerup", function () { drag = false; }); cv.addEventListener("pointercancel", function () { drag = false; });'
   + 'window.addEventListener("message", function (e) { if (!e.data || e.data.rs !== 1) return; var d = e.data;'
   + 'if (d.cmd === "probe") probe();'
-  + 'else if (d.cmd === "play") { pose = d.pose; st.bg = d.bg || st.bg; st.zoom = d.zoom || 1; st.paused = !!d.paused; acc = 0; dead = false; live = false;'
+  + 'else if (d.cmd === "play") { pose = d.pose; st.bg = d.bg || st.bg; st.zoom = d.zoom || 1; st.px = d.px || 0; st.py = d.py || 0; st.paused = !!d.paused; st.t = (d.t != null ? d.t : -1); st.params = d.params || {}; acc = 0; dead = false; live = false; dirty = true;'
   + 'load(Q.base + "&p=" + encodeURIComponent("WorkSpace/" + Q.file), function (err) { if (err) { dead = true; return send({ kind: "failed", err: err }); } run(); }); }'
-  + 'else if (d.cmd === "set") { if (d.bg) st.bg = d.bg; if (d.zoom) st.zoom = d.zoom; if (d.paused != null) st.paused = d.paused; run(); }'
+  + 'else if (d.cmd === "set") { if (d.bg) st.bg = d.bg; if (d.zoom != null) st.zoom = d.zoom; if (d.px != null) st.px = d.px; if (d.py != null) st.py = d.py;'
+  + 'if (d.paused != null) st.paused = d.paused; if (d.t != null) st.t = d.t; if (d.params) st.params = d.params; view(); }'
   + 'else if (d.cmd === "snap") { try { send({ kind: "snap", png: cv.toDataURL("image/png") }); } catch (y) { send({ kind: "snap", png: "" }); } } });'
-  + 'window.addEventListener("resize", run);'
+  + 'window.addEventListener("resize", view);'
   + 'send({ kind: "ready" });'
   + '})();</script>';
 
@@ -1985,12 +2161,17 @@ rsShell.seq = 0;
 
 /* 把一页 HTML 里引用的本地脚本/样式内联进来（外链不动）——预览页靠相对路径找上级目录的库，这里没有目录级地址，只能内联后喂给小窗口 */
 async function rsInlinePage(env, rel, depth) {
-  const txt = await (await fetch(env.rf(rel), { cache: 'no-store' })).text();
+  const res = await fetch(env.rf(rel), { cache: 'no-store' });
+  if (!res.ok) throw new Error('读不到 ' + rel + '（HTTP ' + res.status + '）');   /* 404 的正文是「404」三个字，不报错会被当成一张空白的网页 */
+  let txt = await res.text();
   if ((depth || 0) > 2) return txt;
   const base = 'http://x/' + rel;
   const local = (u) => decodeURIComponent(new URL(u, base).pathname.slice(1));
   const grab = async (u) => (await fetch(env.rf(local(u)), { cache: 'no-store' })).text();
   const sub = async (s, re, fn) => { const ms = [...s.matchAll(re)]; const rs = await Promise.all(ms.map((m) => fn(...m).catch(() => m[0]))); return s.replace(re, () => rs.shift()); };
+  /* 埋一个脚本报错收集器（2026-11-24）：017 实录——预览页第 30 行就抛错、页面从此空着，原先只会被判成「空白」，看不到为什么 */
+  const spy = '<script>window.__rsErrs=[];window.addEventListener("error",function(e){window.__rsErrs.push(String((e&&e.message)||e))});</script>\n';
+  txt = /^\s*<!doctype[^>]*>/i.test(txt) ? txt.replace(/^(\s*<!doctype[^>]*>)/i, '$1' + spy) : spy + txt;   /* 接在 doctype 后面——放到前面会把页面带进怪异模式 */
   let out = await sub(txt, /<script\b[^>]*?\ssrc="([^"]+)"[^>]*>\s*<\/script>/gi, async (m, src) => /^(https?:)?\/\/|^data:/.test(src) ? m : '<script>\n' + (await grab(src)).replace(/<\/script>/gi, '<\\/script>') + '\n</script>');
   out = await sub(out, /<link\b[^>]*?\shref="([^"]+)"[^>]*>/gi, async (m, href) => /^(https?:)?\/\/|^data:/.test(href) ? m : '<style>\n' + (await grab(href)) + '\n</style>');
   out = await sub(out, /(<img\b[^>]*?\ssrc=")([^"]+)(")/gi, async (m, a, src, c) => /^(https?:)?\/\/|^data:/.test(src) ? m : a + env.rf(local(src)) + c);
@@ -2011,91 +2192,418 @@ const rsIsImg = (o) => /\.(png|jpe?g|webp|gif)$/i.test(o.active || '');
 const rsIsCode = (o) => /\.(js|mjs)$/i.test(o.active || '');
 const rsFile = (o) => 'assets/' + o.name + '/' + (o.active || '');   /* 生效文件相对 WorkSpace（接口给的是相对对象夹） */
 
-/* ── 工作台本体：root=.rs-wb（四栏骨架已由页签渲染放好）；objs=接口返回的资源对象数组；WB=跨页签切换保留的状态 ── */
-function rsWorkbench(root, env, objs, canEdit) {
-  const WB = env.WB || (env.WB = { probes: {}, sel: null, auto: true, mode: 'draw', view: { bg: '#efe0c2', zoom: 1, paused: false } });
-  WB.objs = objs;
-  if (!WB.sel || !objs.some((o) => o.name === WB.sel)) WB.sel = (objs.find((o) => WB.probes[o.name] && WB.probes[o.name].ok) || objs[0] || {}).name || null;
-  const q = (id) => root.querySelector('#' + id);
-  const list = q('wb-list'), vh = q('wb-vh'), stage = q('wb-stage'), stageImg = q('wb-img'), errEl = q('wb-err'), mat = q('wb-mat'), viewer = q('wb-viewer'), vp = q('wb-vp'), vc = q('wb-vc');
-  const cur = () => objs.find((o) => o.name === WB.sel) || null;
-  let viewShell = null, pageFrame = null, pendShow = 0, chat = null, viewLive = null;
-  /* 中间窗口画好第一帧（最多等 4 秒）——改完重画后要等它才截得到「改后」 */
-  const viewReady = () => Promise.race([viewLive || Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]);
 
-  /* 左栏 */
-  const item = (o) => {
-    const p = WB.probes[o.name] || {}, m = o.meta || {};
-    const bad = p.ok === false, thumb = p.thumb || (o.thumbs && o.thumbs.out) || '';
-    return '<div class="wb-item' + (WB.sel === o.name ? ' on' : '') + (bad ? ' bad' : '') + '" data-name="' + esc(o.name) + '" title="' + esc(o.name + (p.err ? ' · ' + p.err : '')) + '">'
-      + (thumb ? '<img alt="" src="' + thumb + '">' : '<span class="wb-noimg">' + (bad ? '✗' : '') + '</span>')
-      + '<div><b>' + esc(m.name || o.name) + '</b><span>' + esc([m.entry, m.source, m.active ? '用 ' + m.active + ' 级' : ''].filter(Boolean).join(' · ')) + '</span></div></div>';
+/* ══ AI 栏（2026-11-24 厂长定调「内置 AI 框交互要更简洁明了」；小样=Develop/1-项目开发/游戏素材化/界面小样/2026-11-24-AI对话框-简化小样.svg）
+   调改台（wirePlayground）与资源审定台（rsBench）共用一套：说一句 → 一句话确认（一个「改」键）→ 可撤销。
+   - 原先四步（理解卡 → 选项大卡 → 开工闸 →「保存热改？」）收成一张确认条；场景树面板退役后再没有「未保存热改」，那一问早就没内容可问；
+   - AI 拿不准（没有确定性选项）才在句子里出一个行内下拉，点一下选定；选的是方向就带着选择再理解一轮；
+   - 「免确认」开着=说完直接改，靠「撤销」兜底；撤销=回滚点（/api/playground-rollback），改前存档由服务端在改单里做；
+   - 进度只占输入框上方一行；回车=换行、不设发送快捷键，只有点「发送」按钮才发出去（2026-11-27 厂长：一句话里常要写多条意见；多行=多条意见一次确认）；
+   - 接口照旧：/api/playground-understand（只读理解）· /api/playground-chat（真改）· /api/playground-rollback（撤销）。
+   宿主给的东西（宿主自己带 app/run）：
+     root          AI 栏根元素（aiBoxHtml 画的）
+     post(ep,body) 发接口 → Promise<回执 json>
+     ctx()         调试台实况（选中 / 场景 / 改动账）——进任务书
+     notes()       随单的标注（发了就清）
+     frame()       → Promise<画面|null> 随消息附上的画面 {path,w,h,texts,blank,png,auto}；auto=自动附的（服务端只当现状看，不借此评画面）
+     frameSent(fr) 这张画面已随理解单发出
+     shot()        → Promise<png dataURL|null>「改前 / 改后」对照图（宿主定截哪；截不到就没有「看对照」）
+     onDone(j,m)   改单收尾（j=接口回执）——宿主刷新画面与清单
+     afterUndo(r)  撤销收尾
+     canEdit()     返回一句「为什么现在不能发」（falsy=能发） ── */
+const aiBoxHtml = (o) => {
+  const id = (k) => (o.ids && o.ids[k] ? ' id="' + o.ids[k] + '"' : '');
+  return '<div class="ab">'
+    + '<div class="ab-head"><b>AI 调整</b><label class="ab-free" title="开着：说完直接改，不出确认条——改错了点结果卡上的「撤销」"><input type="checkbox" data-free>免确认</label></div>'
+    + '<div class="ab-target"' + (o.target === false ? ' hidden' : '') + ' data-target></div>'
+    + '<div class="ab-msgs"' + id('msgs') + ' data-msgs></div>'
+    + (o.extra || '')
+    + '<div class="ab-status" data-status><i class="ab-dot"></i><span>就绪</span><em>↑ 发送</em></div>'
+    + '<div class="ab-inputrow"><textarea rows="1"' + id('input') + ' data-input placeholder="' + esc(o.ph || '说想怎么改…') + '" title="回车换行 · 写完点右边的按钮发送"></textarea>'
+    + '<button type="button" class="btn primary"' + id('send') + ' data-send title="发送">↑</button></div>'
+    + '</div>';
+};
+const AI_FREE_KEY = 'pg.aibox.free';   /* 「免确认」记在浏览器本地 */
+/* 随消息附上的画面——发给服务端只带「文件路径+尺寸+界面文字」（白名单）。
+   2026-11-27 实录：整帧对象里带着截图的 base64（三维纸艺一帧约 2MB）一起发出去，而理解单请求体上限 256KB——
+   带画面的每句话都超限，页面只看到「没听懂——Failed to fetch」。服务端只用路径读图，base64 留在页面里 */
+const frOut = (f) => (f ? { path: f.path, w: f.w, h: f.h, texts: f.texts, blank: f.blank, auto: !!f.auto } : undefined);
+function aibox(host) {
+  const root = host.root;
+  const msgs = root.querySelector('[data-msgs]'), ta = root.querySelector('[data-input]'), btn = root.querySelector('[data-send]');
+  const stEl = root.querySelector('[data-status]'), tgEl = root.querySelector('[data-target]'), freeEl = root.querySelector('[data-free]');
+  const H = host.history || (host.history = []);
+  const block = host.canEdit ? (host.canEdit() || '') : '';   /* 老进程 / 条件不满足：这一栏先不给发（一句原因） */
+  let busy = false, live = 0, free = false;   /* live=还在等回执的确认条序号（旧条上的按钮作废） */
+  try { free = localStorage.getItem(AI_FREE_KEY) === '1'; } catch { /* 隐私模式读不到=关 */ }
+
+  const say = (role, text, cls) => {
+    const row = document.createElement('div');
+    row.className = 'ab-msg ' + role + (cls ? ' ' + cls : '');
+    row.innerHTML = (role === 'ai' ? '<b>AI</b>' : '') + '<span>' + esc(String(text == null ? '' : text)).replace(/\n/g, '<br>') + '</span>';
+    msgs.appendChild(row); msgs.scrollTop = msgs.scrollHeight;
+    return row;
+  };
+  const status = (label) => { stEl.classList.remove('fail'); stEl.classList.toggle('busy', !!label); stEl.querySelector('span').textContent = label || '就绪'; };
+  const statusFail = (label) => { stEl.classList.remove('busy'); stEl.classList.add('fail'); stEl.querySelector('span').textContent = label || '通道故障'; };   /* 底层 AI 通道故障：红灯，保持到下一次发送 */
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; };
+  const card = (cls, html) => { const c = document.createElement('div'); c.className = 'ab-card ' + cls; c.innerHTML = html; msgs.appendChild(c); msgs.scrollTop = msgs.scrollHeight; return c; };
+  const fmtDur = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? s + ' 秒' : Math.floor(s / 60) + ' 分 ' + (s % 60) + ' 秒'; };
+  /* 理解单回执 → 若干条意见（单条也当一条，统一处理）；每条 pickOf=确定性选项，ambig=AI 拿不准 */
+  const planOf = (u) => (Array.isArray(u.items) && u.items.length ? u.items : [{ text: '', summary: u.summary || '', options: u.options || [] }])
+    .map((it) => ({ text: String((it && it.text) || ''), summary: String((it && it.summary) || ''), options: Array.isArray(it && it.options) ? it.options.filter((x) => x && typeof x === 'object') : [] }));
+  const pickOf = (it) => it.options.find((x) => x.final) || (it.options.length === 1 ? it.options[0] : null);
+  const ambig = (it) => it.options.length >= 2 && !it.options.some((x) => x.final);
+  const textOf = (it, pick) => { const o = pick || pickOf(it); return (o && (o.desc || o.label)) || it.summary || it.text; };
+  /* 改单指令=确认过的改法 + 厂长原话（调改工两样都要看：改法对齐理解，原话用来对「只改点名部分」） */
+  const orderText = (origin, plan, picks) => ('【已确认】' + plan.map((it, i) => (plan.length > 1 ? (i + 1) + '. ' : '') + textOf(it, picks[i])).join('；')
+    + '｜厂长原话：' + String(origin || '').replace(/\s+/g, ' ').slice(0, 240)).slice(0, 1000);
+
+  const confirmCard = (origin, plan, fr) => {
+    const seq = ++live;
+    const picks = plan.map((it) => (ambig(it) ? null : pickOf(it)));
+    const c = card('confirm', plan.map((it, i) => {
+      const a = ambig(it);
+      return '<div class="ab-line"><span>' + esc((plan.length > 1 ? (i + 1) + '. ' : '') + (a ? it.summary : textOf(it))) + '</span>'
+        + (a ? '<span class="ab-slot"><select data-pick="' + i + '" title="AI 拿不准是哪一种——点一下选定">' + it.options.map((o, k) => '<option value="' + k + '">' + esc(o.label || o.desc || ('选项' + (k + 1))) + '</option>').join('') + '</select></span>' : '')
+        + (plan.length > 1 && it.text && it.text !== it.summary ? '<span class="ab-orig">原话：' + esc(it.text) + '</span>' : '')
+        + '</div>';
+    }).join('') + '<div class="ab-acts"><button type="button" class="btn btn-sm primary" data-go>✓ 改</button><button type="button" class="btn btn-sm" data-no>✗ 不对</button><i>改前自动存档</i></div>');
+    const go = c.querySelector('[data-go]'), no = c.querySelector('[data-no]');
+    c.querySelectorAll('select[data-pick]').forEach((sel) => {
+      sel.onchange = () => {
+        if (seq !== live) return;
+        const i = Number(sel.dataset.pick), o = plan[i].options[Number(sel.value)] || {};
+        if (o.final) { picks[i] = o; return; }   /* 选的正是确定性选项：记下，等「改」 */
+        /* 选的是方向：带着选择再理解一轮——这一条作废，新条接在下面 */
+        live++; c.classList.add('seen'); go.disabled = true; no.disabled = true;
+        ask(origin + '\n（厂长已选：「' + (o.label || '') + '」' + (o.desc ? '——' + o.desc : '') + '，请据此细化理解）', { follow: true, tag: '↳ ', origin, frame: fr });
+      };
+    });
+    go.onclick = () => { if (seq !== live) return; live++; c.classList.add('seen'); c.querySelector('.ab-acts').outerHTML = '<div class="ab-note">已确认，开改 ↓</div>'; exec(orderText(origin, plan, picks), {}); };
+    no.onclick = () => { if (seq !== live) return; live++; c.classList.add('drop'); c.querySelector('.ab-acts').outerHTML = '<div class="ab-note">已取消，没动文件</div>'; ta.focus(); };
+    return c;
+  };
+
+  const ask = async (text, o) => {
+    o = o || {};
+    if (busy) return;
+    if (block) return hintbar(block);
+    busy = true; btn.disabled = true; status('理解中…');
+    const notes = o.follow ? [] : (host.notes ? host.notes() : []);
+    let fr = null;
+    try { fr = o.frame !== undefined ? o.frame : await host.frame(); } catch (e) { fr = null; }
+    say('me', (o.tag || '') + String(text).slice(0, 300) + (notes.length ? '（附标注 ×' + notes.length + '）' : '') + (fr ? ' 📸' : ''));
+    if (fr && fr.png && !fr.auto) { const r = say('me', ''); r.innerHTML = '<img class="ab-shot" alt="随消息附上的画面" src="' + fr.png + '"><i class="ab-shotcap">随消息附上的画面</i>'; }
+    let j = null;
+    try { j = await host.post('/api/playground-understand', { message: text, notes, history: H.slice(-8, -1), ctx: host.ctx(), pick: o.pick || undefined, frame: frOut(fr), frameAuto: !!(fr && fr.auto) }); }
+    catch (e) { j = { ok: false, error: e.message }; }
+    busy = false; btn.disabled = false; status(null);
+    if (!j || !j.ok) {
+      if (j && j.kind === 'channel') {   /* 底层 AI 通道故障（2026-11-27 厂长：要明确标注）——红色系统报错卡，不占「AI」名分 */
+        card('bad', '<b>⚠ 系统通道报错</b>（这不是 AI 的回答）<br><span>' + esc(String(j.error || '')) + '</span>'
+          + '<br><span style="color:var(--faint)">这句话没有送到 AI，也没有动任何文件。等几秒点 ↑ 重发；反复出现 → 后台 · 引擎页看大脑就绪灯。</span>');
+        statusFail('通道故障');
+      } else say('sys', '没听懂——' + String((j && j.error) || '接口没回') + '。再说一遍就行，没动任何文件。');
+      return;
+    }
+    if (fr && host.frameSent) host.frameSent(fr);
+    const u = j.understand;
+    if (!u) { H.push({ role: 'me', text }, { role: 'ai', text: String(j.raw || '') }); say('ai', String(j.raw || '（没拿到理解结果——换种说法再说一遍）')); return; }
+    if (u.needChange === false) { H.push({ role: 'me', text }, { role: 'ai', text: String(u.reply || '') }); say('ai', u.reply || '这条不用改。'); return; }
+    if (u.needChange !== true) { say('ai', String(j.raw || '（理解结果格式不对——再说一遍）')); return; }
+    H.push({ role: 'me', text });
+    const plan = planOf(u), origin = o.origin || text;
+    if (free && plan.every((it) => !ambig(it))) { say('sys', '免确认：按「' + textOf(plan[0]).slice(0, 60) + (plan.length > 1 ? '」等 ' + plan.length + ' 条' : '') + '」直接改'); return exec(orderText(origin, plan, []), {}); }
+    confirmCard(origin, plan, fr);
+  };
+
+  /* 真改（确认后唯一入口）：服务端先存回滚点 → 调改工改源码 → 重打包；回来出结果卡（看对照 / 撤销） */
+  const exec = async (text, m) => {
+    if (busy) return;
+    busy = true; btn.disabled = true; status('修改中…（改文件 + 重打包，约 1~3 分钟）');
+    const t0 = Date.now();
+    let before = ''; try { before = (await host.shot()) || ''; } catch (e) { before = ''; }
+    H.push({ role: 'ai', text: '已确认：' + text });
+    let j = null;
+    try { j = await host.post('/api/playground-chat', { message: text, notes: [], history: H.slice(-8, -1), ctx: host.ctx() }); }
+    catch (e) { j = { ok: false, error: e.message }; }
+    if (!j || !j.ok) { busy = false; btn.disabled = false; if (j && j.kind === 'channel') statusFail('通道故障'); else status(null); card('bad', '<div class="ab-line"><span>✗ 没改成：' + esc((j && j.error) || '接口没回') + '</span></div>'); return; }
+    try { await host.onDone(j, { text, before }); } catch (e) { /* 宿主刷新失败不吞回执 */ }
+    let after = ''; try { after = (await host.shot()) || ''; } catch (e) { after = ''; }
+    busy = false; btn.disabled = false; status(null);
+    H.push({ role: 'ai', text: String(j.reply || '') });
+    const reply = String(j.reply || '').trim();
+    const c = card(j.rebuilt ? 'ok' : 'bad', '<div class="ab-line"><span>' + (j.rebuilt ? '✓ 已改 · ' + fmtDur(Date.now() - t0) : '⚠ 改了，但重打包失败：' + esc(String(j.packTail || '').slice(0, 160))) + '</span>'
+      + '<span class="ab-line-a">' + (before && after ? '<button type="button" class="btn btn-sm" data-cmp>看对照</button>' : '') + (j.checkpoint > 0 ? '<button type="button" class="btn btn-sm" data-undo>撤销</button>' : '') + '</span></div>'
+      + (reply ? '<div class="ab-reply">' + esc(reply.slice(0, 400)) + (reply.length > 400 ? '…' : '') + '</div>' : '')
+      + '<div class="ab-cmp" data-cmpbox hidden><figure><img alt="改前" src="' + before + '"><figcaption>改前</figcaption></figure><figure><img alt="改后" src="' + after + '"><figcaption>改后</figcaption></figure></div>');
+    const cb = c.querySelector('[data-cmp]');
+    if (cb) cb.onclick = () => { const b = c.querySelector('[data-cmpbox]'); b.hidden = !b.hidden; cb.textContent = b.hidden ? '看对照' : '收起对照'; };
+    const ub = c.querySelector('[data-undo]');
+    if (ub) ub.onclick = async () => {
+      if (busy) return;
+      busy = true; ub.disabled = true; status('撤销中…（回到改前那一档，再重打包）');
+      if (typeof pgCap === 'function' && !(await pgCap()).frameAuto) hintbar('控制台还是重启前的进程：回滚点里没有资源对象脚本和 src/ 里的其它文件，这次撤销可能撤不干净——重启控制台后再撤销才保险');
+      let r = null;
+      try { r = await host.post('/api/playground-rollback', { cp: j.checkpoint }); } catch (e) { r = { ok: false, error: e.message }; }
+      try { await host.afterUndo(r); } catch (e) { /* 同上 */ }
+      busy = false; ub.disabled = false; status(null);
+      if (r && r.ok) {
+        ub.remove(); if (cb) cb.remove(); const b = c.querySelector('[data-cmpbox]'); if (b) b.remove();
+        c.querySelector('.ab-line>span').textContent = '↩ 已撤销，回到改前（cp-' + j.checkpoint + '）';
+        c.classList.remove('ok', 'bad');
+      } else if (r && !/回滚点不存在/.test(String(r.error || ''))) hintbar('文件已回到改前，但重打包失败：' + r.error + '——顶上的「回滚点」可以再试一次');
+      else hintbar('撤销失败：' + ((r && r.error) || '接口没回') + '——顶上的「回滚点」可以再试一次');
+    };
+  };
+
+  const send = (raw, o) => {
+    const lines = String(raw || '').split('\n').map((t) => t.trim()).filter(Boolean);
+    if (!lines.length || busy) return false;
+    ask(lines.length > 1 ? lines.map((t, i) => (i + 1) + '. ' + t).join('\n') : lines[0], o);
+    return true;
+  };
+  btn.onclick = () => { if (send(ta.value, {})) { ta.value = ''; grow(); } };
+  /* 2026-11-27 厂长定：回车只换行，不设任何发送快捷键——只有点「发送」按钮才发出去（一句话里常要写多条意见）。
+     不挂 keydown：回车一律走浏览器默认行为（输入法选字时的回车也自然不受影响） */
+  ta.addEventListener('input', grow);
+  freeEl.checked = free;
+  freeEl.onchange = () => { free = freeEl.checked; try { localStorage.setItem(AI_FREE_KEY, free ? '1' : '0'); } catch { /* 存不下就只管这一次 */ } if (free) hintbar('免确认已开：说完直接改。改错了点结果卡上的「撤销」'); };
+  if (block) { ta.disabled = true; btn.disabled = true; ta.placeholder = block; }
+
+  return {
+    say, ask, send, input: ta,
+    setTarget: (t) => { if (!tgEl) return; tgEl.hidden = !t; if (t) tgEl.innerHTML = '正在调：<b>' + esc(t.name || '') + (t.id ? ' <span class="mono">' + esc(t.id) + '</span>' : '') + '</b>' + (t.hint ? '<span>' + esc(t.hint) + '</span>' : ''); },
+    status,
+  };
+}
+
+/* ── 资源对象审定标记（2026-11-24 资源审定台：「审定通过 / 打回〔带一句原因〕」）。先记在浏览器本地（按 单 分钥匙）；
+   进档案的那一份=驳回时并进「驳回原因」（/api/flow-action 的 reason → review/<轮>-reject.json，返工单与总结读的都是它）。── */
+const rsReview = {
+  key: () => 'pg.review:' + (curApp && curApp.dir) + '/' + (curRun && curRun.runId),
+  load() { try { return JSON.parse(localStorage.getItem(this.key()) || '{}') || {}; } catch { return {}; } },
+  set(name, v, reason) {
+    let m = this.load();
+    if (v) m[name] = { v, reason: String(reason || '').slice(0, 500), at: new Date().toISOString() }; else delete m[name];
+    try { localStorage.setItem(this.key(), JSON.stringify(m)); } catch { /* 存不下就只管这一次 */ }
+    return m;
+  },
+  rejected() { return Object.entries(this.load()).filter(([, r]) => r && r.v === 'reject'); },
+};
+
+/* 「用进游戏」按成品 game.html 查（2026-11-24）：整合台只内联程序源码按名引用了的代码对象、图片全内联——
+   所以三态=used（程序源码引用了句柄，与整合台只内联「按名引用了的代码对象」同一条规则）/ packed（进包了没人用，白占体积）/ none（没进包）。
+   先把装进来的对象脚本、共享绘制库、句柄表、寻址表从成品里剥掉，剩下的才是程序岗自己写的代码。读不到成品=null */
+async function rsUsage(env, objs) {
+  let html = '';
+  try { html = await (await fetch(env.rf('WorkSpace/output/game.html'), { cache: 'no-store' })).text(); } catch { return null; }
+  const rest = html
+    .replace(/\/\*__ASSET_CODE__:[\w.-]+\*\/[\s\S]*?\}\)\(\);\s*<\/script>/g, '')      /* 装进来的对象脚本（整合台逐件一段） */
+    .replace(/\/\*__ASSET_KIT__:[^*]*\*\/[\s\S]*?\n;<\/script>/g, '')                 /* 共享绘制库 */
+    .replace(/window\.__ASSETS__ = \(function\(T,A\)\{[\s\S]*?\}\)\([\s\S]*?\);/, '')   /* 句柄表（图片数据 + 别名，键里有对象名） */
+    .replace(/window\.__PG_RT=\{[\s\S]*?\};<\/script>/g, '');                           /* 资源寻址表 */
+  const out = new Map();
+  for (const o of objs) {
+    const n = String(o.name || ''), e = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const packed = html.includes('__ASSET_CODE__:' + n + '*/') || html.includes('assets/' + n + '/');
+    const used = new RegExp('__ASSETS__\\s*(?:\\[\\s*([\'"])' + e + '\\1\\s*\\]|\\.' + e + '(?![\\w$]))').test(rest);   /* 只认句柄引用——对象名若是普通词（letter），按「出现过这个词」查会误报 */
+    out.set(n, used ? 'used' : packed ? 'packed' : 'none');
+  }
+  return out;
+}
+
+/* ══ 资源审定台（2026-11-24 厂长定调：照 LookDev「物品审核」页的骨架重排，右栏加 AI 对话直接改；小样=界面小样/2026-11-24-资源审定台-布局小样.svg）
+   三栏：左·对象清单（概览数字 / 搜索 / 分类计数 / 每件 A 参考·B 当前两张缩略图）｜中·这一件（标题与审定动作 / A·B 对比视口 + 工具条 / 档案与用料 / 参数直调）｜右·AI 栏（aibox）。
+   不加后端接口：清单 /api/playground-assets，文件 /api/run-file，画面 /api/playground-frame，理解与改单走调改台同两个端点，撤销 /api/playground-rollback。
+   A 区是参考图（有才显示，没有就让 B 占满）；B 区可切通道（资源台按入口约定自己画的 / 参考图 / 衍生图 / 自带预览页）。
+   「参数直调」认一种可选约定（对象入口约定的延伸）：window.__DRAW__.params = [{key,label,type:'color'|'number'|'select',def,min,max,step,options}]，
+     draw(ctx,x,y,t,s) 里 s 带了同名字段就以 s 为准——拖一下画图壳立即重画；写回默认值交给 AI 栏（走确认与撤销）。老对象没有参数表=如实说没有。
+   中间窗口和左栏缩略图共用一个「画图壳」——判据与产线的对象入口闸一致：空参数调用 draw，三种摆位 × 两个时刻 × 白底黑底，取最看得清的一种 ── */
+const RS_BENCH_HTML = '<div class="rs-wb rs-bench">'
+  + '<aside class="bb bl"><div class="bl-ov" data-ov></div>'
+    + '<input class="bl-search" data-search placeholder="搜名字、类型、来源卡" autocomplete="off" spellcheck="false">'
+    + '<div class="bl-cats" data-cats></div><div class="bl-count" data-count></div><div class="bl-items" data-items></div></aside>'
+  + '<section class="bb bm"><div class="bm-h" data-mh></div>'
+    + '<div class="bm-ab" data-ab><div class="bm-pane a" data-paneA hidden></div><div class="bm-pane b" data-paneB></div></div>'
+    + '<div class="bm-tools" data-tools></div>'
+    + '<div class="bm-low"><div class="bm-panel" data-arch></div><div class="bm-panel" data-params></div></div>'
+    + '<div class="bm-viewer" data-viewer hidden><div class="bm-viewer-h"><span class="mono" data-vp></span><button type="button" class="linklike" data-vx>✕</button></div><div class="bm-viewer-b" data-vc></div></div>'
+    + '</section>'
+  + '<section class="bb bai">' + aiBoxHtml({ ph: '说想怎么改这件…', target: false }) + '</section>'
+  + '</div>';
+const RS_BGS = [['#efe0c2', '纸'], ['#ffffff', '白'], ['#808080', '灰'], ['#000000', '黑']];
+const RS_CH = { draw: '代码生成', out: '当前图片', ref: '参考图', der: '衍生图', page: '自带预览页' };
+const RS_SRC = { reference: '参考原文件', library: '素材库', derived: '改造', recipe: '配方生成', original: '自创' };
+const rsShortErr = (s) => String(s || '').split(/[；;。，,\n]/)[0].slice(0, 14) || '画不出';
+/* 对象档案的值：去掉两头引号与行尾注释。契约要求注释独立成行，但实跑里有人把注释放到了值后面（017：recipe: rule.json  # 条目绘制规则…）；
+   「 #」后面紧跟 3~8 位十六进制的当色值留着（色板 "…" 里全是 #xxxxxx） */
+const rsMeta = (o) => {
+  const m = {};
+  for (const [k, v] of Object.entries((o && o.meta) || {})) m[k] = String(v == null ? '' : v).replace(/\s+#(?![0-9a-fA-F]{3,8}(?!\w)).*$/, '').trim().replace(/^["']|["']$/g, '').trim();
+  return m;
+};
+const rsPageErrs = (f) => { try { return (f.contentWindow.__rsErrs || []).slice(0, 3); } catch (e) { return []; } };   /* 预览页自己的脚本报错（rsInlinePage 埋的收集器） */
+/* 预览页是不是空白的：没有画面元素、或画布全是纯色（交付缺陷——约定：交了预览页就不能空白）。看不出来='' */
+function rsPageBlank(f) {
+  try {
+    const d = f.contentDocument;
+    const cs = [...d.querySelectorAll('canvas')], imgs = [...d.images].filter((i) => i.naturalWidth > 0);
+    if (!cs.length && !imgs.length) return '这张预览页是空白的：没有画面元素';
+    let n = 0, blank = 0;
+    for (const c of cs) {
+      let x = null; try { x = c.getContext('2d'); } catch (e) { /* 非 2D 画布 */ }
+      if (!x) continue;
+      n++;
+      try {
+        const px = x.getImageData(0, 0, c.width, c.height).data;
+        if (!px.length) { blank++; continue; }
+        const b = [px[0], px[1], px[2]]; let k = 0, m = 0;
+        for (let i = 0; i < px.length; i += 64) { m++; if (Math.abs(px[i] - b[0]) + Math.abs(px[i + 1] - b[1]) + Math.abs(px[i + 2] - b[2]) > 60) k++; }
+        if (k / m < 0.002) blank++;
+      } catch (e) { /* 读不出像素算有内容 */ }
+    }
+    return n > 0 && blank === n ? '这张预览页是空白的：画布都是纯色' : '';
+  } catch (e) { return ''; }   /* 跨域读不到就不判 */
+}
+
+function rsBench(root, env, objs, canEdit) {
+  const WB = env.WB || (env.WB = { probes: {}, sel: null, auto: true, chan: 'draw', view: { bg: '#efe0c2', zoom: 1, px: 0, py: 0, paused: false, t: -1 }, params: {}, eyesOk: new Set(), q: '', cat: '', usage: undefined, moreArch: false });
+  WB.objs = objs;
+  WB.pages = WB.pages || {};
+  const q = (s) => root.querySelector(s);
+  /* 入口闸结论（与产线同口径，2026-11-24）：自己能画出自己 + 交了预览页的话预览页不能空白。pend=还没验完 */
+  const gateOf = (o) => { const p = WB.probes[o.name]; if (!p) return 'pend'; if (!p.ok) return 'bad'; return WB.pages[o.name] === 'blank' ? 'blank' : WB.pages[o.name] === undefined ? 'pend' : 'ok'; };
+  const GATE = { ok: '✓ 能画出', bad: '✗ 画不出', blank: '✗ 预览页空白' };
+  const GATE_H = { ok: '入口闸 ✓', bad: '入口闸 ✗', blank: '入口闸 ✗ 预览页空白', pend: '入口闸 检查中…' };
+  const ov = q('[data-ov]'), search = q('[data-search]'), cats = q('[data-cats]'), count = q('[data-count]'), items = q('[data-items]');
+  const mh = q('[data-mh]'), ab = q('[data-ab]'), paneA = q('[data-paneA]'), paneB = q('[data-paneB]');
+  const tools = q('[data-tools]'), arch = q('[data-arch]'), pbox = q('[data-params]'), viewer = q('[data-viewer]'), vp = q('[data-vp]'), vc = q('[data-vc]');
+  const runsum = root.closest('.rs-panel') ? root.closest('.rs-panel').querySelector('.rs-runsum') : null;
+  const cur = () => objs.find((o) => o.name === WB.sel) || null;
+  let viewShell = null, pageFrame = null, pendShow = 0, chat = null, viewLiveP = Promise.resolve(), viewLiveRes = null, viewParams = null;
+  const alive = () => root.isConnected;
+  /* 中间窗口画好第一帧（最多等 4 秒）——改完重画后要等它才截得到「改后」 */
+  const viewReady = (ms = 4000) => Promise.race([viewLiveP, new Promise((r) => setTimeout(r, ms))]);
+  const refImgs = (o) => (o.thumbs && o.thumbs.reference) || [];
+  const derImgs = (o) => (o.thumbs && o.thumbs.derived) || [];
+  const chansOf = (o) => [].concat(rsIsCode(o) ? [['draw', RS_CH.draw]] : [], rsIsImg(o) ? [['out', RS_CH.out]] : [],
+    refImgs(o).length ? [['ref', RS_CH.ref]] : [], derImgs(o).length ? [['der', RS_CH.der]] : [], [['page', RS_CH.page]]);
+  const eyesUrl = (o) => env.rf('WorkSpace/docs/eyes/objects/' + o.name + '.png');   /* 产线入口闸存的缩略图 */
+  const bThumb = (o) => {
+    const p = WB.probes[o.name];
+    if (p && p.ok === false) return '';   /* 画不出才没图；预览页空白的照样能画 */
+    if (p && p.thumb) return p.thumb;
+    return rsIsImg(o) ? (o.thumbs.out || '') : (WB.eyesOk.has(o.name) ? eyesUrl(o) : '');
+  };
+
+  /* ── 左栏：概览数字 / 分类 / 清单 ── */
+  const allCode = () => objs.length && objs.every(rsIsCode);
+  const renderOverview = () => {
+    const seen = objs.filter((o) => gateOf(o) !== 'pend').length, ok = objs.filter((o) => gateOf(o) === 'ok').length, bad = seen - ok;
+    const used = WB.usage ? objs.filter((o) => WB.usage.get(o.name) === 'used').length : (WB.usage === null ? '—' : '…');
+    const num = (k, v, bad2) => '<div><i>' + k + '</i><b' + ((bad2 && v !== 0 && v !== '—' && v !== '…') ? ' class="bad"' : '') + '>' + esc(v) + '</b></div>';
+    ov.innerHTML = '<div class="bl-ov-t">对象总览</div><div class="bl-ov-n"><b>' + esc((curRun && curRun.title) || '资源对象') + '</b><span>'
+      + esc((allCode() ? (objs.every((o) => !refImgs(o).length) ? '全部代码生成 · 无参考图' : '全部代码生成') : '代码 ' + objs.filter(rsIsCode).length + ' · 图片 ' + objs.filter(rsIsImg).length)) + '</span></div>'
+      + '<div class="bl-nums" data-tip title="入口闸两条：空参数调用 draw 能画出自己；交了预览页的，预览页不能空白。画不出的选它，B 区会写原因">' + num('对象', objs.length) + num('入口闸已过', seen < objs.length ? ok + '…' : ok) + num('待修', bad, 1) + num('用进游戏', used, 1) + '</div>';
+    if (runsum) runsum.innerHTML = '<b>' + esc((curRun && curRun.runId) || '') + ' · ' + esc((curRun && curRun.title) || '') + '</b><span>' + objs.length + ' 件对象 · 入口闸 ' + ok + ' 过' + (bad ? ' / ' + bad + ' 待修' : '') + (WB.usage ? ' · 用进游戏 ' + used : '') + '</span>';
+  };
+  const renderCats = () => {
+    const groups = {};
+    for (const o of objs) { const g = rsGroupOf(o); groups[g] = (groups[g] || 0) + 1; }
+    const order = RS_GROUPS.map((g) => g[0]).concat('其他');
+    const list = Object.keys(groups).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    cats.innerHTML = [['', '全部', objs.length]].concat(list.map((g) => [g, g, groups[g]])).map(([id, nm, n]) => '<button type="button" class="bc-cat' + (WB.cat === id ? ' on' : '') + '" data-cat="' + esc(id) + '">' + esc(nm) + ' ' + n + '</button>').join('');
+    cats.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { WB.cat = b.dataset.cat; renderCats(); renderList(); }; });
+  };
+  const visible = () => {
+    const s = WB.q.trim().toLowerCase();
+    return objs.filter((o) => (!WB.cat || rsGroupOf(o) === WB.cat)
+      && (!s || [o.name, o.meta && o.meta.name, o.meta && o.meta.kind, o.meta && o.meta.slot, o.meta && o.meta.entry, o.meta && o.meta.card, o.meta && o.meta.source, rsGroupOf(o)].join(' ').toLowerCase().includes(s)));
   };
   const renderList = () => {
-    const groups = {};
-    for (const o of objs) (groups[rsGroupOf(o)] = groups[rsGroupOf(o)] || []).push(o);
-    const order = RS_GROUPS.map((g) => g[0]).concat('其他');
-    const seen = objs.filter((o) => WB.probes[o.name]).length, bad = objs.filter((o) => WB.probes[o.name] && WB.probes[o.name].ok === false).length;
-    list.innerHTML = '<div class="wb-list-h"><span>成型物品 ' + objs.length + ' 件</span><span>' + (seen < objs.length ? '检查中 ' + seen + '/' + objs.length : '都检查过了') + (bad ? ' · <b class="wb-bad-t">' + bad + ' 件画不出</b>' : '') + '</span></div>'
-      + Object.keys(groups).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((g) => '<div class="wb-group"><div class="wb-group-h">' + esc(g) + '<i>' + groups[g].length + '</i></div>' + groups[g].map(item).join('') + '</div>').join('');
-    list.querySelectorAll('.wb-item[data-name]').forEach((el) => { el.onclick = () => select(el.dataset.name); });
+    const list = visible(), rv = rsReview.load();
+    const ok = objs.filter((o) => gateOf(o) === 'ok').length;
+    count.innerHTML = '<span>' + (list.length === objs.length ? objs.length + ' 个对象' : list.length + ' / ' + objs.length + ' 个对象') + '</span><span>' + ok + '/' + objs.length + ' 已过入口闸</span>';
+    items.innerHTML = list.length ? list.map((o) => {
+      const p = WB.probes[o.name] || {}, m = rsMeta(o), g = gateOf(o), bad1 = g === 'bad' || g === 'blank', bt = bThumb(o), ref = refImgs(o)[0] || '', r = rv[o.name];
+      return '<div class="bc' + (WB.sel === o.name ? ' on' : '') + (bad1 ? ' bad' : '') + '" data-name="' + esc(o.name) + '">'
+        + '<div class="bc-h"><b title="' + esc(o.name + (p && p.err ? ' · ' + p.err : '')) + '">' + esc(m.name || o.name) + '</b>'
+        + (r ? '<i class="bc-rv ' + esc(r.v) + '" title="' + esc(r.v === 'accept' ? '已记审定通过' : '已打回：' + r.reason) + '">' + (r.v === 'accept' ? '✓' : '✗') + '</i>' : '') + '<span>' + esc(rsGroupOf(o)) + '</span></div>'
+        + '<div class="bc-th"><div class="bc-t a">' + (ref ? '<img alt="" src="' + ref + '">' : '<i>A 参考</i><em>无参考图</em>') + '</div>'
+        + '<div class="bc-t b">' + (bt ? '<i>B 当前</i><img alt="" src="' + bt + '">' : '<i>B 当前</i><em>' + (!p ? '检查中…' : '（空白）') + '</em>') + '</div></div>'
+        + '<div class="bc-f"><span title="' + esc(o.name + ' · 当前用 ' + (m.active || '?') + ' 级 · 来源 ' + (RS_SRC[m.source] || m.source || '?') + (m.card ? ' · 取自卡「' + m.card + '」' : '')) + '">'
+        + esc('通道：' + (rsIsCode(o) ? '代码生成' : rsIsImg(o) ? '图片' : '其他') + (m.card ? ' · 取自卡「' + m.card + '」' : ' · 取自 ' + (RS_SRC[m.source] || m.source || '?'))) + '</span>'
+        + '<em class="' + (bad1 ? 'bad' : g === 'ok' ? 'ok' : '') + '" title="' + esc(g === 'bad' ? p.err : g === 'blank' ? '能画出自己，但自带的预览页是空白的——切到 B 通道「自带预览页」能看到原因' + ((WB.pageErr || {})[o.name] || []).length ? '：' + WB.pageErr[o.name].join('；') : '' : ((WB.pageErr || {})[o.name] || []).length ? '能画出；预览页脚本报错：' + WB.pageErr[o.name].join('；') : '') + '">' + (bad1 ? '✗ ' + esc(g === 'blank' ? '预览页空白' : rsShortErr(p.err)) : g === 'pend' ? '…' : '✓ 能画出') + '</em></div></div>';
+    }).join('') : '<p class="insp-tip">没有对得上的对象。</p>';
+    items.querySelectorAll('.bc[data-name]').forEach((el) => { el.onclick = () => select(el.dataset.name); });
   };
 
-  /* 右栏：用料账 */
-  const openFile = async (rel, btn) => {
-    mat.querySelectorAll('.wb-file.on').forEach((b) => b.classList.remove('on'));
-    btn.classList.add('on');
-    viewer.hidden = false; vp.textContent = rel;
-    if (/\.(png|jpe?g|webp|gif|svg)$/i.test(rel)) { vc.innerHTML = '<img alt="" src="' + env.rf('WorkSpace/assets/' + rel) + '">'; return; }
-    if (/\.(glb|gltf|bin|wasm|mp3|wav|ogg|ttf|woff2?)$/i.test(rel)) { vc.innerHTML = '<pre>二进制文件，这里只列出不展开。</pre>'; return; }
-    try {
-      const lines = (await (await fetch(env.rf('WorkSpace/assets/' + rel), { cache: 'no-store' })).text()).split('\n');
-      vc.innerHTML = '<pre>' + esc(lines.slice(0, 300).join('\n')) + '</pre>' + (lines.length > 300 ? '<div class="wb-more">只显示前 300 行（共 ' + lines.length + ' 行）</div>' : '');
-    } catch (e) { vc.textContent = '读不到：' + (e.message || e); }
+  /* ── 中栏抬头：这一件是什么 + 三个动作 ── */
+  const usageText = (o) => {
+    if (!WB.usage) return '游戏里现状：' + (WB.usage === null ? '查不到成品' : '查…');
+    const u = WB.usage.get(o.name);
+    return u === 'used' ? '游戏里现状：用上了' : u === 'packed' ? '游戏里现状：进包了但没人用（白占体积）' : '游戏里现状：没进包（程序岗自己画了一套）';
   };
-  const renderMat = () => {
+  const renderHead = () => {
     const o = cur();
-    if (!o) { mat.innerHTML = '<p class="insp-tip">左边选一件。</p>'; viewer.hidden = true; return; }
-    const m = o.meta || {}, f = o.files || {};
-    const kv = [['中文名', m.name], ['条目', m.entry], ['类型', m.kind], ['槽位', m.slot], ['档位', m.tier], ['来源', m.source], ['取自素材卡', m.card], ['锚点', m.anchor], ['尺寸', m.size], ['墨线', m.ink_px], ['用法', m.usage], ['校准', m.calibration], ['出处', m.origin]];
-    const lv = [['成品', (f.out && f.out.length ? f.out : [o.active]).filter(Boolean).map((n) => 'out/' + String(n).replace(/^out\//, '')), 1], ['生成', (f.codegen || []).map((n) => 'codegen/' + n), 0],
-      ['改进', (f.derived || []).map((n) => 'derived/' + n), 0], ['配方', m.recipe ? [m.recipe] : [], 0], ['原资源', (f.reference || []).map((n) => 'reference/' + n), 0]];
-    mat.innerHTML = '<div class="wb-kv">' + kv.filter((k) => k[1]).map((k) => '<div><i>' + esc(k[0]) + '</i><span>' + esc(String(k[1])) + '</span></div>').join('') + '</div>'
-      + '<div class="wb-sec-h2">这份是由什么做成的（点文件看内容）</div>'
-      + lv.map((l) => '<div class="wb-lv' + (l[2] ? ' on' : '') + '"><i>' + l[0] + '</i>' + (l[1].length ? l[1].map((n) => '<button type="button" class="wb-file' + (String(n) === String(o.active) ? ' cur' : '') + '" data-p="' + esc(o.name + '/' + n) + '" title="' + esc(String(n)) + '">' + esc(String(n).split('/').pop()) + '</button>').join('') : '<em>没有</em>') + '</div>').join('');
-    mat.querySelectorAll('.wb-file[data-p]').forEach((b) => { b.onclick = () => openFile(b.dataset.p, b); });
+    if (!o) { mh.innerHTML = ''; return; }
+    const m = rsMeta(o), g = gateOf(o), u = WB.usage && WB.usage.get(o.name), r = rsReview.load()[o.name];
+    mh.innerHTML = '<div class="bm-h-l"><i>OBJECT</i><div class="bm-h-t"><b>' + esc(m.name || o.name) + '</b><span class="mono">' + esc(o.name) + '</span></div>'
+      + '<div class="bm-h-m">' + esc([m.slot || m.kind, m.tier ? '档位 ' + m.tier : '', GATE_H[g], usageText(o)].filter(Boolean).join(' · ')) + '</div></div>'
+      + '<div class="bm-h-a"><button type="button" class="bm-act ok' + (r && r.v === 'accept' ? ' on' : '') + '" data-act="accept" title="' + (r && r.v === 'accept' ? '已记审定通过——再点一次取消标记' : '记下：这件过了') + '">✓ 审定通过</button>'
+      + '<button type="button" class="bm-act bad' + (r && r.v === 'reject' ? ' on' : '') + '" data-act="reject" title="' + (r && r.v === 'reject' ? '已打回——点一下改原因，再点一次取消标记' : '记下：这件要返工（写一句原因；调改台驳回时自动并进驳回意见）') + '">✗ 打回</button>'
+      + '<button type="button" class="bm-act" data-act="locate" title="' + (u === 'used' ? '到调改台里把它高亮出来' : '这件还没进游戏——到调改台让 AI 把它接进去') + '">' + (u === 'used' ? '在游戏里定位 ›' : '让游戏用上 ›') + '</button></div>'
+      + '<div class="bm-reject" data-reject hidden><input data-reason maxlength="500" placeholder="打回原因（一句；驳回时原样交给返工单）"><button type="button" class="btn btn-sm primary" data-rsave>记下</button></div>';
+    const box = mh.querySelector('[data-reject]'), rin = mh.querySelector('[data-reason]');
+    const flip = (v) => { if (r && r.v === v) { rsReview.set(o.name, null); hintbar('已取消「' + ((m.name || o.name)) + '」的审定标记'); } else if (v === 'accept') { rsReview.set(o.name, 'accept'); hintbar('✓ 已记「' + (m.name || o.name) + '」审定通过'); } else { box.hidden = false; rin.value = r ? r.reason : (g === 'bad' ? '自己画不出自己：' + WB.probes[o.name].err : g === 'blank' ? '能画出自己，但自带的预览页是空白的' : ''); rin.focus(); return; } renderHead(); renderList(); };
+    mh.querySelector('[data-act="accept"]').onclick = () => flip('accept');
+    mh.querySelector('[data-act="reject"]').onclick = () => flip('reject');
+    mh.querySelector('[data-rsave]').onclick = () => {
+      const t = rin.value.trim();
+      if (!t) { hintbar('打回要写一句原因——驳回时它原样交给返工单'); rin.focus(); return; }
+      rsReview.set(o.name, 'reject', t); hintbar('✗ 已打回「' + (m.name || o.name) + '」：' + t.slice(0, 40)); renderHead(); renderList();
+    };
+    rin.onkeydown = (e) => { if (e.key === 'Enter') mh.querySelector('[data-rsave]').onclick(); };
+    mh.querySelector('[data-act="locate"]').onclick = () => { pgIntent = { asset: o.name, mode: u === 'used' ? 'locate' : 'wire' }; closeResources(); openPlayground(); };
   };
 
-  /* 中间：渲染效果 */
+  /* ── 中栏：A·B 对比视口 ── */
   const killView = () => { if (viewShell) { viewShell.kill(); viewShell = null; } if (pageFrame) { pageFrame.remove(); pageFrame = null; } };
-  const badge = () => {
-    const o = cur(); if (!o) return '';
-    if (rsIsImg(o)) return '<span class="wb-badge ok">图片</span>';
-    if (!rsIsCode(o)) return '<span class="wb-badge">这一类还没做预览</span>';
-    const p = WB.probes[o.name];
-    return !p ? '<span class="wb-badge">检查中…</span>' : p.ok ? '<span class="wb-badge ok">✓ 能画出自己</span>' : '<span class="wb-badge bad">✗ 画不出自己</span>';
+  const chanImg = (o, chan) => (chan === 'ref' ? refImgs(o)[0] : chan === 'der' ? derImgs(o)[0] : (o.thumbs && o.thumbs.out) || env.rf('WorkSpace/assets/' + o.active));
+  /* 图片通道的缩放平移：与画图壳共用一份视角（A、B 同倍率联动） */
+  const bindPan = (box, img) => {
+    let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    const apply = () => { img.style.transform = 'translate(' + WB.view.px + 'px,' + WB.view.py + 'px) scale(' + WB.view.zoom + ')'; };
+    apply();
+    box.onwheel = (e) => { e.preventDefault(); WB.view.zoom = Math.min(8, Math.max(0.5, WB.view.zoom * (e.deltaY < 0 ? 1.12 : 0.89))); apply(); renderTools(); };
+    box.onpointerdown = (e) => { drag = true; sx = e.clientX; sy = e.clientY; ox = WB.view.px; oy = WB.view.py; box.setPointerCapture(e.pointerId); };
+    box.onpointermove = (e) => { if (!drag) return; WB.view.px = ox + e.clientX - sx; WB.view.py = oy + e.clientY - sy; apply(); };
+    box.onpointerup = box.onpointercancel = () => { drag = false; };
   };
-  const renderHead = () => { const o = cur(); vh.innerHTML = (o ? '<b>' + esc((o.meta || {}).name || o.name) + '</b><span class="mono">' + esc(o.name) + '</span>' + badge() : '<b>没有选中的对象</b>')
-    + '<span class="wb-view-acts"><span class="wb-seg"><button type="button" data-m="draw"' + (WB.mode === 'draw' ? ' class="on"' : '') + '>资源台画</button><button type="button" data-m="page"' + (WB.mode === 'page' ? ' class="on"' : '') + '>自带预览页</button></span>'
-    + '<label>底色 <select id="wb-bg"><option value="#efe0c2">纸色</option><option value="#ffffff">白</option><option value="#808080">灰</option><option value="#000000">黑</option></select></label>'
-    + '<label>缩放 <input type="range" id="wb-zoom" min="0.5" max="4" step="0.1" value="1"><i id="wb-zoomv">1×</i></label>'
-    + '<button type="button" class="btn btn-sm" id="wb-pause" title="暂停 / 播放动画">⏸</button>'
-    + '<button type="button" class="btn btn-sm" id="wb-snap" title="截当前画面（发消息时会自动附上）">📸</button></span>';
-    vh.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { WB.mode = b.dataset.m; renderHead(); show(); }; });
-    const bg = q('wb-bg'), zm = q('wb-zoom'), zv = q('wb-zoomv'), pb = q('wb-pause');
-    bg.value = WB.view.bg; bg.onchange = () => { WB.view.bg = bg.value; if (viewShell) viewShell.send({ cmd: 'set', bg: bg.value }); };
-    zm.value = WB.view.zoom; zv.textContent = WB.view.zoom + '×';
-    zm.oninput = () => { WB.view.zoom = Number(zm.value); zv.textContent = WB.view.zoom + '×'; if (viewShell) viewShell.send({ cmd: 'set', zoom: WB.view.zoom }); };
-    pb.textContent = WB.view.paused ? '▶' : '⏸';
-    pb.onclick = () => { WB.view.paused = !WB.view.paused; pb.textContent = WB.view.paused ? '▶' : '⏸'; if (viewShell) viewShell.send({ cmd: 'set', paused: WB.view.paused }); };
-    q('wb-snap').onclick = async () => { const png = await snap(); if (png && chat) chat.showShot(png, '当前画面'); else hintbar('现在没有可截的画面'); };
-  };
+  const resetView = () => { WB.view.zoom = 1; WB.view.px = 0; WB.view.py = 0; show(); renderTools(); };
   const show = async () => {
     const o = cur(), seq = ++pendShow;
-    killView(); errEl.hidden = true; stageImg.hidden = true;
-    viewLive = Promise.resolve();
-    if (!o) { errEl.hidden = false; errEl.textContent = '左边选一件。'; return; }
-    if (WB.mode === 'page') {
+    killView(); viewParams = null; viewLiveP = Promise.resolve(); viewLiveRes = null;
+    if (!o) { paneA.hidden = true; paneB.innerHTML = '<div class="wb-err">左边选一件。</div>'; return; }
+    const chans = chansOf(o), ref = refImgs(o)[0] || '';
+    if (!chans.some((c) => c[0] === WB.chan)) WB.chan = chans[0][0];
+    const chan = WB.chan, wide = !ref || chan === 'page';   /* 没有参考图（或看整页预览）：B 占满 */
+    ab.classList.toggle('wide', wide);
+    paneA.hidden = wide;
+    if (!wide) { paneA.innerHTML = '<i>A · 参考</i><div class="bm-fit"><img alt="参考图" src="' + ref + '"></div>'; bindPan(paneA.querySelector('.bm-fit'), paneA.querySelector('img')); }
+    paneB.innerHTML = '<i>B · ' + RS_CH[chan] + '</i><span class="bm-pb-acts">' + (chans.length > 1 ? '<select data-chan title="B 通道：资源台按入口约定自己画的 / 参考图 / 衍生图 / 对象自带的预览页">' + chans.map(([id, nm]) => '<option value="' + id + '"' + (id === chan ? ' selected' : '') + '>' + nm + '</option>').join('') + '</select>' : '')
+      + '<button type="button" data-play title="播放 / 暂停动画"' + (chan === 'draw' ? '' : ' disabled') + '>' + (WB.view.paused ? '▶ 播放' : '⏸ 暂停') + '</button><button type="button" data-reset title="复位视角（滚轮缩放，拖动平移）">复位 R</button></span>'
+      + '<div class="bm-stage"><img data-img alt="" hidden><div class="wb-err" data-err hidden></div></div>';
+    const stage = paneB.querySelector('.bm-stage'), img = paneB.querySelector('[data-img]'), err = paneB.querySelector('[data-err]');
+    const ch = paneB.querySelector('[data-chan]');
+    if (ch) ch.onchange = () => { WB.chan = ch.value; WB.view.t = -1; show(); renderTools(); renderParams(); };
+    const play = paneB.querySelector('[data-play]');
+    play.onclick = () => { WB.view.paused = !WB.view.paused; if (!WB.view.paused) WB.view.t = -1; if (viewShell) viewShell.send({ cmd: 'set', paused: WB.view.paused, t: WB.view.t }); play.textContent = WB.view.paused ? '▶ 播放' : '⏸ 暂停'; renderTools(); };
+    paneB.querySelector('[data-reset]').onclick = resetView;
+    if (chan !== 'draw' && chan !== 'page') { img.src = chanImg(o, chan); img.hidden = false; bindPan(stage, img); return; }   /* 平移缩放挂在舞台上，不碰右上角的通道按钮 */
+    if (chan === 'page') {
       try {
         const html = await rsInlinePage(env, 'WorkSpace/assets/' + o.name + '/preview/index.html', 0);
         if (seq !== pendShow) return;
@@ -2104,41 +2612,38 @@ function rsWorkbench(root, env, objs, canEdit) {
         /* 打开后看两眼：没有画面元素、或画布全是纯色 = 这张预览页是空白的（交付缺陷）——标出来，别让人对着一片空白猜 */
         const judge = () => {
           if (seq !== pendShow || !pageFrame) return;
-          let verdict = '';
-          try {
-            const d = pageFrame.contentDocument;
-            const cs = [...d.querySelectorAll('canvas')], imgs = [...d.images].filter((i) => i.naturalWidth > 0);
-            if (!cs.length && !imgs.length) verdict = '这张预览页是空白的：没有画面元素';
-            else {
-              let n = 0, blank = 0;
-              for (const c of cs) { let x = null; try { x = c.getContext('2d'); } catch (e) { /* 非 2D 画布 */ } if (!x) continue; n++;
-                try { const px = x.getImageData(0, 0, c.width, c.height).data; if (!px.length) { blank++; continue; } const b = [px[0], px[1], px[2]]; let k = 0, m = 0;
-                  for (let i = 0; i < px.length; i += 64) { m++; if (Math.abs(px[i] - b[0]) + Math.abs(px[i + 1] - b[1]) + Math.abs(px[i + 2] - b[2]) > 60) k++; } if (k / m < 0.002) blank++; } catch (e) { /* 读不出像素算有内容 */ } }
-              if (n > 0 && blank === n) verdict = '这张预览页是空白的：画布都是纯色';
-            }
-          } catch (e) { /* 跨域读不到就不判 */ }
-          if (verdict && !/没有画面元素|都是纯色/.test(errEl.textContent)) { errEl.hidden = false; errEl.innerHTML = '<b>⚠ ' + verdict + '</b><span class="wb-err-tip">这是交付缺陷（约定：交了预览页就不能空白）。可以让 AI 修——你确认后它才动文件。</span>'; }
+          const verdict = rsPageBlank(pageFrame);
+          if (verdict && !/没有画面元素|都是纯色/.test(err.textContent)) { err.hidden = false; err.classList.add('over'); err.innerHTML = '<b>⚠ ' + verdict + '</b><span class="wb-err-tip">这是交付缺陷（约定：交了预览页就不能空白）。可以让 AI 修——你点「改」它才动文件。</span>'; }
         };
         setTimeout(judge, 700); setTimeout(judge, 1600);
-      } catch (e) { if (seq === pendShow) { errEl.hidden = false; errEl.textContent = '这件没有自带预览页（或读不到）。'; } }
+        setTimeout(() => {   /* 不空白、但脚本抛过错：说一声为什么可能画不全 */
+          if (seq !== pendShow || !pageFrame) return;
+          const es = rsPageErrs(pageFrame);
+          if (!es.length) return;
+          if (/没有画面元素|都是纯色/.test(err.textContent)) { err.insertAdjacentHTML('beforeend', '<span class="mono">预览页脚本报错：' + esc(es.join('；')) + '</span>'); return; }   /* 空白的原因就在这行报错上 */
+          err.hidden = false; err.classList.add('over');
+          err.innerHTML = '<b>⚠ 预览页脚本报错</b><span class="mono">' + esc(es.join('；')) + '</span><span class="wb-err-tip">这是交付缺陷（预览页应当自己就能跑起来）。可以让 AI 修——你点「改」它才动文件。</span>';
+        }, 2400);
+      } catch (e) { if (seq === pendShow) { err.hidden = false; err.textContent = '这件没有自带预览页（或读不到）。'; } }
       return;
     }
-    if (rsIsImg(o)) { stageImg.src = (o.thumbs && o.thumbs.out) || env.rf('WorkSpace/assets/' + o.active); stageImg.hidden = false; return; }
-    if (!rsIsCode(o)) { errEl.hidden = false; errEl.textContent = '这一类（' + (o.active || '').split('.').pop() + '）的预览还没做——等有这一类的实跑样本再定。'; return; }
     const p = WB.probes[o.name];
-    if (!p) { errEl.hidden = false; errEl.textContent = '检查中…（看这件能不能自己画出自己）'; return; }
+    if (!p) { err.hidden = false; err.textContent = '检查中…（看这件能不能自己画出自己）'; return; }
     if (!p.ok) {
-      errEl.hidden = false;
-      errEl.innerHTML = '<b>这件自己画不出自己</b><span>' + esc(p.err) + '</span><span class="wb-err-tip">这是交付缺陷。可以让 AI 按三条硬约定修它——你确认后它才动文件。</span>'
+      err.hidden = false;
+      err.innerHTML = '<b>这件自己画不出自己</b><span>' + esc(p.err) + '</span><span class="wb-err-tip">交付缺陷。可以让 AI 按三条硬约定修它——你点「改」它才动文件；也可以直接 ✗ 打回。</span>'
         + '<button type="button" class="btn btn-sm primary wb-fixbtn">🛠 让 AI 修这件</button>';
-      errEl.querySelector('.wb-fixbtn').onclick = () => { if (chat) chat.ask('这件资源对象自己画不出自己：' + p.err + '。请按「对象入口三条硬约定」修好它的生效脚本（' + o.active + '），只动这一件；修完保证空参数调用 draw 也能画出有代表性的画面。'); };
+      err.querySelector('.wb-fixbtn').onclick = () => chat.ask('这件资源对象自己画不出自己：' + p.err + '。请按「对象入口三条硬约定」修好它的生效脚本（' + o.active + '），只动这一件；修完保证空参数调用 draw 也能画出有代表性的画面。', {});
       return;
     }
-    viewLive = new Promise((r) => { viewLive = r; });   /* 等第一帧 */
+    viewLiveP = new Promise((r) => { viewLiveRes = r; });   /* 等第一帧 */
     viewShell = rsShell(stage, env, rsFile(o), (d) => {
-      if (d.kind === 'ready') viewShell.send({ cmd: 'play', pose: p.pose, bg: WB.view.bg, zoom: WB.view.zoom, paused: WB.view.paused });
-      else if (d.kind === 'live') { viewLive = Promise.resolve(); }
-      else if (d.kind === 'failed' && seq === pendShow) { errEl.hidden = false; errEl.textContent = '画的时候出错：' + d.err; }
+      if (d.kind === 'ready') viewShell.send({ cmd: 'play', pose: p.pose, bg: WB.view.bg, zoom: WB.view.zoom, px: WB.view.px, py: WB.view.py, paused: WB.view.paused, t: WB.view.t, params: effParams(o) });
+      else if (d.kind === 'live') {
+        if (viewLiveRes) { const r = viewLiveRes; viewLiveRes = null; r(); }
+        if (viewParams === null && seq === pendShow) { viewParams = (Array.isArray(d.params) ? d.params : []).filter((x) => x && typeof x === 'object' && x.key != null); renderParams(); }
+      } else if (d.kind === 'view') { WB.view.zoom = d.zoom || 1; renderTools(); }
+      else if (d.kind === 'failed' && seq === pendShow) { err.hidden = false; err.textContent = '画的时候出错：' + d.err; }
     }, false);
   };
   const snap = () => new Promise((ok) => {
@@ -2150,190 +2655,197 @@ function rsWorkbench(root, env, objs, canEdit) {
     setTimeout(() => { window.removeEventListener('message', h); ok(''); }, 1500);
   });
 
-  /* 后台逐件验（判据同产线入口闸）：每验完一件就刷新左栏；选中那件验完就显示 */
+  /* ── 视口工具条：底色 / 缩放 / 时刻 / 截图给 AI ── */
+  const renderTools = () => {
+    const o = cur(), draw = !!o && WB.chan === 'draw';
+    tools.innerHTML = '<span class="bm-tg"><span>底色</span>' + RS_BGS.map(([v, nm]) => '<button type="button" data-bg="' + v + '"' + (WB.view.bg === v ? ' class="on"' : '') + ' title="' + nm + '">' + nm + '</button>').join('') + '</span>'
+      + '<span class="bm-tg"><span>缩放</span><button type="button" data-z="1"' + (Math.abs(WB.view.zoom - 1) < 0.01 ? ' class="on"' : '') + '>1×</button><button type="button" data-z="2"' + (Math.abs(WB.view.zoom - 2) < 0.01 ? ' class="on"' : '') + '>2×</button><i class="bm-zv">' + WB.view.zoom.toFixed(2).replace(/\.?0+$/, '') + '×</i></span>'
+      + '<label class="bm-time"><span>时刻</span><input type="range" min="0" max="300" step="1" value="' + (WB.view.t >= 0 ? Math.round(WB.view.t * 100) : 13) + '" title="拖动看动画的某一刻（0~3 秒）"' + (draw ? '' : ' disabled') + '></label>'
+      + '<button type="button" class="btn btn-sm" data-snap title="截 B 区当前画面发给右边的 AI：输入框里有话就带着画面发，没话就让 AI 先评一评"' + (draw ? '' : ' disabled') + '>截图给 AI</button>';
+    tools.querySelectorAll('[data-bg]').forEach((b) => { b.onclick = () => { WB.view.bg = b.dataset.bg; if (viewShell) viewShell.send({ cmd: 'set', bg: WB.view.bg }); renderTools(); }; });
+    tools.querySelectorAll('[data-z]').forEach((b) => { b.onclick = () => { WB.view.zoom = Number(b.dataset.z); if (viewShell) viewShell.send({ cmd: 'set', zoom: WB.view.zoom }); else show(); renderTools(); }; });
+    tools.querySelector('input[type=range]').oninput = (e) => { WB.view.t = Number(e.target.value) / 100; WB.view.paused = true; if (viewShell) viewShell.send({ cmd: 'set', t: WB.view.t, paused: true }); const pb = paneB.querySelector('[data-play]'); if (pb) pb.textContent = '▶ 播放'; };
+    tools.querySelector('[data-snap]').onclick = async () => {
+      const png = await snap();
+      if (!png) { hintbar('现在没有可截的画面'); return; }
+      const typed = chat.input.value.trim();
+      if (typed) { chat.input.value = ''; chat.send(typed, { frame: await saveShot(png) }); }
+      else { chat.input.focus(); await chat.ask('（厂长截取了这件资源对象在资源台里的当前画面）先看图，对着它的档案与本单画风刻度，说最该改的 3 处（每处一句）。', { frame: await saveShot(png) }); }
+    };
+  };
+  /* 截图存档 → 理解单认的画面对象（存不下=null，不带画面也照发） */
+  const saveShot = async (png) => { try { const j = await env.post('/api/playground-frame', { png }); if (j && j.ok) return { path: j.path, w: 0, h: 0, texts: [], auto: false, png }; } catch (e) { /* 存不下就不带 */ } return null; };
+
+  /* ── 下面两块：档案与用料 / 参数直调 ── */
+  const kvHtml = (rows) => rows.filter((k) => k[1]).map((k) => '<div><i title="' + esc(k[0]) + '">' + esc(k[0]) + '</i><span title="' + esc(String(k[1])) + '">' + esc(String(k[1])) + '</span></div>').join('');
+  const renderArch = () => {
+    const o = cur();
+    if (!o) { arch.innerHTML = ''; return; }
+    const m = rsMeta(o), f = o.files || {}, g = gateOf(o);
+    arch.innerHTML = '<div class="bm-ph">档案与用料</div><div class="wb-kv">' + kvHtml([['来源', m.origin || RS_SRC[m.source] || m.source], ['档位', m.tier], ['取自卡', m.card || '无'],
+      ['入口闸', g === 'bad' ? '✗ 画不出：' + rsShortErr(WB.probes[o.name].err) : g === 'blank' ? '✗ 能画出自己，但预览页空白' : g === 'pend' ? '检查中…' : '✓ 过']]) + '</div>'
+      + '<div class="bm-more"><button type="button" class="linklike" data-more>' + (WB.moreArch ? '▴ 收起其余字段' : '▾ 其余字段（条目 / 槽位 / 尺寸 / 用法 / 校准…）') + '</button>'
+      + (WB.moreArch ? '<div class="wb-kv">' + kvHtml([['条目', m.entry], ['类型', m.kind], ['槽位', m.slot], ['锚点', m.anchor], ['尺寸', m.size], ['墨线', m.ink_px], ['用法', m.usage], ['校准', m.calibration], ['出处', m.origin], ['备注', m.notes]]) + '</div>' : '') + '</div>'
+      + '<div class="bm-files">' + [['档案', ['meta.yaml']], ['成品', (f.out || []).map((n) => 'out/' + n)], ['配方', m.recipe ? [m.recipe] : []], ['生成', (f.codegen || []).map((n) => 'codegen/' + n)],
+        ['改进', (f.derived || []).map((n) => 'derived/' + n)], ['原资源', (f.reference || []).map((n) => 'reference/' + n)]]
+        .filter((l) => l[1].length).map((l) => '<span class="bm-lv"><i>' + l[0] + '</i>' + l[1].map((n) => '<button type="button" class="wb-file" data-p="' + esc(o.name + '/' + n) + '" title="' + esc(n) + '">' + esc(n.split('/').pop()) + '</button>').join('') + '</span>').join('') + '</div>';
+    arch.querySelector('[data-more]').onclick = () => { WB.moreArch = !WB.moreArch; renderArch(); };
+    arch.querySelectorAll('.wb-file[data-p]').forEach((b) => { b.onclick = () => openFile(b.dataset.p, b); });
+  };
+  const openFile = async (rel, btn) => {
+    arch.querySelectorAll('.wb-file.on').forEach((b) => b.classList.remove('on'));
+    btn.classList.add('on');
+    viewer.hidden = false; vp.textContent = rel;
+    if (/\.(png|jpe?g|webp|gif|svg)$/i.test(rel)) { vc.innerHTML = '<img alt="" src="' + env.rf('WorkSpace/assets/' + rel) + '">'; return; }
+    if (/\.(glb|gltf|bin|wasm|mp3|wav|ogg|ttf|woff2?)$/i.test(rel)) { vc.innerHTML = '<pre>二进制文件，这里只列出不展开。</pre>'; return; }
+    try {
+      const lines = (await (await fetch(env.rf('WorkSpace/assets/' + rel), { cache: 'no-store' })).text()).split('\n');
+      vc.innerHTML = '<pre>' + esc(lines.slice(0, 300).join('\n')) + '</pre>' + (lines.length > 300 ? '<div class="wb-more">只显示前 300 行（共 ' + lines.length + ' 行）</div>' : '');
+    } catch (e) { vc.textContent = '读不到：' + (e.message || e); }
+  };
+  q('[data-vx]').onclick = () => { viewer.hidden = true; arch.querySelectorAll('.wb-file.on').forEach((b) => b.classList.remove('on')); };
+
+  const effParams = (o) => { const v = WB.params[o.name] || {}, out = {}; for (const p of viewParams || []) out[p.key] = v[p.key] !== undefined ? v[p.key] : p.def; return out; };
+  const fmtP = (p, v) => (p.type === 'number' ? (Number(v).toFixed(Number(p.step) < 1 ? 1 : 0)) : String(v));
+  const renderParams = () => {
+    const o = cur();
+    if (!o) { pbox.innerHTML = ''; return; }
+    const m = rsMeta(o);
+    if (!viewParams || !viewParams.length || WB.chan !== 'draw') {
+      const pal = String(m.palette || '').split(/[;；]/)[0].trim().split(/\s+/).filter((c) => /^#[0-9a-fA-F]{3,8}$/.test(c));
+      pbox.innerHTML = '<div class="bm-ph">参数 · 直接调</div><div class="bm-noparams">这一件没有机读参数表——颜色、线宽写死在绘制库里，要调只能找右边的 AI。'
+        + (pal.length ? '<div class="bm-pal">' + pal.map((c) => '<i style="background:' + c + '" title="' + c + '"></i>').join('') + '</div>' : '')
+        + (m.ink_px || m.size ? '<div class="bm-fact">' + (m.ink_px ? '墨线 ' + esc(m.ink_px) + ' px' : '') + (m.size ? ' · 尺寸 ' + esc(String(m.size).slice(0, 44)) : '') + '</div>' : '') + '</div>'
+        + (canEdit ? '<div class="bm-acts"><button type="button" class="btn btn-sm" data-addp>让 AI 给这件补上参数表</button></div>' : '');
+      const add = pbox.querySelector('[data-addp]');
+      if (add) add.onclick = () => chat.ask('给这件资源对象补上机读参数表，默认外观不变：在生效脚本 ' + o.active + ' 的入口对象上加 params = [{key, label, type, def, min, max, step, options}]——'
+        + '至少含色板 10 色（type "color"）、墨线宽（type "number"）、状态枚举（type "select"，options 取自 meta.yaml 的 usage）；draw(ctx, x, y, t, s) 里 s 带了同名字段就以 s 为准、没带用 def。只动这一件，入口三条硬约定保持成立。', {});
+      return;
+    }
+    const v = WB.params[o.name] || (WB.params[o.name] = {});
+    const ctl = (p, i) => {
+      const val = v[p.key] !== undefined ? v[p.key] : p.def;
+      if (p.type === 'color') return '<input type="color" data-k="' + esc(p.key) + '" value="' + esc(/^#[0-9a-fA-F]{6}$/.test(String(val)) ? val : '#000000') + '">';
+      if (p.type === 'number') return '<input type="range" data-k="' + esc(p.key) + '" min="' + esc(p.min != null ? p.min : 0) + '" max="' + esc(p.max != null ? p.max : 100) + '" step="' + esc(p.step != null ? p.step : 1) + '" value="' + esc(val) + '">';
+      if (p.type === 'select') return '<select data-k="' + esc(p.key) + '">' + (p.options || []).map((x) => '<option value="' + esc(typeof x === 'object' ? x.value : x) + '"' + (String(typeof x === 'object' ? x.value : x) === String(val) ? ' selected' : '') + '>' + esc(typeof x === 'object' ? x.label : x) + '</option>').join('') + '</select>';
+      return '<input type="text" data-k="' + esc(p.key) + '" value="' + esc(val) + '">';
+    };
+    pbox.innerHTML = '<div class="bm-ph">参数 · 直接调<span class="bm-ph-s">拖一下立即重渲染 · 不用问 AI</span></div>'
+      + viewParams.map((p, i) => '<label class="bm-p"><i title="' + esc(p.key) + '">' + esc(p.label || p.key) + '</i>' + ctl(p, i) + '<em data-v="' + esc(p.key) + '">' + esc(fmtP(p, v[p.key] !== undefined ? v[p.key] : p.def)) + '</em></label>').join('')
+      + '<div class="bm-acts"><button type="button" class="btn btn-sm" data-writeback>让 AI 把这组值写成默认</button><button type="button" class="btn btn-sm" data-preset>恢复默认</button></div>';
+    const changed = () => viewParams.filter((p) => v[p.key] !== undefined && String(v[p.key]) !== String(p.def));
+    pbox.querySelectorAll('[data-k]').forEach((inp) => {
+      inp.oninput = () => {
+        const p = viewParams.find((x) => x.key === inp.dataset.k), num = p.type === 'number';
+        v[p.key] = num ? Number(inp.value) : inp.value;
+        const em = pbox.querySelector('[data-v="' + CSS.escape(String(p.key)) + '"]'); if (em) em.textContent = fmtP(p, v[p.key]);
+        if (viewShell) viewShell.send({ cmd: 'set', params: effParams(o) });
+      };
+    });
+    pbox.querySelector('[data-writeback]').onclick = () => {
+      const ch = changed();
+      if (!ch.length) { hintbar('还没动参数——先拖一下'); return; }
+      chat.ask('把这件资源对象的默认参数改成：' + ch.map((p) => (p.label || p.key) + ' = ' + fmtP(p, v[p.key])).join('、')
+        + '——写进参数表 ' + o.active + ' 的 params 里的 def 和绘制库里的默认值，让不传参数时就是这个样子；其余外观不动，入口三条硬约定保持成立。', {});
+    };
+    pbox.querySelector('[data-preset]').onclick = () => { WB.params[o.name] = {}; if (viewShell) viewShell.send({ cmd: 'set', params: effParams(o) }); renderParams(); };
+  };
+
+  /* ── 后台逐件验（判据同产线入口闸）：每验完一件就刷新左栏；选中那件验完就显示 ── */
   const probeOne = (name) => new Promise((ok) => {
     const o = objs.find((x) => x.name === name);
     if (!o) return ok(null);
-    if (rsIsImg(o)) { WB.probes[name] = { ok: true, ink: 0, err: '', img: 1 }; return ok(WB.probes[name]); }
-    if (!rsIsCode(o)) { WB.probes[name] = { ok: false, err: '这一类（' + (o.active || '').split('.').pop() + '）还没做预览' }; return ok(WB.probes[name]); }
-    const s = rsShell(stage, env, rsFile(o), (d) => { if (d.kind === 'ready') s.send({ cmd: 'probe' }); else if (d.kind === 'probed') { s.kill(); ok(d); } }, true);
+    if (rsIsImg(o)) return ok(WB.probes[name] = { ok: true, ink: 0, err: '', img: 1 });
+    if (!rsIsCode(o)) return ok(WB.probes[name] = { ok: false, err: '这一类（' + (o.active || '').split('.').pop() + '）还没做预览' });
+    const s = rsShell(paneB, env, rsFile(o), (d) => { if (d.kind === 'ready') s.send({ cmd: 'probe' }); else if (d.kind === 'probed') { s.kill(); ok(d); } }, true);
     setTimeout(() => { s.kill(); ok({ ok: false, err: '检查超时（20 秒）' }); }, 20000);
   });
-  const warm = async (i) => {
-    for (; i < objs.length; i++) {
-      if (!root.isConnected) return;   /* 面板已关 */
-      const o = objs[i];
+  /* 逐件验的顺序：先验选中的那件（厂长点了谁就先看谁），再按清单顺序验没验过的，最后补验各件的预览页。
+     原先按清单顺序一趟走——点最后一件要对着「检查中…」等十几秒（参数面板专项实测时露出）。最多等当前这一步做完（约 3 秒）就轮到选中的 */
+  const warm = async () => {
+    for (;;) {
+      if (!alive()) return;   /* 面板已关 */
+      const names = objs.map((o) => o.name);
+      const name = (WB.sel && !WB.probes[WB.sel] ? WB.sel : '') || names.find((n) => !WB.probes[n]) || names.find((n) => WB.probes[n].ok && WB.pages[n] === undefined);
+      if (!name) return;   /* 都验完了 */
+      const o = objs.find((x) => x.name === name);
       if (!WB.probes[o.name]) WB.probes[o.name] = await probeOne(o.name);
-      if (!root.isConnected) return;
-      renderList(); renderHead();
-      if (o.name === WB.sel) show();
+      if (!alive()) return;
+      renderOverview(); renderList();
+      /* 交了预览页的再看一眼是不是空白（入口闸第二条）；没有预览页='none'，不算错 */
+      if (WB.probes[o.name].ok && WB.pages[o.name] === undefined) WB.pages[o.name] = await checkPage(o.name);
+      if (!alive()) return;
+      renderOverview(); renderList();   /* 预览页的结论出来后要再刷一次（最后一件没有「下一件」替它刷新） */
+      if (o.name === WB.sel) { renderHead(); renderArch(); show(); }
       /* 用户还没点过：按左栏的分组顺序，自动停在第一件能画出的（一进来就看到有画面的，通常是角色） */
       if (WB.auto) { const best = objs.slice().sort((x, y) => RS_GROUPS.findIndex((g) => g[0] === rsGroupOf(x)) - RS_GROUPS.findIndex((g) => g[0] === rsGroupOf(y))).find((x) => WB.probes[x.name] && WB.probes[x.name].ok); if (best && best.name !== WB.sel) select(best.name, false); }
     }
   };
-  const reprobe = async (name) => { delete WB.probes[name]; const r = await probeOne(name); if (r) WB.probes[name] = r; };
+  /* 屏外开一页预览页，看两眼（700 毫秒 / 1600 毫秒各一次）：空白='blank'，有画面='ok'，没交预览页或读不到='none' */
+  const checkPage = (name) => rsInlinePage(env, 'WorkSpace/assets/' + name + '/preview/index.html', 0).then((html) => new Promise((ok) => {
+    if (!alive()) return ok('none');
+    const f = document.createElement('iframe'); f.className = 'wb-frame warm page'; f.setAttribute('title', ''); f.srcdoc = html;
+    paneB.appendChild(f);
+    let verdict = '';
+    const judge = () => { if (f.isConnected) verdict = rsPageBlank(f) || verdict; };
+    setTimeout(judge, 700); setTimeout(judge, 1600);
+    setTimeout(() => { WB.pageErr = WB.pageErr || {}; WB.pageErr[name] = rsPageErrs(f); f.remove(); ok(verdict ? 'blank' : 'ok'); }, 1900);
+  })).catch(() => 'none');
+  const reprobe = async (name) => { delete WB.probes[name]; delete WB.pages[name]; const r = await probeOne(name); if (r) WB.probes[name] = r; if (r && r.ok) WB.pages[name] = await checkPage(name); };
+  const loadUsage = async () => { WB.usage = await rsUsage(env, objs); if (alive()) { renderOverview(); renderHead(); renderList(); } };
+  /* 产线入口闸存的缩略图：先探一下在不在（在=左栏 B 缩略图立刻有，不用等画图壳） */
+  const loadEyes = () => Promise.all(objs.filter((o) => rsIsCode(o)).map((o) => new Promise((ok) => { const im = new Image(); im.onload = () => { WB.eyesOk.add(o.name); ok(); }; im.onerror = ok; im.src = eyesUrl(o); })))
+    .then(() => { if (alive()) renderList(); });
 
   const select = (name, byUser) => {
     WB.sel = name; if (byUser !== false) WB.auto = false;   /* 自动挑的（byUser=false）不算用户点过 */
-    renderList(); renderHead(); renderMat(); show();
-    q('wb-ai-obj').textContent = (cur() && (cur().meta || {}).name) || name || '';
+    renderList(); renderHead(); renderTools(); renderArch(); renderParams(); show();
+    const o = cur();
+    chat.setTarget(o ? { name: rsMeta(o).name || o.name, id: o.name, hint: '换对象点左边' } : null);
   };
 
-  /* 最右：AI——调改台同一条确认环（理解单 → 选项 → 开工闸 → 真改），选中哪件就带哪件的档案 */
-  chat = rsChat(root.querySelector('.wb-ai'), env, cur, snap, async () => {
-    window.__rsViewReady = viewReady;   /* 给 AI 栏等「改后」那一帧用（同一面板内） */
+  /* 最右：AI 栏——选中哪件就带哪件的档案（资源对象修改单：只许改这一个文件夹）；画面=中间窗口当前样子 */
+  const refresh = async () => {
     const j = await env.get('/api/playground-assets');
-    if (j && j.ok) { objs = WB.objs = j.objects || []; }
+    if (j && j.ok) objs = WB.objs = j.objects || [];
     window.dispatchEvent(new CustomEvent('pg-rebuilt'));   /* 开着的调改台听到就刷新游戏 */
     const name = WB.sel;
     if (name) await reprobe(name);
-    if (root.isConnected) { renderList(); renderHead(); renderMat(); show(); }
-  }, canEdit);
-  if (!canEdit) {   /* 老进程：改单的任务书还不许动资源对象——宁可不让派，也别派了白跑一趟 */
-    const ta = q('wb-input'), sb = q('wb-send');
-    ta.disabled = true; sb.disabled = true;
-    ta.placeholder = '改资源对象的单子要等控制台重启后才能派——其余三栏现在就能用';
-    root.querySelector('.wb-ai .wb-sec-h').insertAdjacentHTML('beforeend', '<span class="wb-badge" title="后端已更新，重启控制台服务后生效">等控制台重启</span>');
-  }
-  q('wb-ai-obj').textContent = (cur() && (cur().meta || {}).name) || WB.sel || '';
-  q('wb-vx').onclick = () => { viewer.hidden = true; mat.querySelectorAll('.wb-file.on').forEach((b) => b.classList.remove('on')); };
+    if (!alive()) return;
+    renderOverview(); renderList(); renderHead(); renderArch(); renderTools(); show();
+    await viewReady(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
+  chat = aibox({
+    root: root.querySelector('.bai'),
+    post: env.post,
+    ctx: () => { const s = cur(); return { sel: s ? { id: 'asset:' + s.name, name: s.name, type: 'asset' } : null, scene: '', ledger: '' }; },
+    frame: async () => { const png = await snap(); if (!png) return null; const fr = await saveShot(png); if (fr) fr.auto = true; return fr; },
+    shot: snap,
+    onDone: refresh,
+    afterUndo: refresh,
+    canEdit: () => (canEdit ? null : '改资源对象的单子要等控制台重启后才能派——其余两栏现在就能用'),
+  });
 
-  renderList(); renderHead(); renderMat(); show();
-  warm(0);
-  root.parentElement.addEventListener('rs-close', () => { pendShow++; killView(); }, { once: true });   /* 页签切走 / 面板关闭 */
+  search.oninput = () => { WB.q = search.value; renderList(); };
+  const onKey = (e) => { if ((e.key === 'r' || e.key === 'R') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) resetView(); };   /* R=复位视角（在输入框里打字时不抢） */
+  root.addEventListener('keydown', onKey);
+  if (WB.q) search.value = WB.q;
+  if (!WB.sel || !objs.some((o) => o.name === WB.sel)) WB.sel = (objs.find((o) => WB.probes[o.name] && WB.probes[o.name].ok) || objs[0] || {}).name || null;
+  renderOverview(); renderCats(); loadUsage(); loadEyes();
+  select(WB.sel, false);
+  warm();
+  root.parentElement.addEventListener('rs-close', () => { pendShow++; killView(); root.removeEventListener('keydown', onKey); }, { once: true });   /* 页签切走 / 面板关闭 */
 }
 
-/* 工作台最右栏的 AI：复用调改台的确认环与两个端点（understand → 选项卡 → 开工闸 → chat 真改）。
-   getSel()=当前选中的资源对象；snap()=截中间窗口当前画面（随单发出，AI 用读图工具看）；onRebuilt()=改完后的刷新 */
-function rsChat(box, env, getSel, snap, onRebuilt, canEdit) {
-  const msgs = box.querySelector('#wb-msgs'), ta = box.querySelector('#wb-input'), btn = box.querySelector('#wb-send');
-  const H = [];   /* 对话（内存，同调改台） */
-  let busy = false, cardSeq = 0, pend = null;
-  const say = (role, html, cls) => { const row = document.createElement('div'); row.className = 'pg-msg ' + role + (cls ? ' ' + cls : ''); row.innerHTML = '<b>' + (role === 'me' ? '我' : role === 'ai' ? 'AI' : '·') + '</b><span>' + html + '</span>'; msgs.appendChild(row); msgs.scrollTop = msgs.scrollHeight; return row; };
-  const sayText = (role, text) => say(role, esc(text).replace(/\n/g, '<br>'));
-  const thinking = (label) => { const row = say('ai', label + '<span class="pg-dots"><i></i><i></i><i></i></span>', 'pg-thinking'); return () => row.remove(); };
-  const ctxOf = () => { const s = getSel(); return { sel: s ? { id: 'asset:' + s.name, name: s.name, type: 'asset' } : null, scene: '', ledger: '' }; };
-  const showShot = (png, cap) => say('me', '<img class="wb-shot" alt="' + esc(cap) + '" src="' + png + '"><i class="wb-shotcap">' + esc(cap) + '</i>', 'wb-shotrow');
-
-  const understand = async (text, isFollow, pick) => {
-    if (busy) return;
-    if (!canEdit) return hintbar('改资源对象的单子要等控制台重启后才能派');
-    busy = true; btn.disabled = true;
-    const s = getSel();
-    let png = '';
-    try { png = await snap(); } catch (e) { /* 截不到就不带 */ }
-    let frame;
-    if (png) { try { const j = await env.post('/api/playground-frame', { png }); if (j && j.ok) frame = { path: j.path, w: 0, h: 0, texts: [] }; } catch (e) { /* 存不下就不带 */ } }
-    say('me', esc((isFollow ? '↳ 补充：' : '') + text.slice(0, 200)) + (s ? ' <i class="wb-tag">正在改：' + esc((s.meta || {}).name || s.name) + '</i>' : '') + (frame ? ' 📸带当前画面' : ''));
-    if (png) showShot(png, '发消息时的画面');
-    ta.value = '';
-    const done = thinking('理解中');
-    try {
-      const j = await env.post('/api/playground-understand', { message: text, notes: [], history: H.slice(-8, -1), ctx: ctxOf(), pick: pick || undefined, frame });
-      if (!j.ok) { say('sys', '理解单失败：' + esc(String(j.error || '')) + '——可直接再发。'); return; }
-      let u = j.understand;
-      if (!u) { H.push({ role: 'me', text }, { role: 'ai', text: String(j.raw || '') }); sayText('ai', String(j.raw || '（理解单无结构化回执）')); return; }
-      if (u.needChange === false) { H.push({ role: 'me', text }, { role: 'ai', text: u.reply || '' }); pend = null; sayText('ai', u.reply || '这条无需改动。'); return; }
-      if (u.needChange !== true) { sayText('ai', String(j.raw || '（理解单结构异常——请重发或换种说法）')); return; }
-      H.push({ role: 'me', text });
-      renderCard(text, u);
-    } catch (e) { say('sys', '网络异常：' + esc(e.message)); }
-    finally { done(); busy = false; btn.disabled = false; }
-  };
-  const optBtn = (o, i, ii) => '<button type="button" class="pg-optbtn' + (o.final ? ' primary' : '') + '" data-ii="' + ii + '" data-oi="' + i + '"><b>' + (o.final ? '✅ ' : String.fromCharCode(65 + i) + '、') + esc(o.label || ('选项' + (i + 1))) + '</b>' + (o.desc && o.desc !== o.label ? '<span>' + esc(o.desc) + '</span>' : '') + '</button>';
-  const renderCard = (origin, u) => {
-    if (Array.isArray(u.items) && u.items.length > 1) return renderMulti(origin, u);
-    if (Array.isArray(u.items) && u.items.length === 1) { const it = u.items[0]; u = { summary: it.summary || it.text || '', plan: it.plan || [], options: it.options || [] }; }
-    pend = origin;
-    const seq = ++cardSeq;
-    const plan = (u.plan || []).slice(0, 6).map((p) => '<li>' + esc(String(p)) + '</li>').join('');
-    const card = say('ai', '<div class="pg-uq">🤔 ' + esc(u.summary || '请确认改法：') + '</div>' + (plan ? '<ul class="pg-uplan">' + plan + '</ul>' : '')
-      + ((u.options || []).length ? '<div class="pg-uopts-v">' + u.options.slice(0, 4).map((o, i) => optBtn(o, i, -1)).join('') + '</div><div class="pg-ucustom">都不是？直接打字说明，AI 重新理解</div>' : ''), 'pg-ucard');
-    card.querySelectorAll('button[data-oi]').forEach((b) => {
-      b.onclick = () => {
-        if (seq !== cardSeq) return;
-        cardSeq++;
-        const o = (u.options || [])[Number(b.dataset.oi)] || {};
-        if (o.final) gate('【已确认】' + (o.desc || o.label || u.summary || origin));
-        else understand(origin + '\n（厂长已选：「' + (o.label || '') + '」' + (o.desc ? '——' + o.desc : '') + '，请据此细化理解继续出选项）', true);
-      };
-    });
-  };
-  const renderMulti = (origin, u) => {
-    pend = origin;
-    const seq = ++cardSeq;
-    const picks = new Array(u.items.length).fill(null);
-    const card = say('ai', '<div class="pg-usum">🤔 共 ' + u.items.length + ' 条意见（逐条确认，或一键采纳推荐）：</div>'
-      + u.items.map((it, i) => '<div class="pg-uitem" data-ii="' + i + '"><div class="pg-uq">' + (i + 1) + '. ' + esc(String(it.text || '')) + '</div>'
-        + (it.summary && it.summary !== it.text ? '<div class="pg-usum">🤔 ' + esc(String(it.summary)) + '</div>' : '')
-        + '<div class="pg-uopts-v">' + (it.options || []).slice(0, 3).map((o, j) => optBtn(o, j, i)).join('') + '</div></div>').join('')
-      + '<div class="pg-uopts"><button type="button" class="btn btn-sm" data-all="1">✅ 全部按推荐</button><button type="button" class="btn btn-sm primary" data-go="1" disabled>🚀 确认开工</button></div>'
-      + '<div class="pg-ucustom">✏ 不对？直接打字补充，AI 重新理解</div>', 'pg-ucard');
-    const go = card.querySelector('[data-go]');
-    const sync = () => { card.querySelectorAll('.pg-uitem').forEach((el, i) => el.classList.toggle('done', !!picks[i])); go.disabled = !picks.every(Boolean); };
-    card.querySelector('[data-all]').onclick = () => { if (seq !== cardSeq) return; u.items.forEach((it, i) => { picks[i] = (it.options || []).find((x) => x.final) || (it.options || [])[0] || null; }); sync(); };
-    card.querySelectorAll('button[data-oi]').forEach((b) => {
-      b.onclick = () => {
-        if (seq !== cardSeq) return;
-        const i = Number(b.dataset.ii), o = ((u.items[i] || {}).options || [])[Number(b.dataset.oi)];
-        if (!o) return;
-        if (!o.final) { cardSeq++; understand(origin + '\n（第' + (i + 1) + '条厂长已选「' + o.label + '」，请细化该条后重出全部理解）', true); return; }
-        picks[i] = o; sync();
-      };
-    });
-    go.onclick = () => { if (seq !== cardSeq || !picks.every(Boolean)) return; cardSeq++; gate('【已确认·' + u.items.length + ' 条】' + picks.map((o, i) => (i + 1) + '. ' + (o.desc || o.label)).join('；')); };
-  };
-  const gate = (finalText) => {
-    pend = null;
-    const seq = ++cardSeq;
-    const card = say('ai', '<div class="pg-usum">📌 已确认：' + esc(finalText) + '</div><div class="pg-uopts"><button type="button" class="btn btn-sm primary" data-go="1">🚀 开工</button><button type="button" class="btn btn-sm" data-no="1">先不改</button></div>', 'pg-ucard');
-    card.querySelector('[data-go]').onclick = () => { if (seq !== cardSeq) return; cardSeq++; card.querySelector('[data-go]').disabled = true; exec(finalText); };
-    card.querySelector('[data-no]').onclick = () => { if (seq !== cardSeq) return; cardSeq++; say('sys', '已取消，没动任何文件。'); };
-  };
-  const exec = async (text) => {
-    if (busy) return;
-    busy = true; btn.disabled = true;
-    let before = '';
-    try { before = await snap(); } catch (e) { /* 截不到就不比 */ }
-    H.push({ role: 'ai', text: '已确认：' + text });
-    const done = thinking('修改中（改这件的文件 + 重打包，约 1~3 分钟）');
-    try {
-      const j = await env.post('/api/playground-chat', { message: text, notes: [], history: H.slice(-8, -1), ctx: ctxOf() });
-      if (!j.ok) { say('sys', '失败：' + esc(String(j.error || ''))); return; }
-      H.push({ role: 'ai', text: String(j.reply || '') });
-      sayText('ai', (j.reply || '（无回执）') + (j.rebuilt ? '\n〔✓ 已重打包〕' : '\n〔未重打包' + (j.packTail ? '：' + j.packTail : '') + '〕'));
-      await onRebuilt();
-      let after = '';
-      try { if (window.__rsViewReady) await window.__rsViewReady(); after = await snap(); } catch (e) { /* 同上 */ }
-      if (before && after) say('sys', '<div class="wb-cmp"><figure><img alt="改前" src="' + before + '"><figcaption>改前</figcaption></figure><figure><img alt="改后" src="' + after + '"><figcaption>改后</figcaption></figure></div>');
-    } catch (e) { say('sys', '网络异常：' + esc(e.message)); }
-    finally { done(); busy = false; btn.disabled = false; }
-  };
-  const send = () => {
-    const t = ta.value.trim();
-    if (!t) return;
-    if (pend) understand(pend + '\n（厂长补充：' + t + '）', true);
-    else understand(t, false);
-  };
-  btn.onclick = send;
-  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } });
-  return { ask: (text) => understand(text, false), showShot };
-}
-
+const localHM = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };   /* 存档历史的时间按本地时区显示（原先直接切 ISO 串=UTC，差 8 小时） */
 function wirePlayground(m, gameURL) {
   const $ = (id) => m.querySelector('#' + id);
   const frame = $('pg-frame');
-  const S = { hooked: false, feat: [], paused: false, notes: [], ledger: [], history: [], scene: [], sel: null, searchQ: '', pend: null, cardSeq: 0, frame: null, objs: [] };
+  const S = { hooked: false, feat: [], paused: false, notes: [], ledger: [], history: [], scene: [], sel: null, objs: [], frozen: null };
   const post = (obj) => { try { frame.contentWindow.postMessage(Object.assign({ __pg: 1 }, obj), '*'); } catch (e) {} };
-  const say = (role, text) => {
-    S.history.push({ role, text });
-    const box = $('pg-msgs');
-    const row = document.createElement('div');
-    row.className = 'pg-msg ' + role;
-    row.innerHTML = '<b>' + (role === 'me' ? '我' : role === 'ai' ? 'AI' : '·') + '</b><span>' + esc(text) + '</span>';
-    box.appendChild(row);
-    box.scrollTop = box.scrollHeight;
-    return row;
+  let ai = null;   /* AI 栏（aibox，文件本函数后段装配）：这里所有「说话」都走它 */
+  const say = (role, text) => { if (ai) ai.say(role, text); };
+  /* AI 理解中状态行    return row;
   };
   /* AI 理解中状态行（2026-11-22 厂长拍板：彩色+动画）——返回可移除的行 */
   const sayThinking = () => {
@@ -2393,6 +2905,7 @@ function wirePlayground(m, gameURL) {
       };
       ren.onblur = () => { if (S.rename != null) { S.rename = null; renderChips(); } };
     }
+    if (ai) syncTarget();
   };
   /* 画面标记点：批注条里带对象的 → 编号圆点画到游戏画面（marks.set 全量同步，钩子覆盖层渲染） */
   const syncMarks = () => {
@@ -2407,18 +2920,18 @@ function wirePlayground(m, gameURL) {
     post({ cmd: 'marks.set', list });
   };
   const renderLedger = () => {
-    const kindOf = (k) => (k === 'rebuild' ? '已固化' : k === 'frame' ? '截帧' : '热改');
+    const kindOf = (k) => (k === 'rebuild' ? 'AI 已改' : k === 'frame' ? '截帧' : '热改');   /* 「已固化/热改」是场景树直改时代的说法；现在只有让 AI 改这一种 */
     $('pg-ledlist').innerHTML = S.ledger.length
       ? S.ledger.slice(-8).map((l) => '<div class="pg-led"><span class="chip ' + (l.kind === 'hot' ? 'c-pending' : 'c-done') + '">' + kindOf(l.kind) + '</span><span>' + esc(l.text) + '</span></div>').join('')
-      : '<p class="insp-tip">热改=会话生效；重打包=写进源码。</p>';
+      : '<p class="insp-tip">每次让 AI 改完，这里记一行。</p>';
   };
   /* 回存候选（v1.2.0 · 2026-11-23 厂长拍板「验收后把资源对象提成卡，先记 candidate」）：把资源对象整夹拷进经验库 实例夹/回存候选/。
-     只是候选包——不进 AssetLib、不动黄页台账；真正入库仍由厂长对资源库说 [入库处理]（两次拍板不变） */
+     留痕候选包——本按钮只拷经验库；归档发布时由发布官自动入资源库（2026-11-26 取消拍板，candidate、不覆盖） */
   const stash = (name) => fetch('/api/playground-stash', { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ app: curApp.dir, run: curRun.runId, name: name || undefined }) })
     .then((x) => x.json()).then((j) => {
       if (!j.ok) { hintbar('存回失败：' + j.error); return; }
-      hintbar('📦 已存成回存候选 ' + j.stashed.length + ' 件（还没入库——对资源库说 [入库处理] 才进库）');
+      hintbar('📦 已存成回存候选 ' + j.stashed.length + ' 件（归档发布时自动入资源库，candidate、不覆盖）');
       say('sys', '📦 回存候选：' + j.stashed.map((s) => s.name).join('、') + ' → ' + j.root);
     }).catch((err) => hintbar('存回失败：' + err.message));
   /* 资源对象面板（v1.2.0 · 2026-11-23 厂长定调「每个对象一个文件夹，游戏层引用即可」）：
@@ -2444,6 +2957,7 @@ function wirePlayground(m, gameURL) {
           const o = (S.objs || []).find((x) => x.name === el.dataset.name);
           S.sel = o ? { id: 'asset:' + o.name, name: o.name, type: 'asset' } : null;
           $('pg-objlist').querySelectorAll('.pg-obj').forEach((e2) => e2.classList.toggle('on', e2 === el));
+          syncTarget();
           hintbar('已选中资源对象 ' + el.dataset.name + '——发消息时会把它的档案带给 AI');
         };
       });
@@ -2453,7 +2967,7 @@ function wirePlayground(m, gameURL) {
       if (!j.ok) return;
       $('pg-cp').innerHTML = '<option value="">回滚点…</option>' + (j.list || []).map((c) => '<option value="' + c.n + '">cp-' + c.n + ' · ' + esc((c.why || '').slice(0, 18)) + '</option>').join('');
     }).catch(() => {});
-  const reloadGame = () => { closePetals(); closePickMenu(); frame.src = gameURL + (gameURL.includes('?') ? '&' : '?') + 'pg=' + Date.now(); S.hooked = false; S.paused = false; const pb = $('pg-pause'); if (pb) { pb.textContent = '⏸ 暂停'; pb.classList.remove('primary'); } loadObjs(); };
+  const reloadGame = () => { closePetals(); closePickMenu(); frame.src = gameURL + (gameURL.includes('?') ? '&' : '?') + 'pg=' + Date.now(); S.hooked = false; S.paused = false; S.frozen = null; const pb = $('pg-pause'); if (pb) { pb.textContent = '⏸ 暂停'; pb.classList.remove('primary'); } loadObjs(); };
   window.addEventListener('pg-rebuilt', () => { if (frame.isConnected) reloadGame(); });   /* 资源台工作台改完一件（v1.2.2）：开着的调改台跟着刷新 */
   const hookDot = (state) => { const d = $('pg-hookstate'); d.className = 'pg-hookdot ' + state; d.title = state === 'on' ? '已连接' : state === 'off' ? '未检测到钩子（旧产物）' : '连接中…'; };
   /* ── 点击目标选择器（二维 canvas2D 游戏用；三维游戏走下方的花瓣选择项）：
@@ -2653,13 +3167,52 @@ function wirePlayground(m, gameURL) {
     document.addEventListener('keydown', petalKey, true);
   };
 
+  /* 游戏重新装好后等它说「就绪」（改完 / 撤销后截「改后」对照图要等这一下） */
+  let readyWait = [];
+  const flushReady = () => { const l = readyWait; readyWait = []; for (const fn of l) fn(); };
+  const gameReady = (ms = 5000) => new Promise((ok) => { if (S.hooked) return ok(true); const t = setTimeout(() => ok(false), ms); readyWait.push(() => { clearTimeout(t); ok(true); }); });
+  /* 截当前帧（v1.2.0 厂长「可随时拾取游戏画面」）：钩子在游戏画完那一帧里截原尺寸，这里接回执。
+     save=true 存 Run 档案（playground/frames/）给 AI 用读图工具看；返回 {png,w,h,texts,blank,path}；没钩子 / 超时=null */
+  let frameWait = null;
+  const grabFrame = (ms, save) => new Promise((ok) => {
+    if (!S.hooked || !(S.feat || []).includes('frame.snap')) return ok(null);
+    const list = frameWait || (frameWait = []);
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; ok(null); } }, ms);
+    list.push(async (d) => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      const f = { png: d.png || '', w: d.w, h: d.h, texts: d.domText || [], blank: !!d.canvasBlank, path: '' };
+      if (save && f.png) {
+        try {
+          const j = await pgPost('/api/playground-frame', { png: f.png, w: f.w, h: f.h });
+          if (j && j.ok) { f.path = j.path; S.ledger.push({ kind: 'frame', text: '📸 截帧 ' + f.w + '×' + f.h + (f.blank ? '（界面页：画布为空，附界面文字）' : '') }); renderLedger(); }
+          else say('sys', '截帧存档失败：' + ((j && j.error) || '接口没回'));
+        } catch (err) { say('sys', '截帧网络异常：' + err.message); }
+      }
+      ok(f);
+    });
+    post({ cmd: 'frame.snap' });
+  });
+  /* 随消息自动附画面（2026-11-24 小样「当前画面随消息自动附上，不用再点截当前帧」）：
+     老服务端不认 frameAuto（带画面的消息一律被当成「评画面」）——没有 fa 就不自动附，免得把提问带偏 */
+  const frameFor = async () => {
+    if (!(await pgCap()).frameAuto || !S.hooked || !(S.feat || []).includes('frame.snap')) return null;
+    if (S.paused && S.frozen && Date.now() - S.frozen.at < 10 * 60000) return S.frozen;   /* 暂停中画面不动：复用上一张，不重截不重存 */
+    const f = await grabFrame(1500, true);
+    if (!f || !f.path) return null;
+    f.auto = true;
+    if (S.paused) S.frozen = Object.assign({ at: Date.now() }, f);
+    return f;
+  };
   const onMsg = (e) => {
     const d = e.data || {};
     if (!d.__pg) return;
-    if (d.kind === 'ready') { S.hooked = true; S.feat = Array.isArray(d.feat) ? d.feat : []; hookDot('on'); post({ cmd: 'scene.get' }); extLoad(); }   /* feat：钩子支持的指令（旧版打包的产物没有）；进场载入对象扩展表 */
+    if (d.kind === 'ready') { S.hooked = true; S.feat = Array.isArray(d.feat) ? d.feat : []; hookDot('on'); post({ cmd: 'scene.get' }); extLoad(); flushReady(); }   /* feat：钩子支持的指令（旧版打包的产物没有）；进场载入对象扩展表 */
     else if (d.kind === 'scene') { S.scene = d.nodes || []; }   /* 选择器数据源（场景树面板已退役，数据仍取） */
     else if (d.kind === 'state') {
       S.paused = !!d.paused;
+      if (!S.paused) S.frozen = null;   /* 继续播放=画面又动了：上一张暂停截图不再复用 */
       $('pg-pause').textContent = S.paused ? '▶ 继续' : '⏸ 暂停';
       $('pg-pause').classList.toggle('primary', S.paused);
     }
@@ -2681,21 +3234,12 @@ function wirePlayground(m, gameURL) {
         body: JSON.stringify({ app: curApp.dir, run: curRun.runId, x: d.x, y: d.y, zoom: d.zoom, full: d.full }) })
         .then((x2) => x2.json()).then((j) => {
           if (!j.ok) { say('sys', '图析存档失败：' + j.error + '——请用文字描述'); return; }
-          understand('（厂长在画面 (' + d.x + ',' + d.y + ') 处点选了场景树上没有的对象，局部放大图与全帧图已存档）请先看图识别这是什么，再决定怎么处理。', false, j);
+          ai.ask('（厂长在画面 (' + d.x + ',' + d.y + ') 处点选了场景树上没有的对象，局部放大图与全帧图已存档）请先看图识别这是什么，再决定怎么处理。', { pick: j, frame: null });
         }).catch((err) => say('sys', '图析网络异常：' + err.message));
     }
-    else if (d.kind === 'framesnap') {   /* 截当前帧（v1.2.0 厂长「可随时拾取游戏画面」）：存 Run 档案 → 发给 AI 看 */
-      fetch('/api/playground-frame', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ app: curApp.dir, run: curRun.runId, png: d.png, w: d.w, h: d.h }) })
-        .then((x2) => x2.json()).then((j) => {
-          if (!j.ok) { say('sys', '截帧存档失败：' + j.error); return; }
-          S.frame = { path: j.path, w: d.w, h: d.h, texts: d.domText || [], blank: !!d.canvasBlank };
-          S.ledger.push({ kind: 'frame', text: '📸 截帧 ' + d.w + '×' + d.h + (d.canvasBlank ? '（界面页：画布为空，附界面文字）' : '') }); renderLedger();
-          const typed = $('pg-input').value.trim();
-          if (typed) { $('pg-input').value = ''; understand(typed, false); }   /* 输入框里有话=带着这张帧一起发 */
-          else understand('（厂长截取了当前画面' + (d.canvasBlank ? '——画布还是空的，当前是界面页' : '') + (d.domText && d.domText.length ? '；画面上的界面文字：' + d.domText.join(' / ') : '')
-            + '）先看图：对照本单基准的画风节与刻度，说最该改的 3 处。', false);
-        }).catch((err) => say('sys', '截帧网络异常：' + err.message));
+    else if (d.kind === 'framesnap') {   /* 截当前帧的回执（v1.2.0）：交给等着的那个（grabFrame） */
+      const l = frameWait; frameWait = null;
+      for (const fn of l || []) fn(d);
     }
     else if (d.kind === 'swapped') hintbar('✓ 已换装 ' + d.file + '（未固化，刷新还原）');
     else if (d.kind === 'error') hintbar('调改台：' + d.text);
@@ -2705,11 +3249,16 @@ function wirePlayground(m, gameURL) {
   /* 工具栏（2026-11-20 v4.1：⏸ 暂停回炉=停 gameloop 定格画面方便编辑找问题；点选/截帧仍退役） */
   $('pg-exit').onclick = closePlayground;
   $('pg-pause').onclick = () => { closePetals(); closePickMenu(); post({ cmd: 'pause', on: !S.paused }); };   /* 继续/暂停切换：选取浮层一并关闭（2026-11-22 厂长实录） */
-  $('pg-snap').onclick = () => {   /* 截当前帧（v1.2.0）：钩子在游戏画完那一帧里截原尺寸 */
+  $('pg-snap').onclick = async () => {   /* 截当前帧（v1.2.0）：钩子在游戏画完那一帧里截原尺寸 */
     if (!S.hooked) { hintbar('调改台：未连接到游戏（旧产物没有钩子）——截不了'); return; }
-    if (!(S.feat || []).includes('frame.snap')) { hintbar('📸 这个游戏是旧版打包的（钩子里没有截帧指令）——在调教台让 AI 改一次会自动重打包，之后就有了'); return; }
+    if (!(S.feat || []).includes('frame.snap')) { hintbar('📸 这个游戏是旧版打包的（钩子里没有截帧指令）——让 AI 改一次会自动重打包，之后就有了'); return; }
     hintbar('📸 截图中…');
-    post({ cmd: 'frame.snap' });
+    const f = await grabFrame(4000, true);
+    if (!f) { hintbar('📸 没截到——游戏没响应'); return; }
+    const fr = Object.assign({ auto: false }, f), typed = ai.input.value.trim();
+    if (typed) { ai.input.value = ''; ai.send(typed, { frame: fr }); }   /* 输入框里有话=带着这张帧一起发 */
+    else ai.ask('（厂长截取了当前画面' + (f.blank ? '——画布还是空的，当前是界面页' : '') + (f.texts.length ? '；画面上的界面文字：' + f.texts.join(' / ') : '')
+      + '）先看图：对照本单基准的画风节与刻度，说最该改的 3 处。', { frame: fr });   /* 没话=让 AI 对照画风标准先评价 */
   };
   const stashAll = $('pg-stash-all');
   if (stashAll) stashAll.onclick = () => stash();
@@ -2740,183 +3289,32 @@ function wirePlayground(m, gameURL) {
     if (confirm('回滚到 cp-' + cp + '？（当前源码会先自动存一档）')) doIt();
     e.target.value = '';
   };
-  /* ── 聊天 = 改前确认环（2026-11-20 厂长拍板）：理解卡（相近选项+自定义）反复迭代 → 确定性选项 →
-     开工闸（顺带问「保存全部热改？」）→ 才真改。废话/纯提问在理解单就被兜住，不派改单 ── */
+  /* ── AI 栏（2026-11-24 换成共用的 aibox）：说一句 → 一句话确认〔一个「改」〕→ 可撤销。理解卡 / 选项大卡 / 开工闸 /「保存热改？」退役 ── */
   const mkCtx = () => ({
     sel: S.sel ? { id: S.sel.id, name: S.sel.name, type: S.sel.type || '' } : null,
     scene: S.scene.slice(0, 60).map((n) => (n.group ? '[' + n.group + '] ' : '') + n.name + (n.type ? '(' + n.type + ')' : '')
       + (n.type === 'config' && n.props && n.props.value !== undefined ? '=' + n.props.value : '')).join('；').slice(0, 1600),
     ledger: S.ledger.slice(-12).map((l) => (l.kind === 'hot' ? '[未固化]' : '[已固化]') + l.text).join('；').slice(0, 900),
   });
-  const understand = (text, isFollow, pick) => {
-    const notes = S.notes.filter((n) => true);
-    say('me', (isFollow ? '↳ 补充：' : '') + text.slice(0, 120) + (notes.length ? '（附元素 ×' + notes.length + '）' : '') + (S.frame ? ' 📸带截帧' : ''));
-    $('pg-input').value = '';
-    S.notes = []; renderChips();
-    const thinkRow = sayThinking();
-    const doneThink = () => { thinkRow.remove(); };
-    const btn = $('pg-send');
-    btn.disabled = true; btn.textContent = '理解中…';
-    const sentFrame = S.frame;   /* 截帧随单发出；成功后才清（失败可重发） */
-    fetch('/api/playground-understand', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ app: curApp.dir, run: curRun.runId, message: text, notes, history: S.history.slice(-8, -1), ctx: mkCtx(), pick: pick || undefined, frame: sentFrame || undefined }) })
-      .then((x) => x.json()).then((j) => {
-        doneThink();
-        btn.disabled = false; btn.textContent = '发送';
-        if (!j.ok) { say('sys', '理解单失败：' + j.error + '——可直接再发或点行尾💾固化'); return; }
-        if (sentFrame && S.frame === sentFrame) S.frame = null;
-        const u = j.understand;
-        if (!u) { say('ai', String(j.raw || '（理解单无结构化回执）')); return; }   /* 容错：非 JSON 当纯文本回复 */
-        if (Array.isArray(u.items) && u.items.length === 1 && !Array.isArray(u.items[0].options) === false) {
-          const it = u.items[0];   // 单条 items 退化为单卡（保持轻流程）
-          u = { needChange: true, summary: it.summary || it.text || '', plan: it.plan || [], options: it.options || [] };
-        }
-        if (u.needChange === false) { S.pend = null; syncPlaceholder(); say('ai', u.reply || '这条无需改动。'); return; }
-        if (u.needChange !== true) { say('ai', String(j.raw || '（理解单结构异常——请重发或换种说法）')); return; }
-        S.pend = text; syncPlaceholder();
-        renderUCard(text, u);
-      }).catch((err) => { doneThink(); btn.disabled = false; btn.textContent = '发送'; say('sys', '网络异常：' + err.message); });
+  const pgPost = (ep, body) => fetch(ep, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ app: curApp.dir, run: curRun.runId }, body)) }).then((x) => x.json());
+  const settle = async () => { await gameReady(); await new Promise((r) => setTimeout(r, 700)); };   /* 游戏重新装好、画出来（改完 / 撤销后截「改后」对照图要等这一下） */
+  ai = aibox({
+    root: m.querySelector('.pg-chat'),
+    history: S.history,
+    post: pgPost,
+    ctx: mkCtx,
+    notes: () => { const n = S.notes; S.notes = []; renderChips(); return n; },   /* 画面标注随单发出后就清 */
+    frame: frameFor,
+    shot: () => grabFrame(2500, false).then((f) => (f ? f.png : '')),
+    onDone: async (j, mm) => { if (j.rebuilt) { S.ledger.push({ kind: 'rebuild', text: mm.text.slice(0, 60) }); renderLedger(); reloadGame(); loadCps(); await settle(); } },
+    afterUndo: async () => { S.ledger.push({ kind: 'rebuild', text: '撤销上一次修改（回到改前）' }); renderLedger(); reloadGame(); loadCps(); await settle(); },
+  });
+  const syncTarget = () => {   /* AI 栏顶上「正在调谁」 */
+    const names = S.notes.map((n) => n.entity || n.layer || '').filter(Boolean);
+    ai.setTarget(S.notes.length ? { name: '画面上标注的 ' + S.notes.length + ' 处', id: '', hint: names.slice(0, 2).map((x) => '「' + x + '」').join('') + (names.length > 2 ? '…' : '') }
+      : S.sel ? { name: S.sel.name, id: S.sel.id, hint: '点画面或下方资源对象可换' }
+      : { name: '整局游戏', id: '', hint: '⏸ 暂停后点画面可指定对象' });
   };
-  const syncPlaceholder = () => { const ta = $('pg-input'); ta.placeholder = S.pend ? '补充说明你的意思（确认环迭代中）…' : '一行一条意见（Enter 换行，可多条一起发）· ⏸ 后点画面可标记对象…'; };
-  /* 理解卡：总结+计划+相近选项；非确定性选项→带着选择再迭代；final 选项→开工闸；多条意见=多议题卡（逐条确认） */
-  const renderUCard = (originText, u) => {
-    if (Array.isArray(u.items) && u.items.length > 1) { renderMultiCard(originText, u); return; }
-    S.cardSeq = (S.cardSeq || 0) + 1;
-    const seq = S.cardSeq;
-    const box = $('pg-msgs');
-    const card = document.createElement('div');
-    card.className = 'pg-msg ai pg-ucard';
-    const plan = (u.plan || []).slice(0, 6).map((p) => '<li>' + esc(String(p)) + '</li>').join('');
-    const opts = (u.options || []).slice(0, 4).map((o, i) => '<button type="button" class="pg-optbtn' + (o.final ? ' primary' : '') + '" data-oi="' + i + '">'
-      + '<b>' + (o.final ? '✅ ' : String.fromCharCode(65 + i) + '、') + esc(o.label || ('选项' + (i + 1))) + '</b>'
-      + (o.desc && o.desc !== o.label ? '<span>' + esc(o.desc) + '</span>' : '') + '</button>').join('');
-    card.innerHTML = '<b>AI</b><span>'
-      + '<div class="pg-uq">🤔 ' + esc(u.summary || '请确认改法：') + '</div>'
-      + (plan ? '<ul class="pg-uplan">' + plan + '</ul>' : '')
-      + (opts ? '<div class="pg-uopts-v">' + opts + '</div>'
-        + '<div class="pg-ucustom">都不是？直接打字说明，AI 重新理解</div>' : '')
-      + '</span>';
-    box.appendChild(card);
-    box.scrollTop = box.scrollHeight;
-    card.querySelectorAll('button[data-oi]').forEach((b) => {
-      b.onclick = () => {
-        if (seq !== S.cardSeq) return;   /* 旧卡按钮失效（已被后续迭代取代） */
-        S.cardSeq++;
-        const o = (u.options || [])[Number(b.dataset.oi)] || {};
-        if (o.final) gate(originText, u, o);
-        else understand(originText + '\n（厂长已选：「' + (o.label || '') + '」' + (o.desc ? '——' + o.desc : '') + '，请据此细化理解继续出选项）', true);
-      };
-    });
-  };
-  /* 多议题卡（草稿篮）：每条独立出选项独立确认，「全部按推荐」一键采纳，全确认后开工 */
-  const renderMultiCard = (originText, u) => {
-    S.cardSeq = (S.cardSeq || 0) + 1;
-    const seq = S.cardSeq;
-    const picks = new Array(u.items.length).fill(null);
-    const box = $('pg-msgs');
-    const card = document.createElement('div');
-    card.className = 'pg-msg ai pg-ucard';
-    card.innerHTML = '<b>AI</b><span><div class="pg-usum">🤔 共 ' + u.items.length + ' 条意见（逐条确认，或一键采纳推荐）：</div>'
-      + u.items.map((it, i) => '<div class="pg-uitem" data-ii="' + i + '"><div class="pg-uq">' + (i + 1) + '. ' + esc(String(it.text || '')) + '</div>'
-        + (it.summary && it.summary !== it.text ? '<div class="pg-usum">🤔 ' + esc(String(it.summary)) + '</div>' : '')
-        + '<div class="pg-uopts-v">' + (it.options || []).slice(0, 3).map((o, j) => '<button type="button" class="pg-optbtn' + (o.final ? ' primary' : '') + '" data-ii="' + i + '" data-oi="' + j + '">'
-          + '<b>' + (o.final ? '✅ ' : String.fromCharCode(65 + j) + '、') + esc(o.label || '') + '</b>'
-          + (o.desc && o.desc !== o.label ? '<span>' + esc(o.desc) + '</span>' : '') + '</button>').join('') + '</div></div>').join('')
-      + '<div class="pg-uopts"><button type="button" class="btn btn-sm" id="pg-mu-all">✅ 全部按推荐</button>'
-        + '<button type="button" class="btn btn-sm primary" id="pg-mu-go" disabled>🚀 确认开工</button></div>'
-      + '<div class="pg-ucustom">✏ 不对？直接打字补充（自定义），AI 重新理解</div></span>';
-    box.appendChild(card);
-    box.scrollTop = box.scrollHeight;
-    const refresh = () => {
-      card.querySelectorAll('.pg-uitem').forEach((el, i) => {
-        el.classList.toggle('done', !!picks[i]);
-        const head = el.querySelector('.pg-usum');
-        head.textContent = (i + 1) + '. ' + (u.items[i].text || '') + (picks[i] ? ' ✅ ' + picks[i].label : (u.items[i].summary ? ' —— ' + u.items[i].summary : ''));
-      });
-      card.querySelector('#pg-mu-go').disabled = !picks.every(Boolean);
-    };
-    card.querySelectorAll('button[data-oi]').forEach((b) => {
-      b.onclick = () => {
-        if (seq !== S.cardSeq) return;
-        const i = Number(b.dataset.ii);
-        const o = (u.items[i].options || [])[Number(b.dataset.oi)];
-        if (!o) return;
-        if (!o.final) { understand(originText + '\n（第' + (i + 1) + '条厂长已选「' + o.label + '」，请细化该条后重出全部理解）', true); return; }
-        picks[i] = o; refresh();
-      };
-    });
-    card.querySelector('#pg-mu-all').onclick = () => {
-      if (seq !== S.cardSeq) return;
-      for (let i = 0; i < u.items.length; i++) {
-        const o = (u.items[i].options || []).find((x) => x.final) || (u.items[i].options || [])[0];
-        if (o) picks[i] = o;
-      }
-      refresh();
-    };
-    card.querySelector('#pg-mu-go').onclick = () => {
-      if (seq !== S.cardSeq || !picks.every(Boolean)) return;
-      S.cardSeq++;
-      gate2('【已确认·' + u.items.length + ' 条】' + picks.map((o, i) => (i + 1) + '. ' + (o.desc || o.label)).join('；'));
-    };
-  };
-  /* 开工闸：确定性选项已选定——有未保存热改先问「保存？（是/否）」（2026-11-20 厂长拍板，替代全局保存按钮） */
-  const gate = (originText, u, opt) => {
-    gate2('【已确认】' + (opt.desc || opt.label || u.summary || originText));
-  };
-  const gate2 = (finalText) => {
-    S.pend = null; syncPlaceholder();
-    const hots = S.ledger.filter((l) => l.kind === 'hot');
-    const box = $('pg-msgs');
-    const card = document.createElement('div');
-    card.className = 'pg-msg ai pg-ucard';
-    card.innerHTML = '<b>AI</b><span><div class="pg-usum">📌 已确认：' + esc(finalText) + '</div>'
-      + (hots.length
-        ? '<div class="pg-usum">💾 检测到 ' + hots.length + ' 条未保存热改（场景树直改，重打包后会丢）</div><div class="pg-uopts">'
-          + '<button type="button" class="btn btn-sm primary" id="pg-g-save">💾 保存热改并开工</button>'
-          + '<button type="button" class="btn btn-sm" id="pg-g-go">不保存，直接开工</button></div>'
-        : '<div class="pg-uopts"><button type="button" class="btn btn-sm primary" id="pg-g-go">🚀 开工</button></div>')
-      + '</span>';
-    box.appendChild(card);
-    box.scrollTop = box.scrollHeight;
-    const run = (withHots) => {
-      S.cardSeq++;
-      let msg = finalText;
-      if (withHots) msg += '\n并把以下热改一并固化进源码（写进 GAME_CONFIG 初值/对应资源）：' + hots.map((l) => l.text).join('；');
-      if (withHots) for (const l of S.ledger) if (l.kind === 'hot') l.kind = 'rebuild';
-      renderLedger();
-      execModify(msg);
-    };
-    const bs = card.querySelector('#pg-g-save');
-    if (bs) bs.onclick = () => run(true);
-    card.querySelector('#pg-g-go').onclick = () => run(false);
-  };
-  /* 真改（确认后唯一入口）：走现有改单——存档→调改工改源码→重打包→热载 */
-  const execModify = (text) => {
-    say('me', text.length > 160 ? text.slice(0, 160) + '…' : text);
-    const workRow = sayThinking();
-    workRow.querySelector('span').innerHTML = '修改中<span class="pg-dots"><i></i><i></i><i></i></span>（改源码+重打包，约 1~3 分钟）';
-    const doneWork = () => { workRow.remove(); };
-    const btn = $('pg-send');
-    btn.disabled = true; btn.textContent = '修改中…';
-    fetch('/api/playground-chat', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ app: curApp.dir, run: curRun.runId, message: text, notes: [], history: S.history.slice(-8, -1), ctx: mkCtx() }) })
-      .then((x) => x.json()).then((j) => {
-        doneWork();
-        btn.disabled = false; btn.textContent = '发送';
-        if (!j.ok) { say('sys', '失败：' + j.error); return; }
-        say('ai', (j.reply || '（无回执）') + (j.rebuilt ? '〔✓ 已重打包，热载刷新〕' : '〔未重打包' + (j.packTail ? '：' + j.packTail : '') + '〕'));
-        if (j.rebuilt) { S.ledger.push({ kind: 'rebuild', text: text.slice(0, 40) }); renderLedger(); reloadGame(); loadCps(); }
-      }).catch((err) => { doneWork(); btn.disabled = false; btn.textContent = '发送'; say('sys', '网络异常：' + err.message); });
-  };
-  const send = () => {
-    /* 草稿篮（2026-11-20 拍板）：一行一条意见，Enter 只换行——多条一次理解逐条出选项，一次开工 */
-    const lines = $('pg-input').value.split('\n').map((t) => t.trim()).filter(Boolean);
-    if (!lines.length) return;
-    if (S.pend) understand(S.pend + '\n（厂长补充：' + lines.join('；') + '）', true);
-    else understand(lines.length > 1 ? lines.map((t, i) => (i + 1) + '. ' + t).join('\n') : lines[0], lines.length > 1);
-  };
-  $('pg-send').onclick = send;
-  $('pg-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); });
   /* 验收裁决（2026-11-20 拍板：验收即调改，裁决就在调改台） */
   const verdict = (action, reason) => fetch('/api/flow-action', { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ app: curApp.dir, run: curRun.runId, action, reason }) })
@@ -2925,18 +3323,60 @@ function wirePlayground(m, gameURL) {
       if (j.ok) { closePlayground(); flowKey = ''; refreshRuns(); setFlowPoll(); }
     }).catch((e) => hintbar('提交失败：' + e.message));
   $('pg-accept').onclick = () => { if (confirm('验收通过？发布官归档，流程完结。')) verdict('accept', ''); };
-  $('pg-reject').onclick = () => {
+  /* 驳回（2026-11-24）：原因先摆出来，厂长看一眼、改两句再提交。此前是点了就发，而且前端自己截到 180 字
+     （服务端 2026-11-24 已放到 4000 字——前端不放开等于没放开）。底稿=画面标注 + 改动账 + 资源审定台里打回的对象
+     （rsReview 只记在浏览器本地——并进这份驳回原因，才算进了档案：review/<轮>-reject.json，返工单与总结读的都是它） */
+  const buildReason = () => {
     const parts = [];
     for (const n of S.notes) if (n.note) parts.push('「' + (n.entity || n.layer || '未标注') + '」' + (n.x ? '(' + n.x + ',' + n.y + ')' : '') + '：' + n.note);
-    for (const l of S.ledger) parts.push((l.kind === 'hot' ? '〔未固化热改〕' : '〔已固化〕') + l.text);
-    verdict('reject', parts.length ? '【调改台】' + parts.join('；').slice(0, 180) : '【调改台】见对话记录');
+    for (const l of S.ledger) if (l.kind !== 'frame') parts.push((l.kind === 'hot' ? '〔未固化热改〕' : '〔本局 AI 改过〕') + l.text);   /* 截帧记录不是改了什么，不进底稿 */
+    const rej = rsReview.rejected();
+    return (parts.length ? '【调改台】' + parts.join('；') + '\n' : '') + (rej.length ? '【资源对象打回】' + rej.map(([name, r]) => name + '：' + r.reason).join('；') : '');
   };
+  const openReject = () => {
+    const old = m.querySelector('.pg-rejectbox');
+    if (old) { old.remove(); return; }
+    const rej = rsReview.rejected();
+    const box = document.createElement('div');
+    box.className = 'pg-rejectbox';
+    box.innerHTML = '<div class="pg-rejectb" role="dialog" aria-label="驳回原因"><b>驳回原因</b><span>原样交给返工单、也进经验库——写全。'
+      + (rej.length ? '资源审定台打回了 ' + rej.length + ' 件，已经并进来。' : '') + '</span>'
+      + '<textarea rows="7" maxlength="4000"></textarea><div class="pg-rejectf"><span class="mono"></span>'
+      + '<button type="button" class="btn" data-x>取消</button><button type="button" class="btn primary" data-ok>确认驳回</button></div></div>';
+    m.querySelector('.pg-panel').appendChild(box);
+    const ta = box.querySelector('textarea'), cnt = box.querySelector('.mono'), ok = box.querySelector('[data-ok]');
+    ta.value = buildReason();
+    const sync = () => { cnt.textContent = ta.value.length + ' / 4000'; ok.disabled = !ta.value.trim(); };
+    ta.oninput = sync; sync(); ta.focus();
+    box.querySelector('[data-x]').onclick = () => box.remove();
+    ok.onclick = () => { const t = ta.value.trim(); if (!t) return; box.remove(); verdict('reject', t); };
+  };
+  $('pg-reject').onclick = openReject;
   /* 启动 */
   frame.src = gameURL;
-  syncPlaceholder();
   loadObjs();   /* v1.2.0 资源对象面板 */
   /* 会话存档恢复（2026-11-20 厂长拍板「单独存档」）：chat.ndjson 回放，重进调改台不丢历史；AI 上下文同步预填 */
-  const ready = () => say('sys', '调改台就绪：场景树选元素（直改即时生效 · 💾 单项固化 · 📌 发给对话）。发意见先出理解卡（选项+自定义反复确认），点确定性选项才开工，开工前会问是否保存热改。🎮 试玩开独立窗口。');
+  /* 从资源审定台带过来的意图：「让游戏用上」=把一句话放进输入框（回车才发）；「在游戏里定位」=场景树里有同名节点就高亮 */
+  const runIntent = async () => {
+    const it = pgIntent; pgIntent = null;
+    if (!it) return;
+    if (it.mode === 'wire') {
+      ai.input.value = '让游戏用上资源对象 ' + it.asset + '（句柄 __ASSETS__[\'' + it.asset + '\'].draw），替换程序自己画的同款，观感以这件资源对象为准';
+      ai.input.dispatchEvent(new Event('input'));
+      say('sys', '这件还没进游戏。回车就把这句发给 AI（措辞可以先改）；不想要就清掉。');
+      ai.input.focus();
+      return;
+    }
+    const name = String(it.asset || ''), nm = S.objs.find((o) => o.name === name), zh = nm && nm.meta && nm.meta.name;
+    for (let i = 0; i < 12 && !S.scene.length; i++) await new Promise((r) => setTimeout(r, 250));   /* 等场景树到手（最多 3 秒） */
+    const hit = S.scene.find((n) => n && n.type === 'asset' && (n.name === name || (n.id || '').includes(name) || (zh && n.name === zh)))
+      || S.scene.find((n) => n && (n.id || '').includes(name) || n.name === name || (zh && n.name === zh));
+    if (!hit) { say('sys', '场景树里没有登记「' + (zh || name) + '」——它可能画在背景层里、没单独登记。要改它的长相，回资源审定台。'); return; }
+    S.sel = { id: hit.id, name: hit.name, type: hit.type || '' };
+    post({ cmd: 'hl.set', id: hit.id }); syncTarget();
+    say('sys', '已在画面上高亮「' + hit.name + '」。要改它，直接说。');
+  };
+  const ready = () => { say('sys', '调改台就绪：对 AI 说一句想怎么改 → 它复述一句、你点「改」→ 不满意点「撤销」。⏸ 暂停后点画面可以指定对象。'); syncTarget(); runIntent(); };
   fetch('/api/playground-history?app=' + encodeURIComponent(curApp.dir) + '&run=' + encodeURIComponent(curRun.runId))
     .then((x) => x.json()).then((j) => {
       if (j.ok && (j.list || []).length) {
@@ -2945,12 +3385,12 @@ function wirePlayground(m, gameURL) {
           const role = h.role === 'me' ? 'me' : h.role === 'ai' ? 'ai' : 'sys';
           if (role !== 'sys') S.history.push({ role, text: h.text });
           const row = document.createElement('div');
-          row.className = 'pg-msg ' + role + ' hist';
-          row.innerHTML = '<b>' + (role === 'me' ? '我' : role === 'ai' ? 'AI' : '·') + '</b><span>' + esc((h.ts || '').slice(11, 16) + ' ' + h.text) + '</span>';
+          row.className = 'ab-msg ' + role + ' hist';
+          row.innerHTML = (role === 'ai' ? '<b>AI</b>' : '') + '<span>' + esc((role === 'sys' ? localHM(h.ts) + ' ' : '') + h.text) + '</span>';
           box.appendChild(row);
         }
         const sep = document.createElement('div');
-        sep.className = 'pg-msg sys';
+        sep.className = 'ab-msg sys hist';
         sep.innerHTML = '<span>── 以上为存档历史（会话恢复）──</span>';
         box.appendChild(sep);
         box.scrollTop = box.scrollHeight;
@@ -3039,12 +3479,23 @@ function flowNodePanel() {
   const msgs = (FLOW.events || []).filter((e) => e.from === s.bot || e.to === s.bot).slice(-12).reverse();
   const canRetry = ['failed', 'cancelled'].includes(st.state);
   const tm = (t) => String(t || '').slice(11, 19) || '—';
+  /* v1.3.1 节点说明三件套（2026-11-26 厂长要求）：作用（flow desc）/目录（工作·产物·日志）/流程（上游+下游） */
+  const stepNames = {}; (FLOW.flow.steps || []).forEach((x) => { stepNames[x.id] = x.name || x.id; });
+  const stateZh = (id) => { const x = FLOW.state.steps[id] || {}; const pr = STEP_STATE[x.state]; return (pr ? pr[0] : x.state || '未跑'); };
+  const ups = String(s.needs || '').split('+').filter(Boolean).map((n) => stepNames[n] || n + '（' + stateZh(n) + '）');
+  const downs = (FLOW.flow.edges || []).filter((e) => e.a === s.id).map((e) => stepNames[e.b] || e.b);
+  const outDir = s.out && s.out.includes('/') ? s.out.slice(0, s.out.lastIndexOf('/')) : '';
   return '<div class="insp-title-row"><span class="bot-av">' + esc(bot.avatar || '🤖') + '</span><div><b>' + esc(s.name) + '</b><div class="mono insp-sub">' + esc(s.id) + ' · ' + esc(s.mode) + '</div></div></div>'
     + '<dl class="kv" style="margin-top:10px">'
+    + '<dt>作用</dt><dd>' + esc(s.desc || bot.role || '—') + '</dd>'
     + '<dt>状态</dt><dd>' + sl + '（' + esc(st.state || '') + '）</dd>'
     + '<dt>负责 bot</dt><dd>' + esc(bot.name || s.bot || '—') + '</dd>'
     + '<dt>尝试</dt><dd>第 ' + (st.attempt || 0) + ' 次 · ' + esc(st.engine || '—') + '</dd>'
     + '<dt>起止</dt><dd class="mono">' + esc(tm(st.started_at) + ' → ' + tm(st.finished_at)) + '</dd>'
+    + '<dt>目录</dt><dd>工作 <span class="mono">WorkSpace/</span>'
+    + (s.out ? ' · 产物 <span class="mono">WorkSpace/' + esc(s.out) + '</span><button type="button" class="path-btn" data-open="' + esc(curRun.dir + '/WorkSpace' + (outDir ? '/' + outDir : '')) + '">打开产物目录</button>' : '')
+    + '<br>日志 <span class="mono">stages/' + esc(s.id) + '/</span><button type="button" class="path-btn" data-open="' + esc(curRun.dir + '/stages/' + s.id) + '">打开</button></dd>'
+    + '<dt>流程</dt><dd>上游：' + (ups.length ? esc(ups.join('、')) : '—（起点）') + '<br>下游：' + (downs.length ? esc(downs.join('、')) : '—（终点）') + '</dd>'
     + '<dt>交付契约</dt><dd>' + esc(s.out) + '</dd>'
     + '<dt>验收</dt><dd>' + esc(s.accept || '—') + '</dd>'
     + '<dt>产物</dt><dd>' + (st.artifact ? esc(st.artifact) : '—') + '</dd>'
@@ -3083,6 +3534,64 @@ function flowBotPanel() {
     + '<div class="insp-sec"><div class="insp-k">通信 · 最近 ' + msgs.length + ' 条</div>'
     + '<div class="loglines">' + (msgs.length ? msgs.map((e) => '<div>' + (e.ts || '').slice(11, 19) + ' ' + esc(e.from) + '→' + esc(e.to) + ' ' + esc(e.text || e.kind) + '</div>').join('') : '<div>暂无</div>') + '</div></div>';
 }
+/* ── 测试浏览器稽查（browser-cop · 2026-11-28 厂长拍板做进客户端）：顶栏 🧪 浏览器 →
+   清点所有带调试口的 Chrome（归属：常驻/哪条 Run/旧版泄漏），一键杀异常、终止对应 Run ── */
+function bcEsc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+async function bcRender() {
+  let j;
+  try { j = await fetch('/api/test-browsers').then((x) => x.json()); } catch (e) { hintbar('稽查失败：' + e.message); return; }
+  if (!j.ok) { hintbar('稽查失败：' + (j.error || '')); return; }
+  const rows = j.rows || [];
+  const html = rows.length ? rows.map((r) => {
+    const cls = r.abnormal ? 'color:var(--warn,#b45309);font-weight:600' : 'color:var(--muted)';
+    return '<div class="bc-row"><span class="mono">' + r.pid + '</span><span class="mono">' + bcEsc(r.etime) + '</span>'
+      + '<span style="' + cls + '">' + bcEsc(r.label) + (r.run ? ' · ' + bcEsc(r.run) : '') + '</span>'
+      + '<span class="mono">port ' + bcEsc(r.port || '—') + '</span>'
+      + (r.abnormal ? '<button type="button" class="btn btn-sm" data-bc-kill="' + r.pid + '">终止</button>' : '<span class="mono">（留）</span>')
+      + '</div>';
+  }).join('') : '<p class="insp-tip">本机没有任何带调试口的测试浏览器。</p>';
+  const byRun = j.byRun || {};
+  const runBtns = Object.keys(byRun).map((run) => '<button type="button" class="btn btn-sm" data-bc-abort="' + bcEsc(run) + '">终止 ' + bcEsc(run) + '</button>').join(' ');
+  let ov = document.getElementById('bc-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'bc-overlay';
+    ov.className = 'bc-overlay';
+    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = '<div class="bc-panel"><div class="bc-cap"><b>🧪 测试浏览器稽查</b>'
+    + '<span class="mono">异常 ' + (j.abnormalCount || 0) + ' / 共 ' + rows.length + '（常驻 9777 量数 · 9778 动态三闸属正常，不清）</span>'
+    + '<span style="margin-left:auto;display:flex;gap:6px">'
+    + (j.abnormalCount ? '<button type="button" class="btn btn-sm" id="bc-kill-all">全杀异常</button>' : '')
+    + '<button type="button" class="btn btn-sm" id="bc-close">关闭</button></span></div>'
+    + (runBtns ? '<div class="bc-cap" style="font-size:12.5px">泄漏归属：<span style="display:flex;gap:6px">' + runBtns + '</span></div>' : '')
+    + html + '</div>';
+  ov.querySelectorAll('[data-bc-kill]').forEach((b) => { b.onclick = () => bcKill({ pids: [Number(b.dataset.bcKill)] }); });
+  const ka = document.getElementById('bc-kill-all');
+  if (ka) ka.onclick = () => bcKill({ abnormal: true });
+  ov.querySelectorAll('[data-bc-abort]').forEach((b) => { b.onclick = () => bcAbort(b.dataset.bcAbort); });
+  document.getElementById('bc-close').onclick = () => ov.remove();
+}
+async function bcKill(body) {
+  const j = await fetch('/api/test-browsers/kill', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json());
+  hintbar(j.ok ? '已终止 ' + (j.killed || []).length + ' 个实例' : '终止失败：' + j.error);
+  bcRender();
+}
+async function bcAbort(run) {
+  if (!confirm('终止 ' + run + '？（abort，产物保留）')) return;
+  const j = await fetch('/api/flow-action', { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ app: 'minigame-develop-flow', run, action: 'abort' }) }).then((x) => x.json());
+  hintbar(j.ok ? run + ' 已终止（cancelled）' : '终止失败：' + j.error);
+  bcKill({ abnormal: true });
+  if (typeof refreshRuns === 'function') refreshRuns();
+  bcRender();
+}
+(function wireBrowsersCop() {
+  const b = document.getElementById('tb-browsers');
+  if (b) b.onclick = () => bcRender();
+})();
+
 /* 引擎模式收尾：脚本载入即接线完成（工厂模式为默认态） */
 /* 调试导出（只读）：检查器/排障用 */
 window.__dbg = () => ({ curApp: curApp && curApp.dir, curRun: curRun && curRun.runId, kind: curRun && curRun.kind, status: curRun && curRun.status, curView, flowFetching, FLOW: !!FLOW, flowKey });

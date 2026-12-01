@@ -1,0 +1,180 @@
+{
+ "view": {
+  "w": 1280,
+  "h": 720,
+  "unit": "world:xz",
+  "origin": "相机地面中心（每帧）",
+  "note": "节点 x,y = 世界 (x,z) 中心点；w,h = 该物可见范围（世界单位）"
+ },
+ "groups": [
+  "地图",
+  "实体",
+  "UI"
+ ],
+ "nodes": [
+  {
+   "id": "map-ground",
+   "name": "地面",
+   "type": "map",
+   "group": "地图",
+   "parent": ""
+  },
+  {
+   "id": "map-traveller",
+   "name": "旅人·纸片",
+   "type": "entity",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "enemies-box",
+   "name": "纸箱兵群",
+   "type": "entity",
+   "group": "实体",
+   "parent": "",
+   "individuals": "enemy-<池id>"
+  },
+  {
+   "id": "enemies-cone",
+   "name": "锥燕群",
+   "type": "entity",
+   "group": "实体",
+   "parent": "",
+   "individuals": "enemy-<池id>"
+  },
+  {
+   "id": "enemies-disc",
+   "name": "圆墩群",
+   "type": "entity",
+   "group": "实体",
+   "parent": "",
+   "individuals": "enemy-<池id>"
+  },
+  {
+   "id": "boss-book",
+   "name": "册妖",
+   "type": "entity",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "loot-group",
+   "name": "纸屑群",
+   "type": "entity",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "bullets-group",
+   "name": "纸签群",
+   "type": "entity",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "enemy-shots-group",
+   "name": "敌弹群",
+   "type": "entity",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "fx-group",
+   "name": "纸片特效",
+   "type": "fx",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "fx-rings",
+   "name": "纸环",
+   "type": "fx",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "fx-sparks",
+   "name": "暖金火星",
+   "type": "fx",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "fx-fold",
+   "name": "折页冲击波",
+   "type": "fx",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "target-mark",
+   "name": "落点墨圈",
+   "type": "entity",
+   "group": "实体",
+   "parent": ""
+  },
+  {
+   "id": "hud",
+   "name": "纸卡 HUD",
+   "type": "ui",
+   "group": "UI",
+   "parent": ""
+  },
+  {
+   "id": "hud-lives",
+   "name": "生命心",
+   "type": "ui",
+   "group": "UI",
+   "parent": "hud"
+  },
+  {
+   "id": "hud-xp",
+   "name": "经验条",
+   "type": "ui",
+   "group": "UI",
+   "parent": "hud"
+  },
+  {
+   "id": "hud-wave",
+   "name": "波次·计时",
+   "type": "ui",
+   "group": "UI",
+   "parent": "hud"
+  },
+  {
+   "id": "hud-coins",
+   "name": "金币",
+   "type": "ui",
+   "group": "UI",
+   "parent": "hud"
+  },
+  {
+   "id": "upgrade-panel",
+   "name": "升级面板",
+   "type": "ui",
+   "group": "UI",
+   "parent": ""
+  },
+  {
+   "id": "boss-bar",
+   "name": "册妖血条",
+   "type": "ui",
+   "group": "UI",
+   "parent": ""
+  },
+  {
+   "id": "title-card",
+   "name": "标题卡",
+   "type": "ui",
+   "group": "UI",
+   "parent": ""
+  },
+  {
+   "id": "result-card",
+   "name": "结算卡",
+   "type": "ui",
+   "group": "UI",
+   "parent": ""
+  }
+ ]
+}

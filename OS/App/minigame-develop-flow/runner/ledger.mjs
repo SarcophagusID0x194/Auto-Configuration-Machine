@@ -17,9 +17,15 @@ export function progress(ctx) {
 }
 
 export function save(ctx) {
+  /* 外部改名（控制台 flow-rename）直接写盘，runner 内存态不知情——save 前以盘上 title 为准吸收，
+     防整份重写把改名冲掉（2026-11-26 修复「游戏名保存后一会就失效」：执行中 Run 每次写账本回退旧名） */
+  const p = ctx.S('state.json');
+  try {
+    const disk = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (typeof disk.title === 'string' && disk.title && disk.title !== ctx.state.title) ctx.state.title = disk.title;
+  } catch { /* 盘上暂不可读（建账前）忽略 */ }
   ctx.state.updated_at = new Date().toISOString();
   ctx.state.progress = progress(ctx);
-  const p = ctx.S('state.json');
   fs.writeFileSync(p + '.tmp', JSON.stringify(ctx.state, null, 2));
   fs.renameSync(p + '.tmp', p);
 }

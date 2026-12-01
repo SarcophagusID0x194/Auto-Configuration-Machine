@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" width="800" height="240" font-family="system-ui">
+  <!-- 页面流程（板载骨架）· 界面设计师按 GDD 页面清单补全并写 data-trigger -->
+  <g data-id="flow-hud" data-kind="page" data-states="normal" data-source="docs/scene-map.json">
+    <rect x="40" y="80" width="160" height="64" rx="8" fill="#e8d3ac" stroke="#5a3a28" stroke-width="2"/>
+    <text x="64" y="120" font-size="20" fill="#5a3a28">开始页（待补）</text>
+    <path d="M 200 112 H 300" stroke="#5a3a28" stroke-width="2" marker-end="url(#ar)"/>
+  </g>
+  <g data-id="flow-game" data-kind="page" data-states="normal" data-source="docs/scene-map.json">
+    <rect x="300" y="80" width="160" height="64" rx="8" fill="#efe0c2" stroke="#5a3a28" stroke-width="2"/>
+    <text x="324" y="120" font-size="20" fill="#5a3a28">局内 HUD</text>
+  </g>
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#5a3a28" stroke-width="1.5"/></marker></defs>
+</svg>

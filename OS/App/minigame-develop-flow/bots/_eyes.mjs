@@ -91,7 +91,7 @@ export function decodePng(buf) {
 export function measure(img) {
   const { w, h, data } = img;
   const bins = new Map();
-  let opaque = 0, sumL = 0, sumL2 = 0, dark = 0, bright = 0, grad = 0;
+  let opaque = 0, sumL = 0, sumL2 = 0, dark = 0, bright = 0, grad = 0, satSum = 0;
   for (let y = 0; y < h; y++) {
     let prevL = 0;
     for (let x = 0; x < w; x++) {
@@ -105,6 +105,8 @@ export function measure(img) {
       if (L < 40) dark++; else if (L > 220) bright++;
       if (x > 0) grad += Math.abs(L - prevL);
       prevL = L;
+      const mx = Math.max(data[i], data[i + 1], data[i + 2]), mn = Math.min(data[i], data[i + 1], data[i + 2]);
+      satSum += mx ? (mx - mn) / mx : 0;
     }
   }
   if (!opaque) return { blank: true, note: '全透明' };
@@ -118,32 +120,54 @@ export function measure(img) {
     luma: Math.round(mean), luma_sd: Math.round(Math.sqrt(Math.max(0, sumL2 / opaque - mean * mean))),
     dark_pct: Math.round(dark / opaque * 100), bright_pct: Math.round(bright / opaque * 100),
     edge: Math.round(grad / opaque * 100) / 100,
+    sat_mean: Math.round(satSum / opaque * 100) / 100,
   };
 }
 
-/* 契约刻度里能机器对照的：主色板数（「主色板 10 色」「10 色受控板」） */
-function paletteScale(contract) {
-  const m = String(contract || '').match(/(?:主色板|色板)[^\n|]{0,12}?(\d{1,2})\s*色/) || String(contract || '').match(/(\d{1,2})\s*色(?:受控板|调色板)/);
-  return m ? Number(m[1]) : null;
+/* 资源加载失败要带文件名（2026-11-27 一期）：Log.entryAdded 的 ERR_FILE_NOT_FOUND 不带 URL、还曾被当「预期噪音」
+   预筛掉——而它恰是贴图没加载的信号（018 实录）。开 Network 域，requestWillBeSent 记 requestId→URL，
+   loadingFailed 时点名文件；带名的 404 替掉无名的那条。 */
+export function collectNetFailures(events) {
+  const urlOf = new Map(), out = [];
+  for (const e of events) {
+    if (e.method === 'Network.requestWillBeSent') urlOf.set(e.params?.requestId, String(e.params?.request?.url || ''));
+    else if (e.method === 'Network.loadingFailed' && /ERR_FILE_NOT_FOUND|ERR_FAILED/i.test(String(e.params?.errorText || ''))) {
+      const u = urlOf.get(e.params.requestId) || ('request:' + e.params.requestId);
+      out.push('资源加载失败：' + decodeURIComponent(u.split('/').pop().split('?')[0] || u) + '（' + e.params.errorText + '）');
+    }
+  }
+  return out;
 }
 
-/* vision 档：把截图交给 AI 看（每单 ≤3 张）——走管家通道，5 分钟超时；失败如实记 */
-async function aiLook(runId, framePaths) {
+/* vision 档：把截图交给 AI 看（每单 ≤3 张）——走管家通道，5 分钟超时；失败如实记。
+   compare=true 时输入是「参考|成品」并排对照图：问题换成六维差异（2026-11-27 一期换问法——
+   旧问法「画面完整吗」在无参照时会判白卡树「没有缺图」，018 实录）。 */
+async function aiLook(runId, framePaths, compare) {
   const { dispatch } = await import(pathToFileURL(path.join(ROOT, 'OS/Platform/proxy/dispatch.mjs')).href);
-  const brief = [
-    '# 试玩员 · 看图（长眼睛 vision 档）', '',
-    '- Run：' + runId + '——下面是刚从成品 game.html 无头浏览器里截的画面（绝对路径，**用读图工具逐张查看**）：',
-    ...framePaths.map((p) => '- ' + p), '',
-    '- 任务：只回答三问，每问 ≤3 句：①画面完整吗（有没有缺图/纯色块/明显错位/文字溢出）②第一眼是什么类型什么画风 ③最该改的 1 处是什么、指哪个位置。',
-    '- 纪律：只说你看到的；看不清就说看不清，不要猜实现；不要给代码。',
-  ].join('\n');
+  const brief = compare
+    ? [
+        '# 界面对照 · 看图（对照环）', '',
+        '- Run：' + runId + '。下面每张图都是**左=参考画面｜右=成品画面**的并排对照（绝对路径，**用读图工具逐张查看**）：',
+        ...framePaths.map((p) => '- ' + p),
+        ...(compare.extra ? ['- ' + compare.extra] : []), '',
+        '- 任务：逐张对照，按【画风 / 风格 / 比例 / 布局 / 节奏（看得见才说）】说出成品和参考**差在哪**，每条≤2 句、按影响从大到小排序，最多 5 条；每条指明位置（如「右图左上角血条」）。',
+        '- 纪律：只说你看到的；右图有而左图没有的东西（HUD/文字）不算差异；说不出就如实说「看不出明显差异」，不要凑数；不要给代码。',
+      ].join('\n')
+    : [
+        '# 试玩员 · 看图（长眼睛 vision 档）', '',
+        '- Run：' + runId + '——下面是刚从成品 game.html 无头浏览器里截的画面（绝对路径，**用读图工具逐张查看**）：',
+        ...framePaths.map((p) => '- ' + p), '',
+        '- 任务：只回答三问，每问 ≤3 句：①画面完整吗（有没有缺图/纯色块/明显错位/文字溢出）②第一眼是什么类型什么画风 ③最该改的 1 处是什么、指哪个位置。',
+        '- 纪律：只说你看到的；看不清就说看不清，不要猜实现；不要给代码。',
+      ].join('\n');
   const r = await dispatch(ROOT, {
-    name: '试玩员', title: '看图 · 试玩体检', section: '小游戏工厂', taskTitle: runId + ' · 看图',
-    description: '试玩员（看图）：读成品截图，回答画面三问。', brief,
+    name: '试玩员', title: compare ? '对照看图 · 画面真值线' : '看图 · 试玩体检', section: '小游戏工厂', taskTitle: runId + (compare ? ' · 界面对照' : ' · 看图'),
+    description: compare ? '对照看图：读并排对照图，说出成品与参考的六维差异。' : '试玩员（看图）：读成品截图，回答画面三问。', brief,
     sendId: ('eyes-' + runId + '-' + Date.now()).replace(/[^\w-]/g, ''), timeoutMs: 5 * 60000, busyWaitMs: 5 * 60000,
   });
   return r.ok ? String(r.reply || '').trim().slice(0, 1500) : '（看图未成：' + String(r.state || '') + '/' + String(r.status || '') + '）';
 }
+export { aiLook };
 
 /** 主入口：{ ws, gamePath, contract, mode, runId } → { mode, rows, soft, note, frames, metrics } */
 export async function eyes({ ws, gamePath, contract = '', mode = 'measure', runId = '' }) {
@@ -153,10 +177,11 @@ export async function eyes({ ws, gamePath, contract = '', mode = 'measure', runI
   const chrome = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
   if (!chrome) { out.note = '未量：本机没找到 Chrome/Chromium/Edge（可设环境变量 CHROME_PATH 指定）'; return out; }
   if (typeof WebSocket === 'undefined') { out.note = '未量：Node 没有内置 WebSocket（需 ≥22）'; return out; }
-  const port = 9300 + Math.floor(Math.random() * 600);
-  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-eyes-'));
-  const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check',
-    '--disable-extensions', '--mute-audio', '--allow-file-access-from-files', '--enable-unsafe-swiftshader', '--window-size=' + VIEW.width + ',' + VIEW.height, 'about:blank'], { stdio: 'ignore' });
+  /* 常驻测试浏览器（_chrome.mjs · 2026-11-28 事故根治）：固定 profile+mock-keychain（钥匙串弹窗根治）
+     +固定端口+探活复用；测完关 tab 不杀浏览器。原实现=每次冷启随机端口临时 profile（8s 等待+profile 堆积）。 */
+  const { ensureChrome, closeAllTabs, EYES_PORT, EYES_PROFILE } = await import('./_chrome.mjs');
+  const port = EYES_PORT;
+  await ensureChrome(chrome, port, EYES_PROFILE, ['--headless=new', '--allow-file-access-from-files', '--enable-unsafe-swiftshader', '--window-size=' + VIEW.width + ',' + VIEW.height]);
   let page = null;
   const shots = [];
   try {
@@ -165,6 +190,7 @@ export async function eyes({ ws, gamePath, contract = '', mode = 'measure', runI
     if (!up) throw new Error('Chrome 调试口 ' + port + ' 没起来（8 秒）');
     page = await openPage(port);
     await page.send('Page.enable'); await page.send('Runtime.enable'); await page.send('Log.enable');
+    await page.send('Network.enable');   /* 资源加载失败带文件名（2026-11-27 一期） */
     await page.send('Emulation.setDeviceMetricsOverride', { width: VIEW.width, height: VIEW.height, deviceScaleFactor: 1, mobile: false });
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SEED });
     page.send('Page.navigate', { url: 'file://' + encodeURI(gamePath) }).catch(() => {});
@@ -186,17 +212,18 @@ export async function eyes({ ws, gamePath, contract = '', mode = 'measure', runI
       const shot = await page.send('Page.captureScreenshot', { format: 'png' });
       shots.push({ t, png: Buffer.from(shot.data, 'base64') });
     }
-    /* 启动期错误：未捕获异常 / console.error / 日志 error */
+    /* 启动期错误：未捕获异常 / console.error / 日志 error（ERR_FILE_NOT_FOUND 的无名日志行跳过——
+       已由 collectNetFailures 出带文件名的版本，018 实录：无名版曾被当噪音筛掉，恰是贴图没加载的信号） */
     const errs = [];
     for (const e of page.events) {
       if (e.method === 'Runtime.exceptionThrown') errs.push('异常：' + String(e.params?.exceptionDetails?.exception?.description || e.params?.exceptionDetails?.text || '').split('\n')[0].slice(0, 140));
       else if (e.method === 'Runtime.consoleAPICalled' && e.params?.type === 'error') errs.push('console.error：' + (e.params.args || []).map((a) => String(a.value ?? a.description ?? '')).join(' ').slice(0, 140));
-      else if (e.method === 'Log.entryAdded' && e.params?.entry?.level === 'error') errs.push('日志：' + String(e.params.entry.text || '').slice(0, 140));
+      else if (e.method === 'Log.entryAdded' && e.params?.entry?.level === 'error' && !/ERR_FILE_NOT_FOUND/.test(String(e.params.entry.text || ''))) errs.push('日志：' + String(e.params.entry.text || '').slice(0, 140));
     }
+    errs.push(...collectNetFailures(page.events));
     /* 落盘 + 量数 */
     const dir = path.join(ws, 'docs', 'eyes');
     fs.mkdirSync(dir, { recursive: true });
-    const scale = paletteScale(contract);
     for (const s of shots) {
       const p = path.join(dir, 'frame-' + s.t + 'ms.png');
       fs.writeFileSync(p, s.png);
@@ -205,9 +232,11 @@ export async function eyes({ ws, gamePath, contract = '', mode = 'measure', runI
     }
     const m = out.metrics[0];
     if (m) {
-      const pal = m.blank ? '空画面' : '主色板 ' + m.palette + ' 色' + (scale ? '（契约刻度 ' + scale + ' 色' + (m.palette > scale * 2 || m.palette < scale * 0.5 ? ' · 是刻度的 ' + (m.palette / scale).toFixed(1) + ' 倍 ⚠️' : ' ✓') + '）' : '（契约无色板刻度）');
+      /* 主色板只报数，不再对「契约刻度」打倍数（2026-11-27 一期撤：那把尺量的是像素量化格数，
+         原游戏同尺 57~59 色——「43 色是 10 色刻度 4.3 倍」属量错对象；像不像改由对照图+参考帧量数偏差负责） */
+      const pal = m.blank ? '空画面' : '主色板 ' + m.palette + ' 色';
       out.rows.push('| 长眼睛·量数 | 截帧 ' + shots.length + ' 张（' + shots.map((s) => s.t / 1000 + 's').join('/') + '，960×600，种子固定）· JS 错误 ' + errs.length + ' 条 · ' + pal
-        + ' · 亮度 ' + m.luma + '±' + m.luma_sd + ' · 暗部 ' + m.dark_pct + '% 亮部 ' + m.bright_pct + '% · 边缘密度 ' + m.edge + ' |');
+        + ' · 亮度 ' + m.luma + '±' + m.luma_sd + ' · 暗部 ' + m.dark_pct + '% 亮部 ' + m.bright_pct + '% · 边缘密度 ' + m.edge + ' · 饱和度 ' + m.sat_mean + ' |');
       if (m.blank) out.soft.push('长眼睛：截到的是空画面（近乎单色）——游戏可能没渲染出来（WebGL/资源加载问题），验收时留意');
       if (m.luma < 60) out.soft.push('长眼睛：画面偏暗（亮度均值 ' + m.luma + '）——厂长偏好明亮画面');
       if (m.luma_sd < 12) out.soft.push('长眼睛：画面几乎无明暗对比（标准差 ' + m.luma_sd + '）');
@@ -221,8 +250,7 @@ export async function eyes({ ws, gamePath, contract = '', mode = 'measure', runI
     out.note = '未量：' + String(e.message || e).slice(0, 160);
   } finally {
     try { if (page) page.close(); } catch { /* 已关 */ }
-    try { child.kill('SIGKILL'); } catch { /* 已退 */ }
-    try { fs.rmSync(prof, { recursive: true, force: true }); } catch { /* 临时档删不掉不碍事 */ }
+    try { await closeAllTabs(port); } catch { /* 常驻浏览器留着，本端口 tab 清掉 */ }
   }
   return out;
 }

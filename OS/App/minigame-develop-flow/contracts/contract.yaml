@@ -1,0 +1,19 @@
+# 产线交付契约真源（2026-11-27 一期 · 厂长批准）——单一事实源：任务书生成、验收校验、下游消费三处共用
+# 行格式沿用 flow.yaml 轻解析器：段名行 + 「- { k: v, ... }」单行内联映射；值内不用英文逗号（用中文标点或 | 分隔）
+# 字段：id / step（所属工位） / kind（manifest|pair|handle|conclusion） / path（交付路径，多选用 | ）
+#       topKeys（验收认的顶层键，| 分隔） / required（逐件必填字段，| 分隔） / consumer（下游，| 分隔）
+#       sample（形状样例，JSON 带引号键——解析器按「逗号+键名」切分，引号键不会被误切）
+# 改契约只改这里：brief 生成与验收校验同步生效（018 实录：三张嘴漂移的根治件）
+
+contracts:
+  - { id: fx-manifest, step: art-fx, kind: manifest, path: assets/fx-manifest.json, topKeys: [assets|blocks], required: [file|source], recommended: [usage], consumer: [packer|autoplay], sample: {"assets":[{"file":"src/fx.js#功能块名","source":"derived","usage":"调用时机+参数+建议值"}]} }
+  - { id: audio-manifest, step: art-audio, kind: manifest, path: assets/audio-manifest.json, topKeys: [assets|blocks], required: [file|source], recommended: [usage], consumer: [packer|autoplay], sample: {"assets":[{"file":"src/audio.js#事件名","source":"recipe","usage":"触发时机+音色参数"}]} }
+  - { id: tool-manifest, step: art-tool, kind: manifest, path: assets/tool-manifest.json|assets/tool/manifest.json, topKeys: [assets], required: [file|source], recommended: [origin|usage], consumer: [packer|autoplay], sample: {"assets":[{"file":"tool/<相对assets路径>","source":"tool","origin":"工具卡名","usage":"给谁用+参数"}]} }
+  - { id: art-manifest, step: art, kind: manifest, path: assets/manifest.json, topKeys: [assets|blocks], required: [file|source], recommended: [usage], altObjects: true, consumer: [packer|autoplay], sample: {"assets":[{"file":"<对象名或路径>","source":"generated","usage":"用途"}]} }
+  - { id: game-js-pair, step: code, kind: pair, path: src/index.html|src/game.js, rule: 主源内联脚本与 game.js 副本对齐（行数差≤2 且首 3 行命中），consumer: [packer|调改台], sample: game.js=index.html 内联主脚本的同内容副本 }
+  - { id: game-handle, step: code, kind: handle, path: window.__GAME__, required: [combat|waves|traveller], consumer: [autoplay], sample: window.__GAME__ = { combat, waves, traveller, start, seed, audio } }
+  - { id: pick-json, step: pick, kind: manifest, path: docs/pick.json, topKeys: [slots], required: [slots], consumer: [planner], sample: {"slots":[至少一槽]} }
+  - { id: repair-order, step: triage, kind: manifest, path: repair-order.json, topKeys: [action], required: [action], consumer: [runner-applyRepair], sample: {"action":"retry","targets":["art-fx"],"fix":"根因+怎么绕开","note":"一句话"} }
+  - { id: premortem-conclusion, step: premortem, kind: conclusion, path: docs/premortem.md, rule: 末行含「结论: 放行」或「结论: 打回」（机器可读闸）, consumer: [runner-deliverOk] }
+  - { id: structure-json, step: code, kind: manifest, path: docs/structure.json, topKeys: [layers], rule: 层覆盖 ≥6（原型直用模式豁免）, consumer: [packer] }
+  - { id: asset-recon, step: pack, kind: recon, rule: 跟随参考单的参考件素材进工作区覆盖率 ≥minRatio（按内容哈希；换皮/换玩法意图单降级软提示不拦）, minRatio: 0.5, consumer: [runner-deliverOk|autoplay], sample: {"total":19,"hit":19,"ratio":1.0} }

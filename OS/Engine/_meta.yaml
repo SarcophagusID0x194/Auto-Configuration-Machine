@@ -4,7 +4,7 @@ meaning: >
   bot 引擎应用工作区（如 OpenMausBot），真实内容直接在此改造，自包含、
   无外部依赖（BYOK 密钥本地；可选外部服务默认关闭）。pristine 源快照在
   Develop/Resource/<resource-id>/Origin/；每个子目录自带 engine.yaml（档案）
-  ；开发记录与可重放补丁在 Develop/Engine/<name>/DevLog/（每次修改一份日期文档）。
+  ；开发记录与可重放补丁在 Develop/BotEngine/<name>/DevLog/（每次修改一份日期文档）。
   自包含含 driver/（驱动实现）与 compile/（编译零件）：拖入新引擎文件夹 = 新增管家（自动识别）。
   升级 = Resource 更新 → 本工作区重放补丁 → 契约测试。
 source:

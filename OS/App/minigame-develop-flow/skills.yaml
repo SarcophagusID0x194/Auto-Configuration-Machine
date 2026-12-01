@@ -14,6 +14,7 @@ standing:
   modular2: [input-systems, save-systems, performance-optimization]
   modular3: [input-systems, save-systems, performance-optimization]
   artist: [create-game-assets]
+  ui: [game-ui-ux, game-docs]
   fx: [game-feel]
   audio: [audio-design]
   toolman: [asset-gen, blender-core, create-game-assets]

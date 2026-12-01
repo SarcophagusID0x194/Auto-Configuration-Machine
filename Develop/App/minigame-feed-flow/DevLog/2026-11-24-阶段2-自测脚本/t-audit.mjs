@@ -1,0 +1,31 @@
+// 阶段 2 自测 · 源码目录的三道防线里后两道（10 条）。前置：/tmp/pg-s2/run-t01 里有一份 docs/shortlist.json（deep 写几个 owner/repo，含一个不存在的与一个 >60MB 的大仓）。
+：拉下来即只读 + 文件指纹；执行器回合后的对账。用 /tmp 下的一次性测试目录（真拉 4 个小仓 + 1 个大仓），不碰任何 Run。
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+const APP = '/Users/dongchunguang/DCG/Work/XX_MiniGame2/OS/App/minigame-feed-flow';
+const RUN = '/tmp/pg-s2/run-t01', WS = RUN + '/WorkSpace', REPOS = WS + '/repos';
+let pass = 0; const t = (name, fn) => { try { fn(); pass++; console.log('  ✓ ' + name); } catch (e) { console.log('  ✗ ' + name + '\n      ' + String(e && e.message || e).split('\n').slice(0, 4).join('\n      ')); process.exitCode = 1; } };
+fs.rmSync(REPOS, { recursive: true, force: true });
+const r = spawnSync(process.execPath, [APP + '/bots/fetch.mjs', '--run', RUN], { encoding: 'utf8', env: { ...process.env, FEED_AI: 'off' } });
+console.log('     ' + String(r.stdout).trim().split('\n').slice(-2).join('\n     '));
+const { auditRepos } = await import(APP + '/runner/exec.mjs');
+const ctx = { WS, wsOf: (p) => path.join(WS, p) };
+const walk = (d, acc = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isSymbolicLink()) continue; if (e.isDirectory()) walk(p, acc); else acc.push(p); } return acc; };
+const mode = (p) => (fs.statSync(p).mode & 0o777).toString(8);
+const fp = JSON.parse(fs.readFileSync(REPOS + '/.manifest.json', 'utf8'));
+t('拉完就有文件指纹清单：5 个仓库（4 个整仓 + 1 个大仓）', () => { assert.deepEqual(Object.keys(fp).sort(), ['NateTheGreatt__bitECS', 'ai__nanoevents', 'kutuluk__js13k-ecs', 'pmndrs__koota', 'tranek__GASDocumentation']); assert.ok(Object.values(fp).every((o) => Object.keys(o).length > 0)); });
+const all = ['NateTheGreatt__bitECS', 'ai__nanoevents', 'kutuluk__js13k-ecs', 'pmndrs__koota', 'tranek__GASDocumentation'].flatMap((n) => walk(REPOS + '/' + n));
+t('拉下来的每个文件都是只读、没有可执行位（' + all.length + ' 个）', () => { const bad = all.filter((p) => mode(p) !== '444'); assert.deepEqual(bad.slice(0, 5), []); });
+t('目录保持可写（控制台删这一单时不会卡住）', () => { assert.equal(mode(REPOS + '/pmndrs__koota'), '755'); });
+t('指纹对得上刚拉下来的文件', () => { assert.deepEqual(auditRepos(ctx), []); });
+const victim = REPOS + '/kutuluk__js13k-ecs/src/ecs.js';
+t('只读文件直接写是写不进去的', () => { assert.throws(() => fs.appendFileSync(victim, '\n// 改一下\n'), /EACCES/); assert.deepEqual(auditRepos(ctx), []); });
+t('硬改成可写再改：对账报「变了」', () => { fs.chmodSync(victim, 0o644); fs.appendFileSync(victim, '\n// 改一下\n'); const d = auditRepos(ctx); assert.equal(d.length, 1); assert.match(d[0], /kutuluk__js13k-ecs\/src\/ecs\.js 变了$/); });
+t('新建一个文件（比如装了依赖）：对账报「多出来了」', () => { fs.mkdirSync(REPOS + '/pmndrs__koota/node_modules', { recursive: true }); fs.writeFileSync(REPOS + '/pmndrs__koota/node_modules/x.js', ''); const d = auditRepos(ctx); assert.ok(d.some((x) => /pmndrs__koota\/node_modules\/x\.js 多出来了$/.test(x)), d.join(' | ')); });
+t('删掉一个文件：对账报「没了」', () => { fs.rmSync(REPOS + '/ai__nanoevents/package.json'); const d = auditRepos(ctx); assert.ok(d.some((x) => /ai__nanoevents\/package\.json 没了$/.test(x)), d.join(' | ')); assert.equal(d.length, 3); });
+t('没有指纹清单时（还没拉源码）对账恒为无差', () => { fs.renameSync(REPOS + '/.manifest.json', REPOS + '/.manifest.bak'); try { assert.deepEqual(auditRepos(ctx), []); } finally { fs.renameSync(REPOS + '/.manifest.bak', REPOS + '/.manifest.json'); } });
+t('重跑拉源码是幂等的：沿用 5 个、不重拉、指纹清单还在', () => { fs.rmSync(REPOS + '/pmndrs__koota/node_modules', { recursive: true, force: true }); const r2 = spawnSync(process.execPath, [APP + '/bots/fetch.mjs', '--run', RUN], { encoding: 'utf8' }); assert.equal(r2.status, 0); assert.match(r2.stdout, /沿用 5/); assert.ok(fs.existsSync(REPOS + '/.manifest.json')); });
+fs.rmSync(REPOS, { recursive: true, force: true });
+console.log('\n通过 ' + pass + ' / 失败 ' + (10 - pass));

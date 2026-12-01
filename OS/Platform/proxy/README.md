@@ -1,7 +1,7 @@
 # 管家接入规约（OpenMausBot · proxy 区）
 
 唯一管家：项目提供、内部指定不切换。本规约 = 各 App / 平台接入管家的**项目侧约定**——写"我们怎么用管家"，
-不复制管家自身文档（内容以管家本体为准）。只增不改；变更走 DevLog（Develop/Engine/OpenMausBot/DevLog）。
+不复制管家自身文档（内容以管家本体为准）。只增不改；变更走 DevLog（Develop/BotEngine/OpenMausBot/DevLog）。
 
 ## 1. 生命周期
 

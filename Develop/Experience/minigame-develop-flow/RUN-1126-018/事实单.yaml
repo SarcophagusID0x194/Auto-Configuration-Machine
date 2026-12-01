@@ -1,0 +1,619 @@
+# 事实单 · RUN-1126-018（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1126-018
+title: 妙想小游戏
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1126-018
+status: needs-human
+verdict: ""
+round: 1
+started: "2026-11-26T08:17:08.740Z"
+finished: ""
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 与参考游戏一致
+  ref_art: 与参考游戏一致
+  note: ""
+flow:
+  version: "1.3.1"
+  steps: 32
+  bots: 18
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:17:08.831Z"
+    finished: "2026-11-26T08:19:09.606Z"
+    seconds: 121
+    retries: 0
+    error: ""
+  - id: research
+    name: 参考研究
+    bot: 找料员
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:19:09.609Z"
+    finished: "2026-11-26T08:22:22.565Z"
+    seconds: 193
+    retries: 0
+    error: ""
+  - id: p1-gameplay
+    name: 一策·玩法
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:22:22.648Z"
+    finished: "2026-11-26T08:24:50.711Z"
+    seconds: 148
+    retries: 0
+    error: ""
+  - id: p1-art
+    name: 一策·画面
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:22:22.677Z"
+    finished: "2026-11-26T08:23:35.297Z"
+    seconds: 73
+    retries: 0
+    error: ""
+  - id: p1-ui
+    name: 一策·界面
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:22:22.705Z"
+    finished: "2026-11-26T08:23:31.959Z"
+    seconds: 69
+    retries: 0
+    error: ""
+  - id: p1-audio
+    name: 一策·音效
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:22:22.731Z"
+    finished: "2026-11-26T08:23:42.048Z"
+    seconds: 79
+    retries: 0
+    error: ""
+  - id: p1-tech
+    name: 一策·技术
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:22:22.758Z"
+    finished: "2026-11-26T08:25:25.650Z"
+    seconds: 183
+    retries: 0
+    error: ""
+  - id: plan1-merge
+    name: 一策合对
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:25:25.745Z"
+    finished: "2026-11-26T08:27:42.906Z"
+    seconds: 137
+    retries: 0
+    error: ""
+  - id: find
+    name: 找料
+    bot: 找料员
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:27:42.911Z"
+    finished: "2026-11-26T08:39:07.498Z"
+    seconds: 685
+    retries: 0
+    error: ""
+  - id: ck-gameplay
+    name: 核对·玩法
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:39:07.590Z"
+    finished: "2026-11-26T08:40:56.179Z"
+    seconds: 109
+    retries: 0
+    error: ""
+  - id: ck-value
+    name: 核对·数值
+    bot: 首席程序
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:39:07.635Z"
+    finished: "2026-11-26T08:42:03.519Z"
+    seconds: 176
+    retries: 0
+    error: ""
+  - id: ck-art
+    name: 核对·美术
+    bot: 美术官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:39:07.680Z"
+    finished: "2026-11-26T08:41:48.782Z"
+    seconds: 161
+    retries: 0
+    error: ""
+  - id: ck-audio
+    name: 核对·音频
+    bot: 音效师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T08:39:07.722Z"
+    finished: "2026-11-26T08:49:14.639Z"
+    seconds: 607
+    retries: 0
+    error: ""
+  - id: ck-prog
+    name: 核对·程序
+    bot: 首席程序
+    state: done
+    attempts: 2
+    engine: OpenMausBot
+    started: "2026-11-26T09:39:49.805Z"
+    finished: "2026-11-26T10:39:55.076Z"
+    seconds: 3605
+    retries: 1
+    error: ""
+  - id: reconcile
+    name: 核对合对
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T10:39:55.209Z"
+    finished: "2026-11-26T10:42:28.173Z"
+    seconds: 153
+    retries: 0
+    error: ""
+  - id: premortem
+    name: 预演
+    bot: 预演员
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T10:42:28.179Z"
+    finished: "2026-11-26T10:44:16.410Z"
+    seconds: 108
+    retries: 0
+    error: ""
+  - id: pick
+    name: 配料查架
+    bot: 素材卡管理员
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-26T10:44:16.416Z"
+    finished: "2026-11-26T10:44:16.833Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: plan
+    name: 策划总案
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T10:44:16.908Z"
+    finished: "2026-11-26T10:47:57.479Z"
+    seconds: 221
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序总装
+    bot: 首席程序
+    state: done
+    attempts: 2
+    engine: OpenMausBot
+    started: "2026-11-26T13:49:57.776Z"
+    finished: "2026-11-26T14:49:59.525Z"
+    seconds: 3602
+    retries: 1
+    error: ""
+  - id: art
+    name: 画面资产
+    bot: 美术官
+    state: done
+    attempts: 2
+    engine: OpenMausBot
+    started: "2026-11-26T11:48:00.461Z"
+    finished: "2026-11-26T12:20:25.016Z"
+    seconds: 1945
+    retries: 1
+    error: ""
+  - id: art-fx
+    name: 特效模块
+    bot: 特效师
+    state: done
+    attempts: 3
+    engine: OpenMausBot
+    started: "2026-11-26T12:49:20.836Z"
+    finished: "2026-11-26T12:49:21.644Z"
+    seconds: 1
+    retries: 1
+    error: ""
+  - id: art-audio
+    name: 音频模块
+    bot: 音效师
+    state: done
+    attempts: 3
+    engine: OpenMausBot
+    started: "2026-11-26T12:49:55.412Z"
+    finished: "2026-11-26T12:49:55.961Z"
+    seconds: 1
+    retries: 1
+    error: ""
+  - id: mod-a
+    name: 模块工位A
+    bot: 模块工一
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T10:47:57.712Z"
+    finished: "2026-11-26T10:55:39.404Z"
+    seconds: 462
+    retries: 0
+    error: ""
+  - id: mod-b
+    name: 模块工位B
+    bot: 模块工二
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T10:47:57.715Z"
+    finished: "2026-11-26T10:51:56.723Z"
+    seconds: 239
+    retries: 0
+    error: ""
+  - id: mod-c
+    name: 模块工位C
+    bot: 模块工三
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-tool
+    name: 工具资产
+    bot: 工具师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T10:47:57.718Z"
+    finished: "2026-11-26T10:51:15.685Z"
+    seconds: 198
+    retries: 0
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 3
+    engine: local-exec
+    started: "2026-11-26T15:15:59.150Z"
+    finished: "2026-11-26T15:15:59.356Z"
+    seconds: 0
+    retries: 1
+    error: ""
+  - id: autoplay
+    name: 试玩体检
+    bot: 试玩员
+    state: done
+    attempts: 3
+    engine: local-exec
+    started: "2026-11-26T15:22:56.790Z"
+    finished: "2026-11-26T15:23:10.797Z"
+    seconds: 14
+    retries: 1
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: needs-human
+    attempts: 0
+    engine: human
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: pending
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: pending
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-26T12:20:54.784Z"
+    finished: "2026-11-26T12:21:34.441Z"
+    seconds: 40
+    retries: 0
+    error: ""
+retries: 7
+repairs: 2
+expanded:
+  - fx
+  - audio
+  - tool（papercraft/Cards/papercraft--纸艺积木库/真源.md）
+  - mod-a
+  - mod-b
+work:
+  traces: 35
+  model_steps: 4154
+  tool_calls: 4171
+  minutes: 427
+  brief_chars: 495477
+  tokens: 拿不到（管家账本对本机大脑不报数）
+  by_step:
+    其他:
+      traces: 3
+      steps: 6
+      tools: 6
+      minutes: 0
+    code:
+      traces: 2
+      steps: 537
+      tools: 536
+      minutes: 98
+    art-fx:
+      traces: 3
+      steps: 268
+      tools: 268
+      minutes: 13
+    triage:
+      traces: 2
+      steps: 29
+      tools: 27
+      minutes: 1
+    art:
+      traces: 2
+      steps: 1327
+      tools: 1340
+      minutes: 92
+    art-audio:
+      traces: 2
+      steps: 730
+      tools: 731
+      minutes: 33
+    mod-a:
+      traces: 1
+      steps: 108
+      tools: 107
+      minutes: 8
+    art-tool:
+      traces: 1
+      steps: 53
+      tools: 52
+      minutes: 3
+    mod-b:
+      traces: 1
+      steps: 57
+      tools: 56
+      minutes: 4
+    plan:
+      traces: 1
+      steps: 34
+      tools: 37
+      minutes: 4
+    premortem:
+      traces: 1
+      steps: 31
+      tools: 30
+      minutes: 2
+    reconcile:
+      traces: 1
+      steps: 18
+      tools: 19
+      minutes: 3
+    ck-prog:
+      traces: 2
+      steps: 438
+      tools: 441
+      minutes: 121
+    ck-art:
+      traces: 1
+      steps: 32
+      tools: 31
+      minutes: 3
+    ck-value:
+      traces: 1
+      steps: 41
+      tools: 41
+      minutes: 3
+    ck-audio:
+      traces: 1
+      steps: 104
+      tools: 105
+      minutes: 10
+    ck-gameplay:
+      traces: 1
+      steps: 25
+      tools: 26
+      minutes: 2
+    find:
+      traces: 1
+      steps: 86
+      tools: 86
+      minutes: 11
+    plan1-merge:
+      traces: 1
+      steps: 19
+      tools: 18
+      minutes: 2
+    p1-art:
+      traces: 1
+      steps: 16
+      tools: 16
+      minutes: 1
+    p1-ui:
+      traces: 1
+      steps: 14
+      tools: 14
+      minutes: 1
+    p1-gameplay:
+      traces: 1
+      steps: 23
+      tools: 26
+      minutes: 2
+    p1-audio:
+      traces: 1
+      steps: 20
+      tools: 21
+      minutes: 1
+    p1-tech:
+      traces: 1
+      steps: 53
+      tools: 53
+      minutes: 3
+    research:
+      traces: 1
+      steps: 48
+      tools: 48
+      minutes: 3
+    intake:
+      traces: 1
+      steps: 37
+      tools: 36
+      minutes: 2
+usage:
+  cards:
+    - inkwave-screenfx
+    - inkwave-wet-ink-shading
+    - inkwave-三层小地图
+    - papercraft--纸艺积木库
+    - papercraft--纸艺风格方法论
+    - papertrails/音效--程序化纸声fused滤波
+    - sfx-8bit
+    - shader--fold折页弹簧动画
+    - 世界内容/世界结构--seed分块WFC流式
+    - 世界结构--seed分块WFC流式
+    - 代码框架/架构分层--十模块职责分层
+    - 后处理--tiltshift景深合成管线
+    - 工具函数--AB审核台
+    - 工具函数--量化风格对齐
+    - 工具技能类/papercraft-kit
+    - 机制--拾取scraps与灯笼
+    - 材质语言--纸艺墨描边规范
+    - 架构分层--十模块职责分层
+    - 特效/shader--fold折页弹簧动画
+    - 特效/后处理--tiltshift景深合成管线
+    - 玩法/机制--拾取scraps与灯笼
+    - 玩法/核心循环--折页世界无尽旅行
+    - 画面资产/材质语言--纸艺墨描边规范
+    - 画面资产/调色板--纸艺明亮色板
+    - 调色板--纸艺明亮色板
+    - 音频/音效--程序化纸声fused滤波
+  skills:
+    - audio-design
+    - caps
+    - code-framework
+    - difficulty-curves
+    - game-docs
+    - game-feel
+    - gdd-sample
+    - idea-to-gdd
+    - input-systems
+    - level-design
+    - mechanic-patterns
+    - performance-optimization
+    - physics-tuning
+    - save-systems
+  gaps:
+    - "gdd:取自 M-13 命中·纸屑迸散 特效 #18（3D）"
+    - "gdd:取自 M-14 击杀·折下塌缩 特效 #18（3D）"
+    - pick 玩法核心循环 玩法/核心循环
+    - pick 画面·光照 画面资产/材质语言
+    - pick 背景音乐 音频/背景音乐
+  gdd_pick_column: true
+tuning:
+  turns_me: 0
+  understand: 0
+  changes: 0
+  changed_ok: 0
+  debug_log_lines: 0
+  frames: 0
+  picks: 0
+reviews:
+  []
+rework: ""
+repair:
+  action: stop
+  targets:
+    []
+  note: "根因：不是做工缺——音频 manifest 自 R2 起就齐全（19:20 落 assets/audio-manifest.json），连续 3 次仍报「缺 assets/manifest.json」；同期美术官把资产表写到同名的 assets/manifest.json（20:20 落盘）后即过验收，说明验收只认这一"
+products:
+  game_html_kb: 6630.3
+  asset_files: 42
+  manifests:
+    art: 32
+    fx: 0
+    audio: 0
+    tool: 4
+  resource_objects:
+    - bg-stage
+    - boss-book
+    - enemy-box
+    - enemy-cone
+    - enemy-disc
+    - fx-hit-burst
+    - fx-kill-fold
+    - fx-shock-ring
+    - fx-warm-motes
+    - hero
+    - hud-box
+    - loot-scrap
+    - paper-sheet
+    - paper-tag
+    - tex-cardstock
+    - title-card
+  docs:
+    - contract
+    - gdd
+    - pick
+    - autoplay-report
+    - scene-map.json
+    - structure.json
+generated: "2026-11-26T15:23:11.056Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。

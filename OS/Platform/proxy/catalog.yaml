@@ -23,6 +23,7 @@ combos:
   - { role: 返工修正, brain: claude, why: 精准改码不吃上下文 }
   - { role: 文档/清单批量, brain: deepseek-official/deepseek-v4-flash, why: 低成本高吞吐 }
   - { role: 整合/打包, brain: 板载tool, why: 本地脚本无需模型 }
+  - { role: 界面设计, brain: deepseek-official/deepseek-v4-flash, why: 解剖单/SVG 图纸=结构化输出+读锚图（2026-11-27 界面专项设岗）；识图换更优脑时改这里 }
 
 # ── 选脑口诀（通用规则，优先级低于 combos 的角色级指定）──────────────────
 rules:

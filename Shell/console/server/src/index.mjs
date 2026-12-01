@@ -17,6 +17,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { probeEngines, parseInlineList, listEngineDefs } from '../../../../OS/Platform/proxy/engines.mjs';
 import { ensureButler, butlerRuntime, hostInfo } from '../../../../OS/Platform/proxy/lifecycle.mjs';
 import { butlerSnapshot } from '../../../../OS/Platform/proxy/mcp.mjs';
+import { runDevSummary } from './pg-summary.mjs';
+import { listTestBrowsers, killBrowsers, killAbnormal } from './browser-cop.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../../..');   // src → server → console → Shell → 项目根
@@ -127,6 +129,11 @@ function eyesDefaultOf(appDir) {
   try { const m = fs.readFileSync(path.join(appDir, 'APP.yaml'), 'utf8').match(/^eyes:\s*(\S+)/m); if (m && EYES.includes(m[1])) return m[1]; } catch { /* 无 APP.yaml */ }
   return 'measure';
 }
+/** APP.yaml 的 auto_summary（验收结论一出自动写总结，2026-11-24）：没写=开；写 false / off / manual 才关 */
+function autoSummaryOf(appDir) {
+  try { const m = fs.readFileSync(path.join(appDir, 'APP.yaml'), 'utf8').match(/^auto_summary:\s*(\S+)/m); return !(m && /^(false|off|manual)$/i.test(m[1])); } catch { /* 无 APP.yaml=开 */ }
+  return true;
+}
 /** 某 Run 实际用的长眼睛档位（run.yaml 的 eyes；没写=按默认档 measure） */
 function eyesOfRun(runDir) {
   try { const m = fs.readFileSync(path.join(runDir, 'run.yaml'), 'utf8').match(/^eyes:\s*(\S+)/m); if (m && EYES.includes(m[1])) return m[1]; } catch { /* 无 run.yaml */ }
@@ -195,17 +202,34 @@ function parseParams(dir) {
 /** 读取请求体（上限 cap 字节）——收件上传用 */
 function readBody(req, cap) {
   return new Promise((resolve, reject) => {
-    let size = 0;
+    let size = 0, over = false;
     const chunks = [];
     req.on('data', (c) => {
+      if (over) return;   /* 超限后的分片只丢弃不累计 */
       size += c.length;
-      if (size > cap) { reject(new Error('请求体超上限')); req.destroy(); return; }
+      if (size > cap) {
+        over = true; chunks.length = 0;
+        const e = new Error('请求体超上限（上限 ' + Math.round(cap / 1024) + ' KB）');
+        e.code = 'BODY_TOO_LARGE';
+        reject(e);
+        return;
+      }
       chunks.push(c);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    req.on('error', reject);
+    req.on('end', () => { if (!over) resolve(Buffer.concat(chunks).toString('utf8')); });
+    req.on('error', (e) => { if (!over) reject(e); });
   });
 }
+
+/** 请求体读失败的统一出口：超限=413、其它=400，回人话 JSON（2026-11-27）。
+ *  实录：readBody 超限原先直接 req.destroy()——连接一断，页面只能看到 Failed to fetch、读不到原因；
+ *  且调改台一族 9 个接口的调用链没接 catch，一超限就成了未处理的异步错误 → 整个控制台进程退出。 */
+const bodyErr = (res) => (e) => {
+  try {
+    res.writeHead(e && e.code === 'BODY_TOO_LARGE' ? 413 : 400, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: false, error: String((e && e.message) || e) }));
+  } catch (err) { console.error('[console] 请求体出错且回执写不回去：' + String((err && err.message) || err)); }
+};
 
 /** 工具类单例任务账本（全局 Runtime/tasks/<app>/，无则建、有则复用）；追加事件并刷新 state.json（extra 合入状态） */
 function taskTouch(taskName, event, status, extra = {}) {
@@ -526,6 +550,7 @@ function page() {
   <div class="centercol">
     <header class="topbar">
       <h1>任务</h1><span class="topbar-sub">选择左侧 App</span>
+      <button type="button" class="btn btn-sm" id="tb-browsers" title="测试浏览器稽查：清点所有带调试口的 Chrome（谁开的/几个），可一键终止" style="margin-left:auto">🧪 浏览器</button>
     </header>
     <div class="stagetabs" id="stagetabs" hidden></div>
     <div class="opbar-dock" id="opbar-dock" hidden></div>
@@ -1056,7 +1081,7 @@ const server = http.createServer((req, res) => {
         /* 「无设定」模板需要 AI 通道（2026-11-18）：板载保底三岗均按具体模板基线工作——发起即拒，不烧一次失败 Run */
         if (tpl.id === 'none') {
           const boardAi = Object.entries(bindings)
-            .filter(([id, b]) => ['analyst', 'planner', 'coder', 'artist', 'replanner'].includes(id) && b.engine === 'local-exec')
+            .filter(([id, b]) => ['analyst', 'planner', 'coder', 'artist', 'replanner', 'ui'].includes(id) && b.engine === 'local-exec')
             .map(([id]) => (flow.bots.find((x) => x.id === id) || {}).name || id);
           if (boardAi.length) throw new Error('模板「无设定」需要 AI 通道：以下岗位仍是板载执行——' + boardAi.join('、') + '。请启动 OpenMausBot（后台 · 引擎页可查状态），或改选具体玩法模板');
         }
@@ -1200,7 +1225,10 @@ const server = http.createServer((req, res) => {
         };
         fs.writeFileSync(path.join(runDir, 'state.json'), JSON.stringify(state, null, 2));
         fs.appendFileSync(path.join(runDir, 'events.ndjson'), JSON.stringify({ ts: now, kind: 'run', from: 'none', to: 'ready', title, template: tpl.id, difficulty, theme }) + '\n');
-        /* 任务级账本（flow 型：任务=产线，runs 是其运行实例） */
+        /* 任务级账本（flow 型：任务=产线，runs 是其运行实例）。
+           先建容器目录（2026-11-24）：全新的流程型 App 首次发起时它还不存在——写 task.yaml 报 ENOENT，发起接口回 400，
+           Run 目录建了一半、执行器没派生（取料流首测实录；小游戏开发流没撞上只因它的目录早就存在） */
+        fs.mkdirSync(taskDir, { recursive: true });
         if (!fs.existsSync(path.join(taskDir, 'task.yaml'))) {
           fs.writeFileSync(path.join(taskDir, 'task.yaml'), ['# 任务档案 · ' + app + '（流程类多实例任务）', 'id: ' + app, 'app: ' + app, 'kind: flow-multi', 'created: ' + now.slice(0, 10), 'entry: runner.mjs', ''].join('\n'));
         }
@@ -1254,7 +1282,7 @@ const server = http.createServer((req, res) => {
         fs.appendFileSync(path.join(runDir, 'events.ndjson'), JSON.stringify({ ts: new Date().toISOString(), kind: 'note', text: '验收挑错账已保存：' + list.length + ' 条（编辑模式）' }) + '\n');
         res.end(JSON.stringify({ ok: true, saved: list.length }));
       } catch (e) { res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); }
-    });
+    }).catch(bodyErr(res));
     return;
   }
   /* ── 调改台（2026-11-19 T2 对话精修）：调改工实时修改 + 回滚点 ── */
@@ -1265,15 +1293,36 @@ const server = http.createServer((req, res) => {
     if (!fs.existsSync(path.join(runDir, 'state.json'))) throw new Error('Run 不存在');
     return { appDir, runDir };
   };
+  /* 回滚点存哪些文件（mkCheckpoint 与 rollback 共用：后者拿它列档案夹里的文件）。
+     v1.2.0：资源对象档案 meta.yaml 也进回滚点（调改工可改 active/codegen_params）。
+     2026-11-24：改单可改的文件全进档——此前只有成品 + src/index.html + src/game.js + 各对象 meta.yaml，
+       调改工改了 src/fx.js、src/modules/*、资源对象的 out/ 脚本与配方，回滚点里没有这些文件，
+       资源审定台的「撤销」撤不干净（改了一半留在盘上）。现在 src/ 与 assets/ 整目录进档；
+       单文件 > CP_FILE_MAX 的跳过、整档超过 CP_TOTAL_MAX 的不再往里加（原图、模型——改单本来也不许动它们），超了在 meta.json 记 truncated */
+  const CP_FILE_MAX = 8 * 1024 * 1024, CP_TOTAL_MAX = 64 * 1024 * 1024;
   const cpFiles = (runDir) => {
     const base = ['WorkSpace/output/game.html', 'WorkSpace/src/index.html', 'WorkSpace/src/game.js']
       .filter((f) => { try { return fs.statSync(path.join(runDir, f)).isFile(); } catch { return false; } });
-    /* v1.2.0：资源对象档案也进回滚点（调改工可改 active/codegen_params） */
-    try {
-      for (const d of fs.readdirSync(path.join(runDir, 'WorkSpace/assets'), { withFileTypes: true })) {
-        if (d.isDirectory() && fs.existsSync(path.join(runDir, 'WorkSpace/assets', d.name, 'meta.yaml'))) base.push('WorkSpace/assets/' + d.name + '/meta.yaml');
+    let total = 0;
+    cpFiles.capped = false;
+    const seen = new Set(base);
+    const walk = (rel) => {
+      let es; try { es = fs.readdirSync(path.join(runDir, rel), { withFileTypes: true }); } catch { return; }
+      for (const e of es) {
+        if (e.name.startsWith('.') || e.name === 'node_modules') continue;
+        const r = rel + '/' + e.name;
+        if (e.isDirectory()) { walk(r); continue; }
+        if (!e.isFile() || seen.has(r)) continue;
+        seen.add(r);
+        try {
+          const sz = fs.statSync(path.join(runDir, r)).size;
+          if (sz > CP_FILE_MAX) continue;
+          if (total + sz > CP_TOTAL_MAX) { cpFiles.capped = true; continue; }
+          total += sz; base.push(r);
+        } catch { /* 读不到就不进档 */ }
       }
-    } catch { /* 无 assets/ */ }
+    };
+    walk('WorkSpace/src'); walk('WorkSpace/assets');
     return base;
   };
   const mkCheckpoint = (runDir, why) => {
@@ -1283,12 +1332,13 @@ const server = http.createServer((req, res) => {
     const n = (nums.length ? Math.max(...nums) : 0) + 1;
     const cp = path.join(dir, 'cp-' + n);
     fs.mkdirSync(cp, { recursive: true });
-    for (const f of cpFiles(runDir)) {
+    const files = cpFiles(runDir);
+    for (const f of files) {
       const dest = path.join(cp, f);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(path.join(runDir, f), dest);
     }
-    fs.writeFileSync(path.join(cp, 'meta.json'), JSON.stringify({ n, at: new Date().toISOString(), why: String(why || '').slice(0, 120) }, null, 2));
+    fs.writeFileSync(path.join(cp, 'meta.json'), JSON.stringify({ n, at: new Date().toISOString(), why: String(why || '').slice(0, 120), files: files.length, truncated: !!cpFiles.capped }, null, 2));
     for (const old of nums.sort((a, b) => a - b).slice(0, Math.max(0, nums.length - 5))) fs.rmSync(path.join(dir, 'cp-' + old), { recursive: true, force: true });   /* 留最近 6 档 */
     return n;
   };
@@ -1410,7 +1460,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ ok: false, error: String(e.message || e) }));
       }
     };
-    if (req.method === 'POST') readBody(req, 1024 * 1024).then((raw) => { let body = null; try { body = JSON.parse(raw); } catch { /* 坏体=当空 */ } handle(body); });
+    if (req.method === 'POST') readBody(req, 1024 * 1024).then((raw) => { let body = null; try { body = JSON.parse(raw); } catch { /* 坏体=当空 */ } handle(body); }).catch(bodyErr(res));
     else handle(null);
     return;
   }
@@ -1499,79 +1549,36 @@ const server = http.createServer((req, res) => {
         fs.mkdirSync(dir, { recursive: true });
         const p = path.join(dir, 'frame-' + Date.now() + (m[1] === 'png' ? '.png' : '.jpg'));
         fs.writeFileSync(p, Buffer.from(m[2], 'base64'));
+        try {   /* 只留最近 60 张，免得一单攒出几百 MB（任务书只带最新那一张） */
+          const olds = fs.readdirSync(dir).filter((f) => /^frame-\d+\.(png|jpg)$/.test(f)).map((f) => ({ f, t: Number((/^frame-(\d+)\./.exec(f) || [])[1]) || 0 })).sort((a, b) => b.t - a.t).slice(60);
+          for (const o of olds) fs.rmSync(path.join(dir, o.f), { force: true });
+        } catch { /* 清旧帧失败不碍事 */ }
         res.end(JSON.stringify({ ok: true, path: p }));
       } catch (e) { res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); }
-    });
+    }).catch(bodyErr(res));
     return;
   }
   if (req.method === 'POST' && url === '/api/playground-summary') {
-    // 开发总结师（v1.2.0 · 2026-11-23 厂长拍板「开发总结师=按钮触发、分两层」）：
-    // 先刷新事实单（脚本 · 零 AI）→ 派总结师读事实单与证据，按五节模板写 总结.md 到经验库实例夹。只有点了按钮才花 token。
+    // 开发总结师（v1.2.0 建；2026-11-24 拆成独立模块 pg-summary.mjs 并接自动触发）：这里只管按钮触发（手动）。
+    // 人工验收一出结论另由 /api/flow-action 自动触发（APP.yaml auto_summary: false 可关）。逻辑都在 runDevSummary。
     readBody(req, 64 * 1024).then(async (raw) => {
       try {
         const { app, run } = JSON.parse(raw);
         const { appDir, runDir } = pgGuard(app, run);
-        const st = JSON.parse(fs.readFileSync(path.join(runDir, 'state.json'), 'utf8'));
-        const appId = path.basename(appDir);
-        const { writeFacts, expDir } = await import(pathToFileURL(path.join(appDir, 'runner/facts.mjs')).href);
-        const factsPath = writeFacts(runDir, ROOT);
-        const dir = expDir(ROOT, appId, st.run_id || run);
-        const outPath = path.join(dir, '总结.md');
-        const ws = path.join(runDir, 'WorkSpace');
-        const has = (rel) => fs.existsSync(path.join(runDir, rel));
-        const evidence = [
-          ['- 契约（需求理解师裁决）：', 'WorkSpace/docs/contract.md'], ['- GDD：', 'WorkSpace/docs/gdd.md'], ['- 配料候选单（用了哪些卡、缺口）：', 'WorkSpace/docs/pick.md'],
-          ['- 体检报告（含长眼睛量数）：', 'WorkSpace/docs/autoplay-report.md'], ['- 调试记录（一单一行）：', 'WorkSpace/debug-log.md'],
-          ['- 调教台对话：', 'playground/chat.ndjson'], ['- 验收记录目录：', 'review'], ['- 返工工单：', 'WorkSpace/rework-order.json'], ['- 修复工单：', 'WorkSpace/repair-order.json'],
-        ].filter(([, rel]) => has(rel)).map(([d, rel]) => d + path.join(runDir, rel));
-        const brief = [
-          '# 开发总结师 · 开发总结单（只读——除了写总结文件，禁止修改任何文件）', '',
-          '- **只认本单**：Run ' + st.run_id + ' 《' + (st.title || '') + '》——你作为常驻岗位 bot 可能带着其它 Run 的记忆，一律不适用。',
-          '- 事实单（先读它，数字以它为准）：' + factsPath,
-          '- 证据（都在 Run 档案里，按需读，不必全读）：', ...evidence,
-          '', '- 你的任务：把事实单读薄、把证据读成经验，按**五节固定模板**写一份总结，写入（你唯一允许写的文件；已有旧总结就覆盖）：' + outPath, '',
-          '```',
-          '# 开发总结 · ' + st.run_id + ' 《' + (st.title || '') + '》',
-          '> 档案：' + path.relative(ROOT, runDir) + ' · 生成：<写入时间> · 开发总结师（AI 写；第一节数字来自事实单）',
-          '',
-          '## 一、事实（照抄事实单要点，10 行以内）',
-          '## 二、结果（做成了什么；哪里好、哪里不好——以厂长验收结论与调教记录为准，不替厂长下结论）',
-          '## 三、调教要点（从调教台对话/调试记录提炼：改了什么、为什么、还有哪些没解决；没有调教记录就写「无」）',
-          '## 四、建议回存（每条一句话+证据位置；没有就写「无」）',
-          '- → 素材卡（可复用的做法/参数：卡名建议 + 来自哪件资源对象/哪个参数）',
-          '- → 岗位知识/产线改进（哪个岗位的什么问题，进 DevLog 候选）',
-          '- → 库缺口（配料单里空着的槽=下一张该做的卡）',
-          '## 五、缺口与未验证（如实列出：没验证的、没做成的）',
-          '```', '',
-          '- 纪律：只写事实单和证据里有的；数字不改写不四舍五入；拿不准的写「未核实」；不写空话套话；总结是索引不是证据堆——每节控制在 10 行内。',
-          '- 完成即结束回合；回执只写一行：总结已写入 <路径>（N 字）。不要向人提问。',
-        ].join('\n');
-        const { dispatch } = await import(pathToFileURL(path.join(ROOT, 'OS/Platform/proxy/dispatch.mjs')).href);
-        const r = await dispatch(ROOT, {
-          name: '开发总结师', title: '开发总结 · 验收调改台', section: '小游戏工厂',
-          taskTitle: st.run_id + ' · 写总结', description: '开发总结师：读事实单与 Run 证据，按五节模板写这一单的开发总结。',
-          brief, sendId: ('pgs-' + st.run_id + '-' + Date.now()).replace(/[^\w-]/g, ''),
-          timeoutMs: 10 * 60000, busyWaitMs: 10 * 60000,
-        });
-        const txt = fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : '';
-        const ok = r.ok && txt.length > 200;
-        fs.mkdirSync(path.join(runDir, 'playground'), { recursive: true });
-        fs.appendFileSync(path.join(runDir, 'playground', 'chat.ndjson'), JSON.stringify({ ts: new Date().toISOString(), role: 'system',
-          text: '写总结：' + (ok ? '已写入 ' + path.relative(ROOT, outPath) + '（' + txt.length + ' 字）' : '未成——' + (r.ok ? '总结文件未生成' : String(r.state || '') + '/' + String(r.status || ''))) }) + '\n');
+        const r = await runDevSummary({ ROOT, appDir, runDir, run, trigger: 'manual' });
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok, path: ok ? outPath : undefined, chars: txt.length, facts: factsPath, state: r.state + '/' + r.status,
-          reply: ok ? undefined : String(r.reply || '').slice(0, 400) }));
+        res.end(JSON.stringify(r));
       } catch (e) {
         res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ ok: false, error: String(e.message || e) }));
       }
-    });
+    }).catch(bodyErr(res));
     return;
   }
   if (req.method === 'POST' && url === '/api/playground-stash') {
     // 回存候选（v1.2.0 · 2026-11-23 厂长拍板「验收后把资源对象提成卡，先记 candidate」）：
     // 把 WorkSpace/assets/<对象名>/ 整夹拷进经验库 实例夹/回存候选/<对象名>/，并起草 候选卡.md。
-    // **这只是候选包**：不进 AssetLib、不碰黄页/台账——真正入库仍走资源库的 [入库处理]（两次拍板不变、上架一律 candidate）。
+    // **这是留痕候选包**：本接口只拷经验库、不碰 AssetLib/黄页/台账；归档发布时由 _stash.mjs 自动入资源库（2026-11-26 取消拍板，candidate、不覆盖）。
     readBody(req, 64 * 1024).then(async (raw) => {
       try {
         const { app, run, name } = JSON.parse(raw);
@@ -1595,7 +1602,7 @@ const server = http.createServer((req, res) => {
           fs.writeFileSync(path.join(dst, '候选卡.md'), [
             '# 候选卡（回存候选 · 草稿）', '',
             '> 这是「回存候选包」——从 Run ' + (st.run_id || run) + ' 《' + (st.title || '') + '》的资源对象 `' + n + '` 拷出来的，**还没进资源库**。',
-            '> 入库：对资源库说「[入库处理] ' + dst + '」——两次拍板照旧，上架一律 candidate；带 TODO 的字段入库时补。', '',
+            '> 入库：归档发布时由发布官自动写进 AssetLib（2026-11-26 取消拍板，candidate、不覆盖）；带 TODO 的字段自动入库前按 00 标准补齐。', '',
             '---', 'card: 游戏素材类',
             '# TODO 入库时按 00 标准填主类型（玩法/画面资产/特效/音频/UI/代码框架/世界内容/模型）与分类型', 'major: 待定', 'sub: 待定',
             'id: 待定', 'intent: []', 'content: []', 'tags: []',
@@ -1618,7 +1625,7 @@ const server = http.createServer((req, res) => {
         res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ ok: false, error: String(e.message || e) }));
       }
-    });
+    }).catch(bodyErr(res));
     return;
   }
   if (req.method === 'GET' && url === '/api/playground-history') {
@@ -1634,7 +1641,7 @@ const server = http.createServer((req, res) => {
         }
       } catch { /* 无档=空列表 */ }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-      return res.end(JSON.stringify({ ok: true, list }));
+      return res.end(JSON.stringify({ ok: true, list, fa: 1 }));   /* fa（2026-11-24）=理解单认 frameAuto（自动附的画面只当现状看）；老进程没有这个字段 */
     } catch (e) {
       res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify({ ok: false, error: String(e.message || e) }));
@@ -1677,7 +1684,7 @@ const server = http.createServer((req, res) => {
         fs.appendFileSync(path.join(runDir, 'playground', 'chat.ndjson'), JSON.stringify({ ts: new Date().toISOString(), role: 'system', text: '已回滚到 cp-' + cp + (pk.ok ? ' 并重打包' : '（重打包失败：' + pk.tail + '）') }) + '\n');
         res.end(JSON.stringify({ ok: pk.ok, rebuilt: pk.ok, error: pk.ok ? undefined : pk.tail }));
       } catch (e) { res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); }
-    });
+    }).catch(bodyErr(res));
     return;
   }
   if (req.method === 'POST' && url === '/api/playground-pickimg') {
@@ -1701,7 +1708,7 @@ const server = http.createServer((req, res) => {
         if (!zoomPath && !fullPath) throw new Error('图片数据无效（无 PNG base64）');
         res.end(JSON.stringify({ ok: true, zoomPath, fullPath, x, y }));
       } catch (e) { res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); }
-    });
+    }).catch(bodyErr(res));
     return;
   }
   if (req.method === 'POST' && url === '/api/playground-understand') {
@@ -1710,7 +1717,7 @@ const server = http.createServer((req, res) => {
     readBody(req, 256 * 1024).then(async (raw) => {
       let runDir;
       try {
-        const { app, run, message, notes, history, ctx, pick, frame, dry } = JSON.parse(raw);
+        const { app, run, message, notes, history, ctx, pick, frame, frameAuto, dry } = JSON.parse(raw);
         const { runDir: rd } = pgGuard(app, run);
         runDir = rd;
         const ws = path.join(runDir, 'WorkSpace');
@@ -1752,15 +1759,20 @@ const server = http.createServer((req, res) => {
           ns ? '## 选中标注\n' + ns : '',
           cxLines ? '## 调试台实况（自动附上）\n' + cxLines : '',
           (frame && frame.path)
-            ? '## 厂长截取的当前帧（原尺寸 ' + (frame.w || '?') + '×' + (frame.h || '?') + '——绝对路径，**用读图工具查看**）\n- ' + frame.path
+            ? (frameAuto
+              /* 自动附的画面（2026-11-24 AI 栏简化：当前画面随消息自动附上）：只当现状看——厂长问什么答什么，别把提问带成「评画面」 */
+              ? '## 当前画面（随厂长这句话自动附上的现状，原尺寸 ' + (frame.w || '?') + '×' + (frame.h || '?') + '——绝对路径，需要时**用读图工具查看**）\n- ' + frame.path
+                + '\n- 这张只是现状参考（厂长每句话都会自动附上）：厂长问什么答什么、要改什么就出理解卡——不要因为带了画面就去评画面。'
+                + (Array.isArray(frame.texts) && frame.texts.length ? '\n- 画面上的界面文字（DOM 元素，不在截图里' + (frame.blank ? '；画布为空=当前是界面页' : '') + '）：' + frame.texts.join(' / ') : '')
+              : '## 厂长截取的当前帧（原尺寸 ' + (frame.w || '?') + '×' + (frame.h || '?') + '——绝对路径，**用读图工具查看**）\n- ' + frame.path
               + (Array.isArray(frame.texts) && frame.texts.length ? '\n- 画面上的界面文字（DOM 元素，不在截图里' + (frame.blank ? '；画布为空=当前是界面页' : '') + '）：' + frame.texts.join(' / ') : '')
-              + '\n- 任务：先对照下方「本单基准」的画风节与刻度看这张画面；厂长若未说怎么改，needChange=false、reply 给「最该改的 3 处」（每处一句，写明对着哪条标准），并提示「继续说怎么改」；说了怎么改就按意见出理解卡。'
+              + '\n- 任务：先对照下方「本单基准」的画风节与刻度看这张画面；厂长若未说怎么改，needChange=false、reply 给「最该改的 3 处」（每处一句，写明对着哪条标准），并提示「继续说怎么改」；说了怎么改就按意见出理解卡。')
             : '',
           lib ? '## 本单基准（调改要对着它：GDD 画风节与条目表 / 配料候选 / 资源对象三级链）\n' + lib : '',
           dbgCtx,
         ].filter(Boolean).join('\n');
         if (dry) { res.end(JSON.stringify({ ok: true, dry: true, brief })); return; }   /* 调试口（v1.2.0）：只看任务书不派单 */
-        let reply = '', dstate = '';
+        let reply = '', dstate = '', chanErr = '';   /* chanErr=底层 AI 通道故障（2026-11-27 厂长：底层问题要明确标注，不能混进 AI 回答） */
         try {
           const { dispatch } = await import(pathToFileURL(path.join(ROOT, 'OS/Platform/proxy/dispatch.mjs')).href);
           const r = await dispatch(ROOT, {
@@ -1771,8 +1783,8 @@ const server = http.createServer((req, res) => {
           });
           reply = String(r.reply || '').trim();
           dstate = r.state + '/' + r.status;
-          if (!r.ok) reply = (reply ? reply + '\n' : '') + '〔派单未成功：' + dstate + '〕';   /* 失败态别吞——前端要能看出来 */
-        } catch (e) { reply = '〔理解单通道失败：' + (e?.message || e) + '〕'; dstate = 'exception'; }
+          if (!r.ok) { reply = (reply ? reply + '\n' : '') + '〔派单未成功：' + dstate + '〕'; chanErr = '派单未成功：' + dstate; }   /* 失败态别吞——前端要能看出来 */
+        } catch (e) { reply = '〔理解单通道失败：' + (e?.message || e) + '〕'; dstate = 'exception'; chanErr = String(e?.message || e); }
         /* JSON 提取 v2（2026-11-21 厂长实录：AI 回多行 items JSON+尾部粘管家 digest——逐行/尾锚全失手）：
            平衡括号扫描器——从首个 { 或 [ 起做栈计数（跳过字符串字面量），提取第一个完整 JSON 值。
            兼容：多行 pretty / ``` 围栏 / 尾部附加文本 / 裸 items 数组（包装成 understand 结构）。 */
@@ -1806,12 +1818,15 @@ const server = http.createServer((req, res) => {
           : JSON.stringify({ ts: now2, role: 'ai', text: '〔理解卡〕' + String(u.summary || '').slice(0, 120) })) : '';   /* 理解卡轨迹 */
         fs.appendFileSync(path.join(runDir, 'playground', 'chat.ndjson'),
           JSON.stringify({ ts: now2, role: 'sys', text: '理解单：' + msg.slice(0, 80), state: dstate, understand: u ? { summary: u.summary, options: (u.options || []).length } : '未解析' }) + '\n' + (aiLine ? aiLine + '\n' : ''));
-        res.end(JSON.stringify({ ok: true, understand: u, raw: u ? undefined : String(reply || '').slice(0, 600), dbgCount: dbgTail(ws).length }));   /* dbgCount=任务书带上的调试记录条数（自检用） */
+        /* 通道故障=ok:false + kind:'channel'（前端画成红色系统报错卡，不占「AI」名分）；正常路径不变 */
+        res.end(JSON.stringify(chanErr
+          ? { ok: false, kind: 'channel', error: chanErr, state: dstate, dbgCount: dbgTail(ws).length }
+          : { ok: true, understand: u, raw: u ? undefined : String(reply || '').slice(0, 600), dbgCount: dbgTail(ws).length }));   /* dbgCount=任务书带上的调试记录条数（自检用） */
       } catch (e) {
         try { fs.appendFileSync(path.join(runDir || '/tmp', 'playground', 'chat.ndjson'), JSON.stringify({ ts: new Date().toISOString(), role: 'system', text: '理解单错误：' + (e?.message || e) }) + '\n'); } catch { /* 忽略 */ }
         res.end(JSON.stringify({ ok: false, error: String(e.message || e) }));
       }
-    });
+    }).catch(bodyErr(res));
     return;
   }
   if (req.method === 'POST' && url === '/api/playground-chat') {
@@ -1862,6 +1877,7 @@ const server = http.createServer((req, res) => {
             '- 单独加载即可用：`out/` 的脚本自己内联了绘制库和配方，不依赖页面先加载别的文件；内联进来的每一段都要真的执行（`(function (root) { … })(<库对象名>);` 别漏实参）；',
             '- 空参数也要画出自己：`window.__DRAW__.draw(ctx, x, y, t, s)` 在 `s = {}` 时要画出这件有代表性的画面；',
             '- 交了 `preview/index.html` 就不能是空白（引用的脚本要真实存在：预览页的上一级是对象夹，写 `../out/draw.js`）；',
+            '- 机读参数表（可选；有的话要保住）：`window.__DRAW__.params = [{key, label, type: "color"|"number"|"select", def, min, max, step, options}]`，`draw(ctx, x, y, t, s)` 里 `s` 带了同名字段就以 `s` 为准——资源审定台的「参数 · 直接调」靠它；厂长要改默认参数=改表里的 `def` 与绘制库里的默认值（两处要一致），表别删；',
             '- 改配色 / 尺寸要对着上面「本单基准」的画风刻度，别改出基准之外。', ''].join('\n') : '',
       '', '## 纪律', '- 最小改动：只改指令点名的部分，别顺手重构；',
       '- 交付=改完文件即收工，回一句改动说明（改了哪个文件哪里、效果是什么）；',
@@ -1895,6 +1911,39 @@ const server = http.createServer((req, res) => {
         try { fs.appendFileSync(path.join(runDir || '/tmp', 'playground', 'chat.ndjson'), JSON.stringify({ ts: new Date().toISOString(), role: 'system', text: '错误：' + (e?.message || e) }) + '\n'); } catch { /* 忽略 */ }
         res.end(JSON.stringify({ ok: false, error: String(e.message || e) }));
       }
+    }).catch(bodyErr(res));
+    return;
+  }
+  if (url === '/api/test-browsers') {
+    // 测试浏览器稽查（browser-cop）：清点带 CDP 口的 Chrome 实例并判归属——厂长 2026-11-28「清点所有 task 的相关操作，并可停止」
+    try {
+      const rows = listTestBrowsers();
+      const abnormal = rows.filter((r) => r.abnormal);
+      const byRun = {};
+      for (const r of abnormal) if (r.run) { (byRun[r.run] = byRun[r.run] || []).push(r.pid); }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, rows, abnormalCount: abnormal.length, byRun }));
+    } catch (e) {
+      res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+  if (req.method === 'POST' && url === '/api/test-browsers/kill') {
+    // 终止测试浏览器：{pids:[...]} 杀指定 / {abnormal:true} 杀全部异常（常驻 9777/9778 不动）
+    readBody(req, 16 * 1024).then((raw) => {
+      try {
+        const body = JSON.parse(raw || '{}');
+        const killed = body.abnormal ? killAbnormal() : killBrowsers((body.pids || []).map(Number).filter((n) => Number.isInteger(n) && n > 1));
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, killed }));
+      } catch (e) {
+        res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: e.message }));
+      }
+    }).catch((e) => {
+      res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
     });
     return;
   }
@@ -1911,6 +1960,7 @@ const server = http.createServer((req, res) => {
         const st = JSON.parse(fs.readFileSync(statePath, 'utf8'));
         const now = new Date().toISOString();
         const ev = (obj) => fs.appendFileSync(path.join(runDir, 'events.ndjson'), JSON.stringify({ ts: now, ...obj }) + '\n');
+        let autoSum = null;   // accept/reject 出结论后要自动写总结时，这里挂一个待执行函数（响应发出后再跑）
         if (action === 'abort') {
           if (['done', 'cancelled'].includes(st.status)) throw new Error('Run 已' + (st.status === 'done' ? '完成' : '取消') + '，无需终止');
           if (st.runner_pid) { try { process.kill(st.runner_pid, 'SIGTERM'); } catch { /* 已退出 */ } }
@@ -1920,7 +1970,7 @@ const server = http.createServer((req, res) => {
           ev({ kind: 'run', from: 'needs-human|running', to: 'cancelled', by: 'human' });
         } else if (action === 'accept' || action === 'reject') {
           if (st.status !== 'needs-human') throw new Error('当前不是待验收状态（' + st.status + '）');
-          const reasonTxt = String(reason || '').replace(/[\r\n]/g, ' ').trim().slice(0, 200);
+          const reasonTxt = String(reason || '').replace(/\r\n?/g, '\n').trim().slice(0, 4000);   // 2026-11-24：原先截到 200 字——厂长的驳回意见被腰斩（016 的驳回记录断在半个词上），返工单与经验库拿到的都是残缺信息
           if (action === 'reject' && !reasonTxt) throw new Error('驳回必须填写原因（返工 bot 的输入）');
           const round = st.round || 1;
           fs.writeFileSync(path.join(runDir, 'review', round + '-' + action + '.json'), JSON.stringify({ round, verdict: action, reason: reasonTxt, at: now, run: st.run_id }, null, 2) + '\n');
@@ -1936,9 +1986,14 @@ const server = http.createServer((req, res) => {
           ev({ kind: 'review', verdict: action, reason: reasonTxt, round });
           ev({ kind: 'msg', from: 'reviewer', to: action === 'accept' ? 'publisher' : (st.steps.rework?.bot || 'replanner'), text: action === 'accept' ? '验收通过，发布归档' : '驳回：' + reasonTxt });
           spawnRunner(String(app), runDir);
+          /* 验收结论一出就自动写总结（2026-11-24 厂长同意）：按钮之外的第二处触发。不阻塞响应；失败只在调教台对话里记一行 */
+          if (autoSummaryOf(appDir)) autoSum = () => runDevSummary({ ROOT, appDir, runDir, run: st.run_id || run, trigger: 'verdict:' + action }).catch((e) => {
+            try { fs.mkdirSync(path.join(runDir, 'playground'), { recursive: true }); fs.appendFileSync(path.join(runDir, 'playground', 'chat.ndjson'), JSON.stringify({ ts: new Date().toISOString(), role: 'system', text: '错误：写总结（验收结论自动触发）' + (e?.message || e) }) + '\n'); } catch { /* 忽略 */ }
+          });
         } else throw new Error('未知 action：' + action);
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ ok: true, status: st.status }));
+        if (autoSum) autoSum();
       } catch (e) {
         res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ ok: false, error: e.message }));
@@ -1993,6 +2048,7 @@ const server = http.createServer((req, res) => {
         }
         const prevStatus = st.status;
         st.status = 'running'; st.finished_at = null; st.updated_at = now;
+        st.repair_count = 0;   /* 人工复活=给满裁决预算（2026-11-28：人工救的单不该背着机器烧完的预算） */
         fs.writeFileSync(statePath, JSON.stringify(st, null, 2));
         ev({ kind: 'step', step: sid, from: prevNode, to: 'pending', by: 'human', note: '手动重试' + (revived.length ? '（下游复活：' + revived.join('+') + '）' : '') });
         ev({ kind: 'run', from: prevStatus, to: 'running', by: 'human', note: '重试节点 ' + sid });
@@ -2158,6 +2214,11 @@ const server = http.createServer((req, res) => {
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
   res.end('404');
 });
+
+/* 进程级兜底（2026-11-27）：未处理的异步错误一律响亮记日志，但不再让整个控制台退出——
+   一个坏请求拖垮全部服务，比降级运行更糟（当天实录：调改台带画面发一句话、崩一次）。
+   请求级错误应由各路由自己的 catch 回给页面，这里是最后一张网 */
+process.on('unhandledRejection', (e) => { console.error('[console] 未处理的异步错误（已兜住·进程不退出）：' + String((e && e.stack) || e)); });
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`[XX_MiniGame2] console server 就绪：http://127.0.0.1:${PORT}/（零依赖，仅本机）`);
