@@ -216,6 +216,21 @@ async function liveGates() {
     const hudChanged = hudTexts.length >= 2 && hudTexts.some((t, i) => i > 0 && t !== hudTexts[0]);
     out.rows.push('| 动态·HUD 推进 | ' + (hudChanged ? '✓ 文本有变化' : '— 采样窗内无变化') + ' |');
     if (!hudChanged) out.soft.push('HUD 文本在采样窗（6~12s）内无变化——若本作开局 HUD 本就静止可忽略；倒计时类数字不动=查 hud.update 接线');
+    /* ④静默降级点名（2026-12-01 R4 · 023 实录：贴图 404 静默回退平涂无人发现——全单零辉光零渐变就是这么溜过去的） */
+    try {
+      const fbRaw = await page.send('Runtime.evaluate', { expression: 'JSON.stringify(window.__ASSET_FALLBACKS__ || null)', returnByValue: true, awaitPromise: false }).catch(() => null);
+      const fbVal = fbRaw && fbRaw.result ? fbRaw.result.value : undefined;
+      let fb = null; try { fb = JSON.parse(fbVal || 'null'); } catch { /* 非数组 */ }
+      if (Array.isArray(fb) && fb.length) {
+        out.rows.push('| 动态·静默降级 | ❌ ' + fb.length + ' 项走了回退：' + fb.slice(0, 6).join('、') + ' |');
+        out.soft.push('静默降级 ' + fb.length + ' 项（__ASSET_FALLBACKS__：' + fb.slice(0, 4).join('、') + '）——贴图/字体没加载成，画面在用替代画法；对照素材对账行定位');
+      } else if (fbVal === 'null') {
+        out.rows.push('| 动态·静默降级 | — 未接计数器 |');
+        out.soft.push('游戏未接 __ASSET_FALLBACKS__ 降级计数（程序岗契约 R4）——静默降级无从点名');
+      } else {
+        out.rows.push('| 动态·静默降级 | ✓ 无回退 |');
+      }
+    } catch { /* 读不了不拦 */ }
     /* 录像试玩（2026-11-27 二期 §十B）：docs/play.mjs 是程序岗交的剧本——照它真玩 ~18s 录成 take.mp4。
        截图法= captureScreenshot jpeg 每 ~100ms（确定性、复用现有 CDP 客户端）；best window 用 ffmpeg 场景分（best_window.py 思路 node 版）。 */
     out.take = { note: '未录（程序岗没交 docs/play.mjs 试玩脚本——程序契约四条之一）' };

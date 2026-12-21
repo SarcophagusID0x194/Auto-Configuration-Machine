@@ -294,6 +294,7 @@ export function briefFor(ctx, step) {
       '- **界面照稿实现（2026-11-28 v1.4.1）**：`docs/ui/ui.json`（由界面稿 SVG 板载汇出）是界面真源——**每个组件按 data-id 实现**，id 即调改台拾取名（一处命名）；states 三态（normal/pressed[/selected/disabled]）都要有真实样子，布局按稿的坐标与分组；交付验收会机检「稿里每个组件 id 是否都在 src/ 源码出现」，缺哪个点名哪个；页面跳转按 ui.json 的 transitions（{from,to,trigger}）接线。',
       '- **契约四条（2026-11-27 二期 · 画面真值线）**：①画面参数集中一处——调色板/灯光/雾/相机/后处理写进一个具名常量区（如 CFG），对照环改「总旋钮」只动这里；②`?seed=N` 固定随机；③`?autostart` 跳过标题页；④直达地点参数（如 `?x=120` 把主角放到关键瞬间附近）——体检与对照三点点名靠它们；',
       '- **单文件打包适配（2026-11-28 · 022 实录）**：入口到主模块只用**静态 import**（禁 `import()` 动态导入——单文件化后动态模块拉不到，主循环根本不启动，体检判「画面定格」）；素材引用写**相对路径原文**（如 `./assets/xx.png`），不要用构建 hash 名或 `new URL(…, import.meta.url)` 二次加工——打包台的运行时寻址表按相对路径原文对账，对不上=404；',
+      '- **画面构成对账·禁静默降级（2026-12-01 R2/R4 · 023 实录）**：`docs/spec.json` 的 `means`（表现手段表）与 GDD 画面基调逐项落实——辉光/渐变/字体/缓动/粒子不许静默丢，交付说明逐项写「已实现（怎么做）/降级（替代+为什么）/不做（理由）」；贴图/字体加载失败的代码路径必须把名字 push 进 `window.__ASSET_FALLBACKS__`（数组——体检读它点名），禁止无声回退平涂（023：箭头头贴图 404 静默画三角，全单零辉光零渐变无人发现）；',
       '- **交试玩脚本 `docs/play.mjs`（录像试玩的剧本）**：`export async function play(page, { seconds, t0 })`——只用 `page.keyboard.down/up/press` 按键、`page.evaluate(...)` 读 `window.__GAME__` 状态决定按键、绝不写游戏状态；18 秒展示全部机制并把关键瞬间带到画面中央（模板照抄改：`OS/App/minigame-develop-flow/templates/play.mjs`）；',
       '- 模块接口不满足总装需要时：在交付说明里写明缺口，不得静默重写模块语义；',
       '- 未扩编的单子（这些文件不存在）：按原方式自行实现特效/音频。', '');
@@ -314,7 +315,7 @@ export function briefFor(ctx, step) {
       '  "gddPatch": "## 返工修订\\n- …",   // 方向级驳回才写：追加进 GDD 的 md 片段（当前 GDD：' + gddPath + '）',
       '  "note": "一句话裁决说明，带轮次名（如 fixer pass #2：诊断 → 范围 → 理由）" }',
       '```',
-      'params 与 gddPatch 至少其一；口味/难度/配色类小改只动 params + 单岗位 redo；玩法方向不对才写 gddPatch 并全量 redo。', '');
+      'params 与 gddPatch 至少其一；口味/难度/配色类小改只动 params + 单岗位 redo；玩法方向不对才写 gddPatch 并全量 redo。画面类驳回（质感/像不像）按 `docs/spec.json` 的 `means` 表逐项开进 gddPatch 或工单（辉光/字体/底纹/缓动/粒子点名到件），不许一句「提高质感」完事。', '');
   }
   /* 故障裁决（v1.0.4 失败路由）：验出失败移交优化策划——读失败日志与产物状态，出修复工单 retry/stop */
   if (step.id === 'triage') {
@@ -362,7 +363,9 @@ export function briefFor(ctx, step) {
         lines.push('## 现场发现 · 进场体检（参考件**起不来**——厂长原则：不修，当矿搜）', '',
           '- 死因：' + String(st.reason || '').slice(0, 220),
           ...(((st.static || {}).brokenImports || []).length ? ['- 断链 ' + st.static.brokenCount + ' 条（前几条）：' + st.static.brokenImports.slice(0, 4).map((b) => b.from + ' → ' + b.to).join('；')] : []),
-          '- **按静态矿挖**（不要试图修它、不要等它能跑）：资源=Snapshot/public 逐目录；配置=config 常量表直读标行号；逻辑=入口/主循环/状态机（挑断链外还完整的读）；UI=index.html 的 DOM+CSS；图像=README/仓库页截图（本地没有→上游找，只当事实与倾向）。', '');
+          '- **按静态矿挖**（不要试图修它、不要等它能跑）：资源=Snapshot/public 逐目录；配置=config 常量表直读标行号；逻辑=入口/主循环/状态机（挑断链外还完整的读）；UI=index.html 的 DOM+CSS；图像=README/仓库页截图（本地没有→上游找，只当事实与倾向）。',
+          '- **拼参考近似帧（R3 · 2026-12-01 · 023 实录：没有靶子就拦不住「不像」）**：按 `docs/study/scene-params.json`（相机底色等静态参数，进场体检已产）+ 提取素材拼 1~3 张对局近似图存 `docs/figs/ref-scene-*.png`，文件名带「拼图近似」字样；',
+          '- **抠图铁律（R3）**：白蒙版贴图（Unity 精灵多为白底）必须按场景材质色染色后再存 `figs/ref-*.png`——纯白蒙版原图=无效抠图（023 的 ref-arrowhead 全白，对照环空转）。', '');
       }
     } catch { /* 无 study.json（老单/体检没跑）不阻塞 */ }
     lines.push('',
@@ -393,10 +396,21 @@ export function briefFor(ctx, step) {
         render: { tonemap: 'ACES', exposure: 0.79, fog: { hex: '#a8804f', near: 6.5, far: 13.5 }, post: 'bloom 0.5 · grain 0.035', source: 'config/render.js' },
         materials: [{ id: 'paper', kind: 'tileable', file: 'textures/paper/page_albedo.png', source: 'public/textures' }],
         assets: [{ file: 'public/textures/art/atlas.webp', use: 'keep', note: '什么图' }],
+        means: [{ kind: 'glow|font|tween|particle|post', item: 'Material/LineNormalGlow.png', note: '线体辉光带——光晕烤在贴图里；【手段】不盘=成品整层平涂', source: 'Material/LineNormalGlow.mat' }],
         ui: { pages: ['hud', 'result'], anchors: ['refs/store-xx-1-1.png'], states: 'pressed 必须；toggle/choice 加 selected', source: '锚图/参考工程 UI 目录' },
         audio: { sfx: [{ event: 'hit', source: '参考或合成' }] },
       }, null, 1), '```', '',
       '参考件跑不起来时：`docs/study/study.json` 是进场体检的现场发现（断链/静态五类）——参数从那里挖，挖不到标 "gap"。', '');
+  }
+  /* 表现手段盘点（2026-12-01 R2 · 023 实录：资产清单只盘文件粒度，光色层整层漏盘——LineNormalGlow 辉光带/DOTween 缓动/Noto 字体全没上桌，成品 shadowBlur=0、createLinearGradient=0） */
+  if (step.id === 'research') {
+    lines.push('## 表现手段盘点（画面构成第二层「光色层」——填 `spec.json` 的 `means` 表）', '',
+      '画面=两层：**形状层**（几何/色板/尺寸，assets 已盘）+ **光色层**（决定「质感舒服」的手段，023 就漏了这层）。四类逐项扫、缺一类=下游只能做平涂：',
+      '- **glow/材质**：Material/（或 shaders/mat）目录逐件看——辉光带、渐变贴图、shader 名（光晕常烤在贴图里，如 `LineNormalGlow.png`）；',
+      '- **font/字体**：TextMesh Pro、字体文件（记名字与许可——Noto 系 OFL 可打包）；',
+      '- **tween/缓动**：DOTween/LeanTween/iTween/Animation——记「哪些东西在动、什么缓动曲线」；',
+      '- **particle/粒子**：粒子预制体逐个记发射率/重力/寿命/颜色。',
+      '每项 `means:[{kind,item,note,source}]`；「完全还原」语义下原版自带手段=**还原内容**，搬它不是「加装饰」；判定不搬必须写理由+证据（进 GDD，验收按 means 对账）。', '');
   }
   const plan1Dims = { 'p1-gameplay': '玩法', 'p1-art': '画面', 'p1-ui': '界面', 'p1-audio': '音效', 'p1-tech': '技术' };
   if (plan1Dims[step.id]) {
@@ -515,7 +529,8 @@ export function briefFor(ctx, step) {
         '- **「取自」列（v1.2.0 配料留字据·机器读，表头就写「取自」两字）：填素材卡 id**——从「配料候选单」里挑，也可换成素材卡索引里别的卡；多张用 + 分隔；没有可用的卡写 内置 / 参考 / 自创 之一。'
         + '这一列是程序/美术/特效/音频四岗领卡全文的**唯一依据**，也是 Run 用法账的字据——不填，下游只能按候选单首选配发，账上记「策划官未填」。',
         '- 素材槽按游戏类型识别表（00 标准第十节）带出，逐槽对照契约——有基底资源的槽写「用基底+档位」，没有的写「按④/⑤创造+特征方向」。',
-        '- 契约第三节有校准刻度的方面，把刻度抄进对应条目参数（美术官 gold pass 对它校准）。', '');
+        '- 契约第三节有校准刻度的方面，把刻度抄进对应条目参数（美术官 gold pass 对它校准）。',
+        '- **光色层条目（2026-12-01 R2）**：`docs/spec.json` 的 `means`（材质辉光/字体/缓动/粒子——研究岗的表现手段盘点）逐项进美术清单，每项标「搬（怎么搬）/不搬（理由+证据）」；画面基调类禁令（如「零阴影零纹理」）只约束新增装饰，不得禁掉参考件自带质感。', '');
       lines.push('## 场景树规划（指错地图 · 2026-11-20 厂长拍板：验收调改台的地基，随 GDD 交付 `docs/scene-map.json`）',
         '- 站在**用户指错**的视角规划：树上每一项=游戏画面上看得见、点得着的对象；源头=美术清单条目+玩法结构。',
         '- schema：`{ "nodes": [{ "id": "player", "name": "玩家·纸鹤", "type": "entity", "group": "实体", "parent": "", "cluster": false }] }`',
@@ -615,7 +630,9 @@ export function briefFor(ctx, step) {
       '    { "id": "mod-a", "title": "敌人 AI 行为机", "brief": "交付 seek/patrol/flee 三态机+参数表，接口约定…" } ] }',
       '```',
       '不开工位的单子也要写这份文件（全 0 + 空 mods）——它是可选节点的开关真源；模块 brief 必须自包含（工位看不到你的契约原文）。',
-      '裁决纪律见任务书前段《岗位专业辅助》；维度枚举/游戏类型识别表/场景词表在 00 标准（`Develop/1-项目开发/游戏素材化/00-游戏素材特征标准.md`，读文件工具按需取）。三条底线：原型是全维基底、其余输入只是部分修正（维度过滤提取）；原话没明说的不得推定增删；拿不准的按保守取低档并在第五节记录存疑。', '');
+      '裁决纪律见任务书前段《岗位专业辅助》；维度枚举/游戏类型识别表/场景词表在 00 标准（`Develop/1-项目开发/游戏素材化/00-游戏素材特征标准.md`，读文件工具按需取）。三条底线：原型是全维基底、其余输入只是部分修正（维度过滤提取）；原话没明说的不得推定增删；拿不准的按保守取低档并在第五节记录存疑。',
+      '',
+      '**两条铁律（2026-12-01 R1/R2 · 023 实录）**：①**依据链**——每条「删/不采/替换」裁决必须带证据引用（文件:行号/资产路径）；「原版没有X」类断言无引用不得作依据（023：BGPatten 被当装饰删，实际场景里在用）。②**画面构成两层**——第三节特征表必须覆盖光色层：`spec.json` 的 `means`（材质辉光/字体/缓动/粒子）逐项裁决「搬（怎么搬）/不搬（理由+证据）」，不许清单外静默丢弃；「零阴影零纹理」类基调禁令只约束**新增装饰**，不得禁掉参考件自带质感——原话要「完全还原」时，原版质感=还原内容。', '');
   }
   /* 外设 agent 自包含：内联小尺寸上游产物（GDD 等）+ 执行环境段（绝对工作目录与收工规则） */
   const engine = (ctx.bindings[step.bot] || {}).engine || 'local-exec';

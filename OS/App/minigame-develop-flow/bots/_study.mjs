@@ -79,6 +79,28 @@ function serveDir(dir) {
   });
 }
 
+/* 场景参数静态直读（2026-12-01 R3 · 023 实录：起不来也要给下游「像不像」的靶子——拼参考帧与抠图染色的参数源；序列化值直读近似，诚实标注） */
+function rgb2hex(r, g, b) { return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, '0')).join(''); }
+function sceneParamsOf(root) {
+  const out = { source: root, cameraBg: [], note: '序列化值直读近似；昼夜主题另见研究岗场景解读' };
+  const skip = new Set(['Library', 'Logs', 'obj', 'UserSettings', 'Temp', 'Builds', 'Packages']);
+  const scan = (dir, depth) => {
+    if (depth > 6 || out.cameraBg.length >= 4) return;
+    let ents = []; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of ents) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!skip.has(e.name)) scan(p, depth + 1); continue; }
+      if (!/\.(unity|asset)$/.test(e.name)) continue;
+      let t = ''; try { t = fs.readFileSync(p, 'utf8'); } catch { continue; }
+      const m = t.match(/m_BackGroundColor: \{r: ([\d.]+), g: ([\d.]+), b: ([\d.]+)/);
+      if (m) out.cameraBg.push({ file: path.relative(root, p), hex: rgb2hex(+m[1], +m[2], +m[3]) });
+      if (out.cameraBg.length >= 4) return;
+    }
+  };
+  try { scan(root, 0); } catch { /* 全目录读不了 */ }
+  return out;
+}
+
 /** 主入口：ctx（runner 同源）→ study 对象（落 docs/study/study.json）；无参考件返回 null */
 export async function primeStudy(ctx) {
   const ws = ctx.WS;
@@ -173,6 +195,13 @@ export async function primeStudy(ctx) {
       UI: 'index.html 的 DOM/CSS + 场景 json（布局常量）',
       图像: 'README/og-image/仓库页截图（本地没有→上游找，只当事实与倾向）',
     };
+    /* 参考帧拼图参数（2026-12-01 R3）：相机底色等静态参数 → scene-params.json（研究岗拼 ref-scene-* 用） */
+    try {
+      const sp = sceneParamsOf(proto);
+      fs.writeFileSync(path.join(studyDir, 'scene-params.json'), JSON.stringify(sp, null, 1) + '\n');
+      study.sceneParams = 'docs/study/scene-params.json';
+      if (sp.cameraBg.length) study.harvest.光色 = '相机底色 ' + sp.cameraBg.map((c) => c.hex).join(' / ') + '；材质/辉光带贴图在 Material（shaders/mat）目录——抠图按场景染色后存，勿存纯白蒙版原图';
+    } catch { /* 场景参数读不了不拦 */ }
   }
   fs.writeFileSync(outPath, JSON.stringify(study, null, 1) + '\n');
   return study;

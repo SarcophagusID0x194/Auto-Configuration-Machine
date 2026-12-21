@@ -539,7 +539,26 @@ export function applyRepair(ctx) {
          59 分钟跑了 598 条终端命令、零交付）。上限只防失控，正常工单远够 */
       if (order.fix) st.fix_hint = String(order.fix).slice(0, 3000);
     }
-    if (ctx.state.steps.triage) { ctx.state.steps.triage.state = 'pending'; ctx.state.steps.triage.attempt = 0; }   /* 再裁决待命（预算内可再来一次） */
+    /* 修复下游重验（2026-12-01 · 023 实录：程序修复轮真把活干完，pack 仍挂 failed 无人重跑，线停在成品旁）：
+       被修目标的失败下游一并重置——needs 依赖让它们自然等修复岗完成后再跑；这是重验不是修复，
+       不另耗裁决预算（再挂仍走失败路由找裁决）。triage 不留「待命」＝下次失败由 runner 失败路由显式召唤
+       （023 Bug A：裁决完失败步仍 failed+预算未尽，调度门立即重派 triage 把同一失败裁两次烧光预算） */
+    const changed = new Set(list);
+    const dependents = [];
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const s2 of ctx.flow.steps) {
+        if (changed.has(s2.id) || ctx.state.steps[s2.id]?.state !== 'failed') continue;
+        const needs = String(s2.needs || '').split('+').map((x) => x.trim()).filter(Boolean);
+        if (needs.some((n) => changed.has(n))) { changed.add(s2.id); dependents.push(s2.id); grew = true; }
+      }
+    }
+    for (const id of dependents) {
+      const st = ctx.state.steps[id];
+      st.state = 'pending'; st.attempt = 1; st.error = null; st.finished_at = null; delete st.fix_hint;
+    }
+    if (dependents.length) ev(ctx, { kind: 'note', text: '修复下游重验：' + dependents.join('+') + ' 重置 pending（等 ' + list.join('+') + ' 修完自动跑，不计裁决预算）' });
     save(ctx);
     const botId = ctx.state.steps.triage?.bot || 'replanner';
     botMsg(ctx, botId, '修复工单（第 ' + ctx.state.repair_count + ' 次裁决）：重跑 ' + list.join(' + ') + (order.fix ? '｜修复提示：' + order.fix : '') + (order.note ? '｜' + order.note : ''), 'orchestrator');

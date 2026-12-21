@@ -294,6 +294,9 @@ fs.copyFileSync(gdd, path.join(buildDir, 'docs/gdd.md'));
 const zipBuf = zipStore(collectDir(buildDir));
 fs.writeFileSync(path.join(outDir, 'build.zip'), zipBuf);
 
+/* 内联覆盖率机检（2026-12-01 R4 · 023 实录：贴图走裸相对路径→运行时 404 静默降级平涂）：成品残留 assets/ 裸路径=点名进报告（软起步，攒一单升硬） */
+const rawRefs = [...new Set(String(game).match(/assets\/[A-Za-z_][\w-]*\/(?:out|reference|derived|codegen)\/[^"'\s)\\]+\.(?:png|jpg|jpeg|webp|gif)/g) || [])];
+
 const report = [
   '# 打包报告 · ' + meta.id + ' ' + (meta.title || ''), '',
   '- 玩法：' + (meta.template_name || meta.genre) + ' · 难度 ' + meta.difficulty + ' · 主题 ' + meta.theme,
@@ -307,7 +310,8 @@ const report = [
   ...(kitBad.length ? ['- ⚠ `assets/_kit/` 语法错误未装：' + kitBad.map((k) => k.f + '（' + k.err + '）').join('、')] : []),
   ...(toolDocs.length ? ['- 工具产出（非图片：js 片段/数据表/清单）' + toolDocs.length + ' 件——不内联，归档在 build/assets/tool/：' + toolDocs.map((d) => d.key.replace(/^tool\//, '')).slice(0, 8).join('、') + (toolDocs.length > 8 ? '…' : '')] : []),
   '- 归档：`build.zip` ' + kb(zipBuf.length) + '（src/ + assets/ + docs/gdd.md，可追溯重建）',
-  '- 校验：game.html sha256 ' + sha256(Buffer.from(game)), '',
+  '- 校验：game.html sha256 ' + sha256(Buffer.from(game)),
+  ...(rawRefs.length ? ['- ⚠ 内联缺口（R4 机检）：' + rawRefs.length + ' 处贴图走裸相对路径（运行时 404→静默降级风险；023 实录：箭头头 404 静默平涂）：' + rawRefs.slice(0, 6).join('、') + (rawRefs.length > 6 ? ' 等' : '')] : []), '',
   '## 产物清单', ...collectDir(buildDir).map((e) => '- `' + e.name + '` ' + e.data.length + ' B'), '',
 ].join('\n');
 fs.writeFileSync(path.join(outDir, 'report.md'), report);
@@ -317,6 +321,7 @@ const ok = game.includes('</html>') && game.includes('GAME_CONFIG') && game.incl
 if (!ok) { console.error('[packer] 契约自检未过：game.html 不完整'); process.exit(2); }
 fs.writeFileSync(path.join(stageDir, 'result.md'), '## 整合台 · 交付说明\n\n- output/game.html ' + kb(Buffer.byteLength(game)) + ' · build.zip ' + kb(zipBuf.length) + ' · report.md\n');
 console.log('[packer] 打包完成：game.html ' + kb(Buffer.byteLength(game)) + ' · build.zip ' + kb(zipBuf.length));
+if (rawRefs.length) console.error('[packer] ⚠ 内联缺口 ' + rawRefs.length + ' 处（裸相对路径，运行时 404 静默降级风险）——详见 report.md');
 
 function parseFlatYaml(p) {
   const out = {};

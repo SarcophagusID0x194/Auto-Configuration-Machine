@@ -119,8 +119,12 @@ const ctx = { runDir, APP, ROOT, S, WS, wsOf, flow, meta, state, bindings, BOT, 
        （一次性测试单实录）。人工步留在 pending，等机器步跑完由上面的分支置 needs-human。 */
     const results = await Promise.all(machine.map((s) => runStep(ctx, s)));
     if (results.includes(false)) {
-      /* v1.0.4 失败路由：不直接停线——triage 待命且裁决预算未尽 → 回主循环由优化策划故障裁决接管 */
+      /* v1.0.4 失败路由：不直接停线——预算未尽时召唤优化策划故障裁决。
+         2026-12-01 · 023 实录：召唤改为失败时显式置 pending（原靠 applyRepair 留「待命」，
+         裁决完失败步仍 failed+预算未尽 → 调度门立即重派 triage 把同一失败裁两次烧光预算）；
+         裁决完成后 triage 停在 done，无失败不再被派 */
       const t = state.steps.triage;
+      if (t && t.state !== 'running') { t.state = 'pending'; t.attempt = 0; }
       const canTriage = !!ctx.STEP.triage && t && t.state === 'pending' && (state.repair_count || 0) < 2;
       if (!canTriage) {
         const failedStep = flow.steps.find((s) => state.steps[s.id]?.state === 'failed');

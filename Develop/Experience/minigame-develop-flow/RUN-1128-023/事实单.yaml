@@ -1,0 +1,469 @@
+# 事实单 · RUN-1128-023（脚本自动生成 · 零 AI · 可复核；认知层见同夹 总结.md）
+run: RUN-1128-023
+title: 箭头2
+app: minigame-develop-flow
+archive: Runtime/tasks/minigame-develop-flow-RUN-1128-023
+status: needs-human
+verdict: ""
+round: 1
+started: "2026-11-28T03:03:11.312Z"
+finished: ""
+template: 无设定（默认）
+difficulty: 简单
+inputs:
+  ref_game: 与参考游戏一致
+  ref_art: 与参考游戏一致
+  note: ""
+flow:
+  version: "1.4.1"
+  steps: 33
+  bots: 19
+steps:
+  - id: intake
+    name: 需求理解
+    bot: 需求理解师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:03:11.588Z"
+    finished: "2026-11-28T03:05:41.060Z"
+    seconds: 149
+    retries: 0
+    error: ""
+  - id: research
+    name: 参考研究
+    bot: 找料员
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:05:41.298Z"
+    finished: "2026-11-28T03:11:38.108Z"
+    seconds: 357
+    retries: 0
+    error: ""
+  - id: p1-gameplay
+    name: 一策·玩法
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:11:38.230Z"
+    finished: "2026-11-28T03:12:31.400Z"
+    seconds: 53
+    retries: 0
+    error: ""
+  - id: p1-art
+    name: 一策·画面
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:11:38.264Z"
+    finished: "2026-11-28T03:13:31.243Z"
+    seconds: 113
+    retries: 0
+    error: ""
+  - id: p1-ui
+    name: 一策·界面
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:11:38.293Z"
+    finished: "2026-11-28T03:12:58.600Z"
+    seconds: 80
+    retries: 0
+    error: ""
+  - id: p1-audio
+    name: 一策·音效
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:11:38.323Z"
+    finished: "2026-11-28T03:13:45.848Z"
+    seconds: 128
+    retries: 0
+    error: ""
+  - id: p1-tech
+    name: 一策·技术
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:11:38.353Z"
+    finished: "2026-11-28T03:14:48.198Z"
+    seconds: 190
+    retries: 0
+    error: ""
+  - id: plan1-merge
+    name: 一策合对
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:14:48.342Z"
+    finished: "2026-11-28T03:17:51.027Z"
+    seconds: 183
+    retries: 0
+    error: ""
+  - id: find
+    name: 找料
+    bot: 找料员
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:17:51.039Z"
+    finished: "2026-11-28T03:24:50.234Z"
+    seconds: 419
+    retries: 0
+    error: ""
+  - id: ck-gameplay
+    name: 核对·玩法
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:24:50.378Z"
+    finished: "2026-11-28T03:26:27.566Z"
+    seconds: 97
+    retries: 0
+    error: ""
+  - id: ck-value
+    name: 核对·数值
+    bot: 首席程序
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:24:50.441Z"
+    finished: "2026-11-28T03:27:40.157Z"
+    seconds: 170
+    retries: 0
+    error: ""
+  - id: ck-art
+    name: 核对·美术
+    bot: 美术官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:24:50.495Z"
+    finished: "2026-11-28T03:28:33.188Z"
+    seconds: 223
+    retries: 0
+    error: ""
+  - id: ck-audio
+    name: 核对·音频
+    bot: 音效师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:24:50.555Z"
+    finished: "2026-11-28T03:26:42.838Z"
+    seconds: 112
+    retries: 0
+    error: ""
+  - id: ck-prog
+    name: 核对·程序
+    bot: 首席程序
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:24:50.609Z"
+    finished: "2026-11-28T03:26:36.203Z"
+    seconds: 106
+    retries: 0
+    error: ""
+  - id: reconcile
+    name: 核对合对
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:28:33.334Z"
+    finished: "2026-11-28T03:32:15.486Z"
+    seconds: 222
+    retries: 0
+    error: ""
+  - id: premortem
+    name: 预演
+    bot: 预演员
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:32:15.501Z"
+    finished: "2026-11-28T03:34:13.112Z"
+    seconds: 118
+    retries: 0
+    error: ""
+  - id: pick
+    name: 配料查架
+    bot: 素材卡管理员
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-11-28T03:34:13.129Z"
+    finished: "2026-11-28T03:34:13.497Z"
+    seconds: 0
+    retries: 0
+    error: ""
+  - id: plan
+    name: 策划总案
+    bot: 策划官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:34:13.533Z"
+    finished: "2026-11-28T03:36:08.171Z"
+    seconds: 115
+    retries: 0
+    error: ""
+  - id: code
+    name: 程序总装
+    bot: 首席程序
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T04:34:36.252Z"
+    finished: "2026-11-28T04:59:20.927Z"
+    seconds: 1485
+    retries: 0
+    error: ""
+  - id: art
+    name: 画面资产
+    bot: 美术官
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:36:08.265Z"
+    finished: "2026-11-28T04:16:01.220Z"
+    seconds: 2393
+    retries: 0
+    error: ""
+  - id: ui-design
+    name: 界面设计
+    bot: 界面设计师
+    state: done
+    attempts: 1
+    engine: OpenMausBot
+    started: "2026-11-28T03:36:08.269Z"
+    finished: "2026-11-28T03:47:18.584Z"
+    seconds: 670
+    retries: 0
+    error: ""
+  - id: art-fx
+    name: 特效模块
+    bot: 特效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-audio
+    name: 音频模块
+    bot: 音效师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-a
+    name: 模块工位A
+    bot: 模块工一
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-b
+    name: 模块工位B
+    bot: 模块工二
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: mod-c
+    name: 模块工位C
+    bot: 模块工三
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: art-tool
+    name: 工具资产
+    bot: 工具师
+    state: skipped
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: pack
+    name: 整合打包
+    bot: 整合台
+    state: done
+    attempts: 2
+    engine: local-exec
+    started: "2026-12-01T13:19:30.456Z"
+    finished: "2026-12-01T13:19:52.190Z"
+    seconds: 22
+    retries: 1
+    error: ""
+  - id: autoplay
+    name: 试玩体检
+    bot: 试玩员
+    state: done
+    attempts: 1
+    engine: local-exec
+    started: "2026-12-01T13:19:52.831Z"
+    finished: "2026-12-01T13:21:35.827Z"
+    seconds: 103
+    retries: 0
+    error: ""
+  - id: accept
+    name: 人工验收
+    bot: 厂长
+    state: needs-human
+    attempts: 0
+    engine: human
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: publish
+    name: 归档发布
+    bot: 发布官
+    state: pending
+    attempts: 0
+    engine: local-exec
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: rework
+    name: 返工策划
+    bot: 优化策划
+    state: pending
+    attempts: 0
+    engine: OpenMausBot
+    started: ""
+    finished: ""
+    seconds: ""
+    retries: 0
+    error: ""
+  - id: triage
+    name: 故障裁决
+    bot: 优化策划
+    state: pending
+    attempts: 0
+    engine: OpenMausBot
+    started: "2026-11-28T04:34:36.257Z"
+    finished: "2026-11-28T04:35:15.034Z"
+    seconds: 39
+    retries: 1
+    error: ""
+retries: 2
+repairs: 0
+expanded:
+  []
+work:
+  traces: 0
+  model_steps: 0
+  tool_calls: 0
+  minutes: 0
+  brief_chars: 0
+  tokens: 拿不到（管家账本对本机大脑不报数）
+  by_step:
+
+usage:
+  cards:
+    - inkwave-hud-trio
+    - jimao2-quarks六层时间轴
+    - sfx-8bit
+  skills:
+    - audio-design
+    - caps
+  gaps:
+    - "gdd:取自 S-13 `btn_retry` 重试按钮 UI"
+    - "gdd:取自 S-18 `fx_confetti` 过关彩带 特效"
+    - "gdd:取自 S-21 `loading_mask` 加载遮罩 UI"
+    - pick 画面 · 箭头线段 /矢量图形
+    - pick 画面 · 尾端圆点 /
+    - pick 画面 · 网格 /
+    - pick 画面 · 主题与底色 /
+    - pick 特效 · 出阵动画 /程序动画
+    - pick 玩法 · 规则与输入操作 玩法/
+    - pick 音频 · 开关 /
+  gdd_pick_column: true
+tuning:
+  turns_me: 0
+  understand: 0
+  changes: 0
+  changed_ok: 0
+  debug_log_lines: 0
+  frames: 0
+  picks: 0
+reviews:
+  []
+rework: ""
+repair:
+  action: retry
+  targets:
+    - code
+  note: "根因：三份资源对象的 meta.yaml 把出处标签（derived/reference）写进 `out:` 键，packer 把 meta.out 当生效文件路径——grid_lens_line 的 out/ 现有 draw.js+png 两件，找不到 out 指向的文件又非「唯一一件」→ exit 2，在写 gam"
+products:
+  game_html_kb: 988.9
+  asset_files: 115
+  manifests:
+    art: 42
+  resource_objects:
+    - arrow_head
+    - arrow_line
+    - arrow_tail
+    - btn_retry
+    - clear_dot
+    - fx_arrow_grow
+    - fx_confetti
+    - fx_damage_flash
+    - fx_grid_gather
+    - fx_heart_break
+    - fx_hint_pulse
+    - grid_cell
+    - grid_lens_line
+    - heart
+    - icons
+    - loading_mask
+    - panel
+    - popup
+    - theme
+    - tutorial_hand
+    - ui_text
+  docs:
+    - contract
+    - gdd
+    - pick
+    - autoplay-report
+    - scene-map.json
+    - structure.json
+generated: "2026-12-01T13:21:41.945Z"
+note: 脚本自动生成（零 AI）。v1.2.0（2026-11-23）之前的 Run 没有 work/usage 两账。
