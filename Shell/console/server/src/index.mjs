@@ -550,6 +550,7 @@ function page() {
   <div class="centercol">
     <header class="topbar">
       <h1>任务</h1><span class="topbar-sub">选择左侧 App</span>
+      <a class="btn btn-sm" href="/classics" target="_blank" rel="noopener">玩法乐园</a>
       <button type="button" class="btn btn-sm" id="tb-browsers" title="测试浏览器稽查：清点所有带调试口的 Chrome（谁开的/几个），可一键终止" style="margin-left:auto">🧪 浏览器</button>
     </header>
     <div class="stagetabs" id="stagetabs" hidden></div>
@@ -2199,6 +2200,19 @@ const server = http.createServer((req, res) => {
     res.end(fs.readFileSync(target));
     return;
   }
+  // Offline and console views share the same game files. Only these three are served.
+  const pixelRoot = 'Develop/Resource/AssetLib/游戏素材/pixel-flow-like/Snapshot/';
+  const arcadeFiles = new Map([
+    ['/classics', 'index.html'],
+    ...['classic.html','index.html'].map(f => [encodeURI('/' + pixelRoot + f), pixelRoot + f])
+  ]);
+  if (arcadeFiles.has(url)) {
+    const target = path.join(ROOT, arcadeFiles.get(url));
+    if (!fs.existsSync(target)) { res.writeHead(404); res.end('Missing game build'); return; }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    res.end(fs.readFileSync(target));
+    return;
+  }
   if (url === '/console.css' || url === '/console.js' || /^\/__pg\.html$/.test(url)) {
     // 前端静态产物（web/ 真源）：改动即生效，无需重启进程（__pg.html=调改台复查用临时载体，可删）
     try {
@@ -2223,5 +2237,5 @@ process.on('unhandledRejection', (e) => { console.error('[console] 未处理的�
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`[XX_MiniGame2] console server 就绪：http://127.0.0.1:${PORT}/（零依赖，仅本机）`);
   /* 项目启动正常后，默认后台拉起唯一管家（2026-11-16 拍板）：不阻塞、失败不上浮，引擎页如实显示 */
-  ensureButler(ROOT).then((r) => console.log('[boot] 管家后台启动：' + JSON.stringify(r))).catch((e) => console.log('[boot] 管家后台启动异常：' + e.message));
+  if (!process.argv.includes('--no-butler')) ensureButler(ROOT).then((r) => console.log('[boot] 管家后台启动：' + JSON.stringify(r))).catch((e) => console.log('[boot] 管家后台启动异常：' + e.message));
 });

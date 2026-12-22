@@ -1,0 +1,7 @@
+title: 方块拼消
+status: local-prototype
+source: Develop/GameEngine/packs/classics/playset.mjs
+inputs:
+  note: 拼图, 方块, 满行, 满列, 拖放
+flow:
+  version: classics-2

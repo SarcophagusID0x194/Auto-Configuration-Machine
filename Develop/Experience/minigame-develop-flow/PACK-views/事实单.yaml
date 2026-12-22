@@ -1,0 +1,7 @@
+title: 同局切换 2D 与 3D
+status: local-prototype
+source: Develop/GameEngine/packs/classics/diorama.mjs
+inputs:
+  note: Three.js, WebGL2, 立体棋盘, 视图切换, 雪道, 3D
+flow:
+  version: classics-4

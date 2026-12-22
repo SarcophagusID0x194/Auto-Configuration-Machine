@@ -18,7 +18,7 @@ const W = 480, H = 640, PAD = 24, INNER = W - PAD * 2;
 
 /* ---------- 解析（与 cards.mjs 同规则） ---------- */
 function parseCard(file) {
-  const md = fs.readFileSync(file, 'utf8');
+  const md = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const m = md.match(/^---\n([\s\S]*?)\n---/);
   const c = { file, md, problems: [] };
   if (m) for (const line of m[1].split('\n')) {

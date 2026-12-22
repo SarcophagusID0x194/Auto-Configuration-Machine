@@ -1,0 +1,7 @@
+title: 巴士停车场
+status: local-prototype
+source: Develop/GameEngine/packs/classics/playset.mjs
+inputs:
+  note: 巴士, 停车场, 乘客队列, 车位
+flow:
+  version: classics-2

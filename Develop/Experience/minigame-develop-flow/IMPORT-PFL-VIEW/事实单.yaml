@@ -1,0 +1,7 @@
+title: 像素冲冲队 · 立体棋盘与相机
+status: imported
+source: Develop/Resource/AssetLib/游戏素材/pixel-flow-like/Snapshot
+inputs:
+  note: 三维 旋转相机 透视 俯视 WebGL2 Blender
+flow:
+  version: local-import

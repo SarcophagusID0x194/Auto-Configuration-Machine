@@ -1,0 +1,13 @@
+id: orchard-classics
+type: template
+category: 游戏素材
+star: 0
+tags: [饮料柜, 冰柜大作战, 二合, 三消, 叠层消除, 箭头, 巴士停车场, 毛线轨道, 方块拼图, 彩块出逃, 倒水, 花朵分类, 猫咪逻辑, 麻将配对, 收纳, 雪橇]
+version: "2026-12-21"
+source:
+  origin: MiniGame2 玩法包
+  license: 内部复用，外发前核对所含依赖及素材
+location: Develop/GameEngine/packs/classics/
+meaning: |
+  十五种可复用玩法，五关一组。2D 与 Three.js 3D 视图共享关卡、规则和进度，可独立构建离线 HTML。
+used_by: [minigame-develop-flow]

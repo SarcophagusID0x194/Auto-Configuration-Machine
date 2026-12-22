@@ -1,0 +1,7 @@
+title: 像素冲冲队 · 轨道消除与关卡生成
+status: imported
+source: Develop/Resource/AssetLib/游戏素材/pixel-flow-like/Snapshot
+inputs:
+  note: 轨道消除 发射器 候场 弹量 队列
+flow:
+  version: local-import

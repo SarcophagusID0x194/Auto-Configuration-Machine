@@ -1,0 +1,7 @@
+title: 毛线绕绕
+status: local-prototype
+source: Develop/GameEngine/packs/classics/playset.mjs
+inputs:
+  note: 毛线, 线团, 轨道, 针织, 容量
+flow:
+  version: classics-2

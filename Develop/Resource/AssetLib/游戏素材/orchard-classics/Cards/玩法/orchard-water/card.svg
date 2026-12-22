@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" data-kind="素材卡" data-card="游戏素材类" data-id="orchard-water" data-status="candidate" data-source="AssetLib/游戏素材/orchard-classics" data-captured="2026-12-19" data-md="真源.md" data-hash="1019e1fb" data-major="玩法" data-sub="核心循环" data-intent="益智/彩虹倒水" data-content="倒水/液体/颜色分类/容量" data-tags="倒水/液体/颜色分类/容量/倒水分类" data-dim="2d/3d" data-tech="JavaScript/SVG/Three.js/WebGL2" data-traits="">
+<!-- auto:CardStandard/scripts/render-svg.mjs 生成，勿手改；真源=同名 .md -->
+<rect width="480" height="640" rx="12" fill="#ffffff" stroke="#9c36b5" stroke-width="2"/>
+<path d="M12 0 H468 A12 12 0 0 1 480 12 V8 H0 V12 A12 12 0 0 1 12 0 Z" fill="#9c36b5"/>
+<rect x="24" y="24" width="56.88" height="22" rx="11" fill="#9c36b5"/><text x="52.44" y="39.32" font-size="12" fill="#ffffff" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">素材卡</text>
+<rect x="412.08" y="24" width="43.92" height="22" rx="11" fill="#e9ecef"/><text x="434.03999999999996" y="39.32" font-size="12" fill="#868e96" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">候选</text>
+<text x="24" y="76" font-size="17" fill="#9c36b5" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">玩法 / 核心循环</text>
+<text x="24" y="108" font-size="19" fill="#212529" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">orchard-water</text>
+<line x1="24" y1="120" x2="456" y2="120" stroke="#dee2e6"/>
+<text x="24" y="146" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">一句话</text>
+<text x="24" y="180" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">连续倒出顶部同色液体，只能倒进空瓶或同色顶部。装满单色的一</text>
+<text x="24" y="200" font-size="13.5" fill="#343a40" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">瓶锁定。</text>
+<text x="24" y="216" font-size="10.5" fill="#adb5bd" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">意图</text>
+<rect x="24" y="231" width="39.760000000000005" height="20" rx="10" fill="#9c36b51a"/><text x="43.88" y="244.96" font-size="11" fill="#9c36b5" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">益智</text>
+<rect x="71.76" y="231" width="63.52" height="20" rx="10" fill="#9c36b51a"/><text x="103.52000000000001" y="244.96" font-size="11" fill="#9c36b5" font-weight="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">彩虹倒水</text>
+<text x="24" y="279" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">倒水 · 液体 · 颜色分类 · 容量　|　倒水 · 液体 · 颜色分类 · 容量 · </text>
+<text x="24" y="295" font-size="11.5" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">倒水分类</text>
+<line x1="24" y1="588" x2="456" y2="588" stroke="#dee2e6"/>
+<text x="24" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">AssetLib/游戏素材/orchard-classics</text>
+<text text-anchor="end" x="456" y="606" font-size="11" fill="#868e96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">2026-12-19</text>
+<text x="24" y="624" font-size="10" fill="#adb5bd" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">真源：真源.md（大内容见 data-md 引用）</text>
+</svg>

@@ -1,0 +1,7 @@
+title: 雪山冲刺
+status: local-prototype
+source: Develop/GameEngine/packs/classics/garden.mjs
+inputs:
+  note: 雪橇, 跑酷, 滑行, 换道
+flow:
+  version: classics-3

@@ -1,0 +1,7 @@
+title: 彩块出逃
+status: local-prototype
+source: Develop/GameEngine/packs/classics/playset.mjs
+inputs:
+  note: 出口, 彩色方块, 滑块, 障碍, 空间解谜
+flow:
+  version: classics-2
