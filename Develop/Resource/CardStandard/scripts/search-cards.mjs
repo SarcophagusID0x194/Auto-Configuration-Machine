@@ -16,6 +16,7 @@ const WSUM = Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
 
 /* ---------- 解析（与 render-svg/cards.mjs 同规则；真源 md/json/yaml 皆可） ---------- */
 function parseFm(txt) {
+  txt = txt.replace(/\r\n/g, '\n');
   const m = txt.match(/^---\n([\s\S]*?)\n---/);
   const c = { body: m ? txt.slice(m[0].length) : txt, problems: [] };
   if (!m) c.problems.push('缺 frontmatter');

@@ -1,0 +1,7 @@
+title: 猫咪领地
+status: local-prototype
+source: Develop/GameEngine/packs/classics/garden.mjs
+inputs:
+  note: 猫咪, 逻辑推理, 唯一解, 区域
+flow:
+  version: classics-3

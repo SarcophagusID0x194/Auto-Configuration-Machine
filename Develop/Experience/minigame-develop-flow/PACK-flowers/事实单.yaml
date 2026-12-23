@@ -1,0 +1,7 @@
+title: 花园串串
+status: local-prototype
+source: Develop/GameEngine/packs/classics/garden.mjs
+inputs:
+  note: 花串, 花朵, 分类, 消除
+flow:
+  version: classics-3

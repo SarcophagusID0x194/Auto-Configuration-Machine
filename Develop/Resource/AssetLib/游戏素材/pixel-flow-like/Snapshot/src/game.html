@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d2f4ff">
+<title>Pixel Dash 3D · 像素冲冲队</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='4' width='28' height='24' rx='7' fill='%2328d5bf' stroke='%232a293e' stroke-width='3'/%3E%3Cpath stroke='%232a293e' stroke-width='3' d='M11 11v7m10-7v7'/%3E%3C/svg%3E">
+<!-- CSS -->
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.3 2c-1 .8-1.8 1-1.8 2.2M12 16v.15"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5.2" d="M7.5 5.6v12.8m9-12.8v12.8"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v5h5M4 10a8.2 8.2 0 1 1 .7 6"/></symbol>
+  <symbol id="fast" viewBox="0 0 24 24"><path d="M2 5.5v13l9-6.5zm10 0v13l9-6.5z" fill="currentColor"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="tray" viewBox="0 0 32 32">
+   <path fill="#b3bcdd" d="M3 17 7 6h18l4 11v9H3z"/><path fill="#737c9f" d="M8 17 10 11h12l2 6"/>
+   <path fill="#7fbfff" d="M2 16h9l2 4h6l2-4h9v10H2z"/><path d="M5 19h3" stroke="white"/>
+  </symbol>
+  <symbol id="rocket" viewBox="0 0 32 32">
+   <path fill="#ff6371" d="m10 11-6 2-2 6 8-1 4 5-1 7 6-2 3-7"/>
+   <path fill="#75d3ff" d="M7 18C12 9 18 3 29 3c0 11-6 17-15 22z"/>
+   <path fill="#ff6575" d="M19 5q4-2 10-2 0 6-2 10z"/><circle cx="17" cy="15" r="3" fill="white"/>
+   <path fill="#ffcf40" d="M7 22q-4 1-5 8 7-1 8-5z"/>
+  </symbol>
+  <symbol id="flag" viewBox="0 0 40 40">
+   <g transform="rotate(-10 20 20)">
+    <path fill="#ffcd37" d="M7 6q7-4 14-1t14-1v20q-7 4-14 1t-14 1z"/>
+    <path stroke-width="1.4" fill="currentColor" d="M8 6q3-2 7-2v7l-7 2zm7 5 7 1v7l-7-1zm7-6 6 1v7l-6-1zm6 8 7-2v7l-7 2zM8 19l7-1v6l-7 2zm14 0 6 1v6l-6-1z"/>
+    <path d="M7 4v32" stroke-width="3.6"/>
+   </g>
+  </symbol>
+ </defs>
+</svg>
+<div class="doodles" aria-hidden="true">
+ <svg viewBox="0 0 64 64"><path d="m35 3-22 33h16l-3 25 25-37H34z"/></svg>
+ <svg viewBox="0 0 64 64"><path d="M31 4Q36 28 59 31 36 36 31 59 27 36 4 31 28 27 31 4Z"/></svg>
+ <svg viewBox="0 0 64 64"><path d="M25 6h14v19h19v14H39v19H25V39H6V25h19z"/></svg>
+ <svg viewBox="0 0 64 64"><path d="M32 5 41 23 60 26 46 40 49 59 32 50 15 59 18 40 4 26 23 23z"/></svg>
+</div>
+<main>
+ <header>
+  <div class="brand" role="img" aria-label="Pixel Dash"></div>
+  <nav>
+   <button id="angle" aria-label="切换棋盘视角" title="切换为俯视"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg></button>
+   <button id="audio" aria-label="音效" aria-pressed="true"><svg><use href="#sound"/></svg></button>
+   <button id="guide" aria-label="玩法说明"><svg><use href="#help"/></svg></button>
+   <button id="stop" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+  </nav>
+ </header>
+ <div class="game">
+  <section id="board" aria-label="消除轨道">
+   <div class="bed"></div>
+   <div id="belt"></div>
+   <canvas width="600" height="600" aria-label="像素图案"></canvas>
+   <div id="fleet"></div>
+  </section>
+  <aside>
+   <section class="level">
+    <div class="line">
+     <h1><svg><use href="#flag"/></svg>第 <b id="number">01</b> 关</h1>
+     <button id="restart" aria-label="重新开始"><svg><use href="#reset"/></svg>重玩</button>
+    </div>
+    <div class="line meter"><div class="bar"><div id="fill"></div></div><b id="percent">0%</b></div>
+   </section>
+   <section class="panel bench">
+    <div class="line"><h2><svg><use href="#tray"/></svg>候场区</h2><b id="count">0 / 5</b></div>
+    <div id="slots"></div>
+   </section>
+   <section class="panel queue">
+    <div class="line"><h2><svg><use href="#rocket"/></svg>发射队列</h2>
+     <button id="speed" aria-label="切换速度"><svg><use href="#fast"/></svg><b>1×</b></button>
+    </div>
+    <div id="lanes"></div>
+   </section>
+  </aside>
+ </div>
+</main>
+<output role="status"></output>
+<dialog aria-labelledby="title">
+ <form method="dialog"><button aria-label="关闭" id="close"><svg><use href="#cross"/></svg></button></form>
+ <div id="mascot"></div><h2 id="title"></h2><div id="details"></div><div id="actions"></div>
+</dialog>
+<!-- THREE -->
+<!-- JS -->
+</body>
+</html>

@@ -1,0 +1,16 @@
+html[data-skin=ink] body{background:linear-gradient(#181934,#393464 55%,#171632);color:#ffefcd}
+html[data-skin=blue] body{background:linear-gradient(#1865d2,#0b2b92);color:white}
+html:is([data-skin=blue],[data-skin=ink]) body:before,html:is([data-skin=blue],[data-skin=ink]) body:after{display:none}
+html[data-skin=ink] body :is(.tool,.bar,#view,.modal){border:1px solid #f6cf8f;border-radius:9px;background:linear-gradient(#39365c,#1c1a39);color:#ffdfab;box-shadow:0 3px #110c29;text-shadow:none}
+html[data-skin=ink] body .actions #hint{background:linear-gradient(#fff1c4,#edbd77);color:#5c301a}
+html[data-skin=ink] body #view button{color:#fff3dd}
+html:is([data-skin=blue],[data-skin=ink]) body :is(#note,#levels small){color:#fff3dd}
+html[data-skin=blue] .stat,html[data-skin=blue] .tool{color:#1c3668}
+html[data-skin=blue] .cooler~.actions .tool,html[data-skin=blue] body:has(.cooler) :is(.stat,.tool){color:white}
+html[data-skin=grove] body{background:linear-gradient(#91dfff,#fff5be 58%,#77d89f);color:#203955}
+html[data-skin=grove] body :is(.tool,.bar){border-color:#13544e;color:#13544e;background:#fffbee;box-shadow:0 3px #13544e;text-shadow:none}
+html[data-skin=grove] body .actions #hint{background:#ffcd57}
+html[data-skin=grove] body .game:has(.cooler) :is(#note,#levels strong,#levels small){color:#12493e;text-shadow:none}
+html[data-skin] .game nav{min-height:36px}
+html[data-skin] .game{padding-top:3px}
+html[data-skin] .game nav strong{font-size:18px}

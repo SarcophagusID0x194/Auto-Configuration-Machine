@@ -1,0 +1,7 @@
+title: 暖屋收纳
+status: local-prototype
+source: Develop/GameEngine/packs/classics/garden.mjs
+inputs:
+  note: 收纳, 寻物, 订单, 暂存
+flow:
+  version: classics-3

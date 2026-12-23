@@ -1,0 +1,7 @@
+title: 冰柜大作战
+status: local-prototype
+source: Develop/GameEngine/packs/classics/cooler.mjs
+inputs:
+  note: 饮料柜, 便利店, 饮料订单, 暗影, 多层货架, 整排补货, 待选区
+flow:
+  version: classics-5

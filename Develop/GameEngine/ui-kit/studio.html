@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>界面工坊 · ACM</title>
+<style>/*style*/</style></head>
+<body>
+<header class="top"><div class="brand"><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#6357ed"/><path d="m7 24 13 7 13-7M7 19l13 7 13-7" stroke="#dad8ff" stroke-width="2.3" stroke-linejoin="round"/><path d="m6 14 14-7 14 7-14 7z" fill="white"/></svg>界面工坊 <small>ACM</small></div>
+<div class="tools"><button id="reference">原型资料</button><button id="load">导入方案</button><button id="save">保存方案</button><button id="export" class="primary">导出 Demo</button></div></header>
+<div class="workspace">
+<aside class="left"><h3>玩法</h3><select aria-label="选择玩法" id="game"></select>
+<button id="custom">导入单文件游戏</button>
+<div class="tabs"><button data-tab="screens" class="selected">界面库</button><button data-tab="parts">组件库</button></div>
+<div id="library"></div></aside>
+<section class="stage"><div class="previewBar"><span id="crumb"></span><button id="resetPage">回到首页</button></div>
+<div id="desk"><div id="phone"><iframe id="preview" title="可操作的 Demo 预览" sandbox="allow-scripts"></iframe></div></div>
+<div class="foot"><span class="live"></span>实时试玩 <span class="sep"></span><button id="size">390 × 844 ▾</button><button id="full">全屏试玩</button></div></section>
+<aside class="right"><section id="inspector" hidden></section><h3>皮肤</h3><div id="skins"></div>
+<div class="personal"><button id="cover">替换主视觉</button><input type="file" accept="image/png,image/jpeg,image/webp" id="art" hidden><button id="restoreArt" hidden>清除</button><label>强调色 <input type="color" id="gold"></label><button id="resetGold" aria-label="恢复默认强调色">↺</button></div>
+<div class="skinFiles"><button id="saveSkin">保存皮肤</button><button id="loadSkin">导入皮肤</button><input type="file" id="skinFile" accept=".json" hidden></div>
+<h3>界面组合</h3>
+<div class="presets"><button data-preset="lite">轻量闯关</button><button data-preset="full">任务与收集</button></div>
+<div id="optional"></div>
+<h3>组件配置</h3>
+<div class="fields">
+<label>游戏标题<input data-key="title" maxlength="16"></label>
+<label>开始文案<input data-key="cta" maxlength="10"></label>
+<label>首页布局<select data-key="layout"><option value="hero">主视觉居中</option><option value="poster">海报在上</option><option value="compact">精简标题</option></select></label>
+<label>关卡卡片<select data-key="levelStyle"><option value="grid">网格</option><option value="list">列表</option></select></label>
+<label>主按钮<select data-key="button"><option value="solid">实色</option><option value="outline">描边</option></select></label>
+<label>底部导航<select data-key="navigation"><option value="icons">图标与文字</option><option value="text">纯文字</option></select></label>
+<label>初始货币<input type="number" min="0" max="999999" data-key="balance"></label>
+<label>通关奖励<input type="number" min="0" max="999999" data-key="bonus"></label>
+</div>
+<div id="options"></div>
+<button id="reset">恢复默认方案</button>
+</aside></div>
+<input type="file" accept=".json" id="importRecipe" hidden><input type="file" accept=".html,.htm" id="importGame" hidden>
+<dialog id="source"><header><strong>科学修剑仙 · 原型资料</strong><button id="dismiss">关闭</button></header>
+<p>以下为原型节点与组件定义。可装配的通用版本在工坊左侧界面库与组件库中。</p>
+<a href="Develop/GameEngine/ui-kit/reference/ui_proto_v2.1.html" target="_blank" rel="noopener">打开原型编辑器 ↗</a>　<a href="Develop/GameEngine/ui-kit/reference/UI节点.json" download>下载原始节点 JSON</a>
+<input id="search" placeholder="查找界面、组件、模板 ID 或控件" type="search"><section id="results"></section></dialog>
+<div role="status" id="status" hidden></div>
+<script type="module">/*app*/</script></body></html>

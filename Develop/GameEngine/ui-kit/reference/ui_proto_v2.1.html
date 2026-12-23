@@ -1,0 +1,3914 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>剑修 · 可交互原型 v2</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden;
+  font-family:"SimSun","Songti SC","宋体",serif}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#fit{position:relative;flex:0 0 auto}
+#stage{position:relative;width:1080px;height:1920px;transform-origin:top left;
+  background:#000;box-shadow:0 10px 60px rgba(0,0,0,.85);overflow:hidden}
+#bg{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+
+/* ===== 状态层：只显示，不接收点击 ===== */
+#dyn{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:3}
+.dyn{position:absolute;display:flex;align-items:center;justify-content:center;
+  color:#EDEDED;font-size:33.75px;font-weight:600;letter-spacing:0.46875px;overflow:hidden}
+.dyn.r{justify-content:flex-end}
+.dyn.l{justify-content:flex-start}
+.barfill{position:absolute;background:#fff;border-radius:21.5625px;
+  transition:width .12s linear}
+.barghost{position:absolute;background:#C9C9C9;border-radius:21.5625px;opacity:0}
+
+/* ===== 热区层 ===== */
+#hot{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:5}
+.h{position:absolute;cursor:pointer;border:0;background:transparent;padding:0;
+  border-radius:9.375px;transition:background .1s,box-shadow .1s,transform .06s}
+/* 热区不画 hover 高亮：整块刷白看起来像凭空多出一块面板，且会让像素对齐验证失真 */
+.h:active{background:rgba(255,255,255,.06)}
+.h:active{background:rgba(0,0,0,.2);transform:scale(.975)}
+.h.dis{pointer-events:none;opacity:.42;filter:contrast(.78) brightness(1.6) blur(.2px)}
+.h.on{box-shadow:0 0 0 3.75px rgba(255,255,255,.85) inset;background:rgba(255,255,255,.1)}
+.h .tip{position:absolute;left:50%;top:-30px;transform:translateX(-50%);
+  background:#111;color:#eee;font-size:14.0625px;padding:4.6875px 11.25px;border-radius:4.6875px;
+  white-space:nowrap;opacity:0;transition:opacity .1s;pointer-events:none;
+  border:1px solid rgba(255,255,255,.25);z-index:9}
+.h:hover .tip{opacity:1}
+
+/* ===== 弹窗 ===== */
+#mask{position:absolute;inset:0;background:rgba(8,8,10,.72);z-index:8;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(1.875px)}
+#mask.show{display:flex;animation:fadein .16s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.dlg{width:656.25px;background:#111727;border:1.875px solid #2A3347;border-radius:13.125px;
+  padding:31.875px 28.125px 24.375px;text-align:center;color:#EDEDED;
+  animation:pop .18s cubic-bezier(.2,1.3,.5,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.dlg h3{margin:0 0 13.125px;font-size:35.625px;font-weight:700;letter-spacing:3.75px}
+.dlg p{margin:0 0 7.5px;font-size:22.5px;color:#CFCFD6;line-height:1.6}
+.dlg .row{display:flex;gap:18.75px;margin-top:24.375px}
+.dlg button{flex:1;border:1.875px solid #2A3347;background:#111727;color:#fff;
+  font-family:inherit;font-size:24.375px;padding:15px 0;border-radius:9.375px;cursor:pointer;
+  transition:background .12s,transform .06s}
+.dlg button:hover{background:#1B2336}
+.dlg button:active{transform:scale(.97)}
+.dlg button.pri{background:#6365EC;border-color:#6365EC;color:#fff}
+.dlg button.pri:hover{background:#7375F0}
+
+/* ===== toast ===== */
+#toast{position:absolute;left:50%;bottom:281.25px;transform:translateX(-50%) translateY(13.125px);
+  background:rgba(20,20,24,.95);color:#EDEDED;font-size:24.375px;padding:15px 31.875px;
+  border-radius:12px;border:1px solid rgba(255,255,255,.28);white-space:nowrap;
+  opacity:0;transition:opacity .2s,transform .2s;z-index:20;max-width:993.75px;
+  overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 工具条 ===== */
+#hud{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:7px;background:rgba(18,22,28,.95);
+  border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 11px;
+  color:#cbd4de;font-size:13px;backdrop-filter:blur(10px);z-index:99;transition:opacity .25s}
+#hud.hide{opacity:0;pointer-events:none}
+#hud b{color:#fff;font-weight:600;min-width:110px;font-size:13px}
+#hud button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  color:#dfe6ee;border-radius:6px;padding:4px 10px;font-size:12.5px;cursor:pointer;
+  font-family:inherit;white-space:nowrap}
+#hud button:hover{background:rgba(255,255,255,.18)}
+body:not(.tuning) #bPickUnit{display:none}
+#hud #bPickUnit{align-items:center;gap:7px}
+body.tuning #bPickUnit{display:inline-flex}
+#bPickUnit .track{width:24px;height:13px;border-radius:9px;background:#515867;padding:2px;box-sizing:border-box}
+#bPickUnit .track::before{content:"";display:block;width:9px;height:9px;background:#e7ebf4;border-radius:50%;transition:transform .14s}
+#hud #bPickUnit[aria-pressed="true"]{background:#193731;border-color:#518d82;color:#baf5e9}
+#bPickUnit[aria-pressed="true"] .track{background:#91dfce}
+#bPickUnit[aria-pressed="true"] .track::before{background:#14302c;transform:translateX(11px)}
+#hud .dot{width:7px;height:7px;border-radius:50%;background:#fff}
+#hud .val{color:#fff;font-weight:600;font-size:12.5px;min-width:150px}
+.mcap{position:absolute;border-radius:45px;background:#5A5A5A;
+  box-shadow:inset 0 0 0 1.875px rgba(255,255,255,.18),0 2.8125px 8.4375px rgba(0,0,0,.30)}
+.mcap .mv{position:absolute;left:0;right:0;top:0;height:90px;line-height:90px;text-align:center;
+  font-size:41.25px;font-weight:700;color:#151515;font-variant-numeric:tabular-nums;letter-spacing:0.46875px}
+.dyn,.dlg,.dlg button,#toast,#hud,#hud button,.mcap,.dock,.widget{font-family:"SimSun","Songti SC","宋体",serif}
+.widget{position:absolute;font-family:"SimSun","Songti SC","宋体",serif}
+.mcap .mi{position:absolute;left:16.875px;top:50%;width:45px;height:45px;transform:translateY(-50%);pointer-events:none;filter:brightness(0) invert(1)}
+.wtxt{display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;line-height:1.2;font-weight:600;overflow:hidden}
+.wsh{background:transparent}
+.dockplate{display:block;background:transparent;cursor:pointer;overflow:visible}
+.dockplate .plate{position:absolute;inset:0;border-radius:16.875px;background:#5A5A5A}
+.dockplate.cur .plate{background:#8A8A8A;box-shadow:inset 0 0 0 2.8125px #fff}
+.dockicon{display:flex;align-items:center;justify-content:center;background:transparent;color:#fff;overflow:visible;transition:transform .16s ease}
+.docktext{display:flex;align-items:center;justify-content:center;background:transparent;color:#fff;overflow:visible;transition:transform .16s ease;
+  line-height:1.1;letter-spacing:1.875px;font-weight:600;text-align:center;white-space:nowrap}
+.dockicon.cur,.docktext.cur{transform:translateY(-26.25px)}
+.dockicon svg{display:block}
+/* 非调整模式下，图标和文字不接收点击，点击落到下面的底板上跳转 */
+.dockicon,.docktext{pointer-events:none}
+body.tuning .dockicon,body.tuning .docktext{pointer-events:auto}
+#hot.off .h{display:none}
+body.tuning #hot{pointer-events:none}
+body.tuning #hot .dockplate,body.tuning #hot .dockicon,body.tuning #hot .docktext{pointer-events:auto}
+/* 调整模式下，画面上的控件（在不接收点击的 #dyn 层里）也能直接点中选中，但不能拖动；关掉调整后恢复原样 */
+body.tuning #dyn .widget{pointer-events:auto}
+body.tuning .widget{outline:none;cursor:pointer}
+body.tuning .widget.sel{outline:1.875px dashed #fff;z-index:9}
+#tune{position:fixed;left:10px;top:10px;bottom:64px;width:460px;z-index:120;display:none;flex-direction:column;gap:8px;
+  background:rgba(16,18,22,.94);color:#e6e6e6;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px;
+  font-family:"SimSun","Songti SC","宋体",serif;font-size:13px;overflow:auto}
+body.tuning #tune{display:flex}
+#tune .tt{font-size:15px}
+#tune .hint{color:#aaa;font-size:12px;line-height:1.45}
+#tScreens{display:flex;flex-wrap:wrap;gap:4px}
+#tScreens button{font-family:inherit;font-size:12px;background:#2c3138;color:#eee;border:1px solid rgba(255,255,255,.16);border-radius:5px;padding:3px 6px;cursor:pointer}
+#tScreens button.on{border-color:#6365EC;background:#6365EC;color:#fff}
+#tList{display:flex;flex-wrap:wrap;gap:4px}
+#tList button,#tune button{font-family:inherit;font-size:12px;background:#2c3138;color:#eee;border:1px solid rgba(255,255,255,.16);border-radius:5px;padding:3px 6px;cursor:pointer}
+#tList button.on{border-color:#fff;color:#fff}
+#tForm{display:flex;flex-direction:column;gap:4px}
+#tForm .tr{display:flex;align-items:center;gap:6px}
+#tForm .tr span{width:36px;flex:none;color:#bbb}
+#tForm input{flex:1;min-width:0;background:#111;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:3px 6px;font-family:inherit;font-size:13px}
+#tune,#tune input{user-select:text}
+
+/* ===== 左侧资源管理器式树 ===== */
+#tune .tt{font-size:15px;font-weight:700;color:#fff}
+#tune .hint{color:#8a8a8a;font-size:11px;line-height:1.4;margin:0 0 4px}
+#tFilterWrap{display:flex;align-items:center;gap:6px;background:#252526;border:1px solid #3c3c3c;border-radius:4px;padding:3px 8px;margin:2px 0 6px}
+#tFilterWrap .fi{opacity:.7;font-size:12px;color:#ccc;flex:none}
+#tFilter{flex:1;min-width:0;background:transparent;border:0;color:#ccc;font-family:inherit;font-size:12px;padding:2px 0;outline:none}
+#tFilter::placeholder{color:#6a6a6a}
+#tCols{display:flex;gap:6px;flex:1 1 auto;min-height:0}
+#tScreensCol{flex:0 0 123px;overflow:auto;background:#1e1e1e;border:1px solid #2b2b2b;border-radius:4px;padding:2px 0 6px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px}
+#tScreensCol .tn{display:flex;align-items:center;gap:2px;padding:2px 8px 2px 0;cursor:pointer;color:#cccccc;white-space:nowrap;line-height:20px;border:0;background:transparent;width:100%;text-align:left;font:inherit;border-radius:0}
+#tScreensCol .tn:hover{background:#2a2d2e}
+#tScreensCol .tn.on{background:#37373d;color:#fff}
+#tTree{flex:1 1 auto;min-width:0;min-height:160px;max-height:none;overflow:auto;background:#1e1e1e;border:1px solid #2b2b2b;border-radius:4px;padding:2px 0 6px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:12px}
+#tScreensCol .tn, #tTree .tn{display:flex;align-items:center;gap:2px;padding:2px 8px 2px 0;cursor:pointer;color:#cccccc;white-space:nowrap;line-height:20px;border:0;background:transparent;width:100%;text-align:left;font:inherit;border-radius:0}
+#tScreensCol .tn:hover, #tTree .tn:hover{background:#2a2d2e}
+#tScreensCol .tn.on, #tTree .tn.on{background:#37373d;color:#fff}
+#tTree .tn.cur-screen:not(.on){color:#e0e0e0}
+#tScreensCol .chev, #tTree .chev{width:16px;flex:none;text-align:center;color:#c5c5c5;font-size:10px;user-select:none}
+#tScreensCol .chev.leaf, #tTree .chev.leaf{visibility:hidden}
+#tScreensCol .ico, #tTree .ico{width:14px;flex:none;text-align:center;opacity:.9;font-size:11px}
+#tScreensCol .lab, #tTree .lab{overflow:hidden;text-overflow:ellipsis}
+#tScreensCol .pad, #tTree .pad{flex:none;height:1px}
+#tTree .tn .lab{font:12px/20px Consolas,monospace;flex-shrink:0}
+#tTree .tn .alias{color:#9ba8bb;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-left:4px}
+#tTree .tn.structural{color:#90d4cc}
+#tTree .tn.component{color:#d2d2ff}
+#tTree .tn.on{background:#343963;color:white}
+#tTree .tn.on .alias{color:#dae6f7}
+#insp .node-path{font:12px/1.45 Consolas,monospace;color:#9de4d8;overflow-wrap:anywhere;margin-top:6px}
+#insp .node-path summary{cursor:pointer}
+#insp .node-path div{margin-top:4px;white-space:pre-line;color:#cbd4e5}
+#tForm{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12)}
+#tScreens,#tList{display:none!important}
+
+
+/* ===== 右侧属性面板（Unity Inspector 形态，只读展示） ===== */
+#insp{position:fixed;right:10px;top:10px;bottom:64px;width:300px;z-index:120;display:flex;flex-direction:column;gap:8px;
+  background:#111727;color:#EDEDED;border:1px solid #2A3347;border-radius:10px;padding:10px;
+  font-family:"SimSun","Songti SC","宋体",serif;font-size:13px;overflow:auto;
+  transform:translateX(calc(100% + 24px));transition:transform .2s ease;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#insp.open{transform:none;pointer-events:auto}
+#insp,#insp *{user-select:text}
+#insp .ih{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:1px solid #2A3347}
+#insp .ih .t{font-size:15px;font-weight:700;color:#fff}
+#insp .ih .ro{font-size:11px;color:#A9B2C6;border:1px solid #2A3347;border-radius:4px;padding:1px 5px}
+#insp .obj{background:#202938;border-radius:8px;padding:8px 10px;line-height:1.5}
+#insp .obj b{color:#fff;font-size:14px}
+#insp .obj .meta{color:#A9B2C6;font-size:12px}
+#insp .obj .trow[hidden]{display:none}
+#inspTemplateRow{margin-bottom:6px}
+#iTemplateSelect,#iTemplateLink{background:#111727;border:1px solid #384566;border-radius:4px;color:#c3caff;font:inherit;cursor:pointer;height:27px}
+#iTemplateSelect{min-width:0;flex:1;padding:2px 4px;color:#fff}
+#iTemplateLink{display:grid;place-items:center;width:27px;padding:0}
+#iTemplateSelect:hover,#iTemplateLink:hover{border-color:#888aff}
+#insp .sec{background:#202938;border-radius:8px;padding:8px 10px}
+#insp .sec h4{margin:0 0 6px;font-size:13px;color:#fff;font-weight:700;display:flex;align-items:center;gap:6px}
+#insp .sec h4:before{content:"";display:inline-block;width:3px;height:12px;background:#6365EC;border-radius:2px}
+#insp .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;line-height:1.45}
+#insp .kv .k{color:#A9B2C6;white-space:nowrap}
+#insp .kv .v{color:#F4F4F4;word-break:break-all}
+#insp .wh{display:flex;gap:8px}
+#insp .wh div{flex:1;background:#111727;border:1px solid #2A3347;border-radius:6px;padding:5px 8px;display:flex;justify-content:space-between;align-items:baseline}
+#insp .wh span{color:#A9B2C6}
+#insp .wh b{color:#fff;font-size:16px;font-variant-numeric:tabular-nums}
+#insp .sub{color:#A9B2C6;font-size:12px;line-height:1.45;margin-top:6px}
+#insp .anc{display:flex;gap:10px;align-items:center}
+#insp .anc svg{flex:none;width:36px;height:36px;background:#111727;border:1px solid #2A3347;border-radius:4px}
+#insp .anc .an{font-size:16px;color:#fff;font-weight:700}
+#insp .anim{line-height:1.5;color:#F4F4F4}
+#insp .anim .none{color:#C8CEDA}
+#insp .anim ul{margin:4px 0 0;padding-left:18px}
+#insp .anim li{margin:2px 0}
+#insp .crow{display:flex;align-items:center;gap:8px;margin:4px 0}
+#insp .crow .k{width:64px;flex:none;color:#A9B2C6}
+#insp .sw{width:22px;height:22px;flex:none;border-radius:4px;border:1px solid rgba(255,255,255,.35);
+  background-image:linear-gradient(45deg,#6b7280 25%,transparent 25%,transparent 75%,#6b7280 75%),linear-gradient(45deg,#6b7280 25%,transparent 25%,transparent 75%,#6b7280 75%);
+  background-size:8px 8px;background-position:0 0,4px 4px;background-color:#d1d5db;position:relative;overflow:hidden}
+#insp .sw i{position:absolute;inset:0;display:block}
+#insp .crow .v{color:#F4F4F4;word-break:break-all}
+#insp .xy{display:flex;gap:8px;margin-top:8px}
+#insp .xy label{flex:1;background:#111727;border:1px solid #2A3347;border-radius:6px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#insp .xy span{color:#A9B2C6}
+#insp .xy input{width:78px;min-width:0;background:#111727;color:#fff;border:1px solid #2A3347;border-radius:4px;padding:3px 6px;font-family:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+#insp .xy input:focus{outline:1px solid #6365EC;border-color:#6365EC}
+#insp .sec:has(#iPos){min-width:0}
+#insp #tplWH label,#insp .xy label{min-width:0}
+#insp #tplWH input,#insp .xy input{flex:1;min-width:0;width:0}
+/* ===== 左侧大分类：界面节点 / 模板 ===== */
+#tCats{display:flex;gap:4px;flex:none}
+#tune #tCats button{flex:1;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;font-weight:700;padding:6px 0;border-radius:5px;background:#252526;color:#a8a8a8;border:1px solid #3c3c3c;cursor:pointer}
+#tune #tCats button:hover{background:#2f2f31;color:#ddd}
+#tune #tCats button.on{background:#37373d;color:#fff;border-color:#6365EC}
+#tTemplates{display:none;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow:auto;padding-right:2px;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.tpl-stage .mask{position:absolute;inset:0;background:rgba(8,8,10,.72);z-index:8;display:flex;align-items:center;justify-content:center}
+.tpl-stage .toast{position:absolute;left:50%;bottom:281.25px;background:rgba(20,20,24,.95);color:#EDEDED;font-size:24.375px;padding:15px 31.875px;border-radius:11.25px;border:1px solid rgba(255,255,255,.28);white-space:nowrap;z-index:20;max-width:993.75px;overflow:hidden;text-overflow:ellipsis;font-family:"SimSun","Songti SC","宋体",serif}
+#tune.tpl-mode #tFilterWrap,#tune.tpl-mode #tCols,#tune.tpl-mode .hint{display:none}
+#tune.tpl-mode #tTemplates{display:flex}
+#tune.tpl-comps #tplScreens,#tune.tpl-screens #tplComps{display:none}
+/* 模板下的第二层：界面 / 组件（只在选中「模板」时显示） */
+#tTplSubs{display:none;gap:4px;flex:none;margin-left:22px;padding-left:8px;border-left:2px solid #6365EC}
+#tune.tpl-mode #tTplSubs{display:flex}
+#tune #tTplSubs button{flex:1;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:13px;font-weight:700;padding:5px 0;border-radius:5px;background:#252526;color:#a8a8a8;border:1px solid #3c3c3c;cursor:pointer}
+#tune #tTplSubs button:hover{background:#2f2f31;color:#ddd}
+#tune #tTplSubs button.on{background:#37373d;color:#fff;border-color:#6365EC}
+.tpl-sec{background:#1a1a1c;border:1px solid #2b2b2b;border-radius:6px;padding:8px}
+.tpl-sec > h3{margin:0 0 6px;font-size:16px;color:#fff;font-weight:700;display:flex;align-items:baseline;gap:8px}
+.tpl-sec > h3 small{font-size:11px;color:#8a8a8a;font-weight:400}
+.tpl-grp{margin:8px 0 4px;font-size:12px;color:#d6d6d6;font-weight:700;border-left:3px solid #6365EC;padding-left:6px;line-height:16px}
+.tpl-grid{display:grid;gap:8px}
+.tpl-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tpl-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tune .tpl-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0;background:#232326;border:1px solid #34343a;border-radius:8px;cursor:pointer;overflow:hidden;text-align:left;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#ddd;min-width:0}
+#tune .tpl-card:hover{border-color:#6a6a74;background:#28282c}
+#tune .tpl-card.on{border-color:#6365EC;box-shadow:0 0 0 1px #6365EC inset}
+.tpl-pv{position:relative;overflow:hidden;background:#0a0b0d;width:100%}
+#tplComps .tpl-pv{background:transparent}
+#tplComps .tpl-pv .tpl-stage{background:transparent}
+.tpl-pv .tpl-stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#000;pointer-events:none}
+.tpl-pv .tpl-stage > img{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+.tpl-card .tpl-nm{font-size:13px;color:#fff;font-weight:700;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-card .tpl-id{font-size:11px;color:#9a9aa2;padding:1px 8px 6px;line-height:1.35;word-break:break-all;font-variant-numeric:tabular-nums}
+.tpl-card .tpl-var{display:flex;flex-wrap:wrap;gap:4px;padding:2px 8px 8px}
+#tune .tpl-var button{font-family:inherit;font-size:11px;padding:1px 6px;border-radius:4px;background:#2c2c31;color:#cfcfd6;border:1px solid #44444c;cursor:pointer}
+#tune .tpl-var button.on{background:#6365EC;border-color:#6365EC;color:#fff}
+.tpl-note{font-size:11px;color:#8a8a8a;margin-top:6px;line-height:1.4}
+#insp .obj .trow{display:flex;align-items:center;gap:8px}
+#insp .obj .trow > span{color:#A9B2C6;white-space:nowrap;width:36px;flex:none}
+#insp .obj input.tinp{flex:1;min-width:0;width:auto;background:#111727;color:#fff;border:1px solid #2A3347;border-radius:4px;padding:3px 6px;font-family:inherit;font-size:14px}
+#insp .obj input.tinp:focus,#insp #iInstPos:focus{outline:1px solid #6365EC;border-color:#6365EC}
+#insp #iInstPos{flex:1;min-width:0;background:#111727;color:#fff;border:1px solid #2A3347;border-radius:4px;padding:3px 6px;font-family:inherit;font-size:14px}
+/* 组件区：卡片按内容（组件实际宽度）排列，能并排就并排，放不下换行；组件比面板宽时在列表内横向滚动，不缩小、不撑宽面板 */
+#tune.tpl-comps #tTemplates{overflow-x:auto;overflow-y:auto}
+#tune.tpl-comps #tTemplates > *{flex:none}
+#tplComps{box-sizing:border-box}
+#tplComps .tpl-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}
+#tplComps .tpl-card{flex:0 0 auto;width:max-content;max-width:none}
+#tplComps .tpl-pv{flex:none}
+#tplComps .tpl-nm,#tplComps .tpl-id{white-space:nowrap;overflow:visible;text-overflow:clip;word-break:normal}
+/* 模板 > 组件：上下两块。上块显示选中组件的图片（显示大小为原来的 75%），下块是按分组排列的名称列表 */
+#tune.tpl-comps #tTemplates{overflow:hidden}
+#tune.tpl-comps #tTemplates > #tplComps{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.tpl-reordering{outline:1px solid #6365EC;opacity:1;position:relative;z-index:4;box-shadow:0 0 0 2px rgba(99,101,236,.95),0 0 10px 4px rgba(99,101,236,.7),0 8px 18px rgba(0,0,0,.55)}
+#tplCompTop{flex:none;width:100%;height:160px;min-height:72px;max-height:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:2px 0 8px;padding:6px;background:#121214;border:1px solid #2b2b2b;border-radius:6px;overflow:hidden;position:relative;box-sizing:border-box}#tplCompTopResize{position:absolute;right:1px;bottom:1px;width:14px;height:14px;cursor:nwse-resize;z-index:3;background:linear-gradient(135deg,transparent 0 46%,#8d8d96 46% 54%,transparent 54% 68%,#8d8d96 68% 76%,transparent 76%)}
+#tplCompTop .tpl-comp-top-empty{font-size:12px;color:#8a8a8a;padding:14px 0}
+#tplCompTop .tpl-pv{flex:none;background:transparent}
+#tplCompTop .tpl-pv .tpl-stage{background:transparent}
+#tplCompTop .tpl-comp-top-nm{font-size:12px;color:#cfcfd6;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tplCompList{flex:1 1 auto;min-height:0;overflow:auto;padding-right:2px}
+#tplComps .tpl-card > .tpl-pv,#tplComps .tpl-card > .tpl-id{display:none}
+#tplComps .tpl-grid{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+#tplComps .tpl-card{width:100%;max-width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;border-radius:5px}
+#tplComps .tpl-card .tpl-nm{flex:1 1 auto;min-width:0;padding:4px 8px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#tplComps .tpl-card .tpl-var{display:none}
+#tplComps .tpl-card .tpl-var button{font-size:11px}
+/* 左侧面板右边缘的调宽把手：平时不显示装饰，悬停/拖动时显示左右调整光标 */
+#tResize{position:fixed;top:10px;bottom:64px;width:10px;z-index:121;display:none;cursor:ew-resize;touch-action:none;background:transparent}
+body.tuning #tResize{display:block}
+#tResize::after{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:2px;border-radius:1px;background:transparent;transition:background .12s}
+#tResize:hover::after,body.tune-resizing #tResize::after{background:rgba(99,101,236,.75)}
+body.tune-resizing,body.tune-resizing *{cursor:ew-resize!important;user-select:none!important}
+/* 模板卡片网格列数随面板宽度变化（只改列数，不改面板宽度） */
+.tpl-grid.g2{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.tpl-grid.g3{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+
+#tune.tpl-screens #tCols{display:flex;order:5;flex:1 1 48%;min-height:140px}
+#tune.tpl-screens #tTree{min-height:0}
+#tune.tpl-screens #tScreensCol{display:none}
+#tune.tpl-screens #tTemplates{order:2;flex:1 1 45%;min-height:130px}
+#tune.tpl-screens #tFilterWrap{display:flex;order:4}
+#tune.tpl-screens #tFilterWrap:before{content:"当前界面节点";white-space:nowrap}
+#tTree .ico svg,#tScreensCol .ico svg{display:block;width:14px;height:14px}
+.unit-symbol{width:20px;height:20px}
+.ui-layer,.unit-root,.unit-part{position:absolute;box-sizing:border-box;pointer-events:none}
+.unit-part{display:flex;align-items:center;line-height:1.18;font-weight:600}
+.unit-part img,.unit-part svg{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+body.tuning #dyn .unit-part,body.tuning #dyn .unit-root{pointer-events:auto;cursor:pointer}
+body.tuning #mask .unit-part,body.tuning #mask .unit-root{pointer-events:auto;cursor:pointer}
+body.tuning.pick-unit #stage .unit-root:hover:not(:has(.unit-root:hover)){outline:2px solid #9de4d899;outline-offset:2px}
+#mask button.unit-root{border:0;padding:0;background:none;color:inherit;pointer-events:auto;cursor:pointer}
+#mask button.unit-root:hover{filter:brightness(1.15)}
+#tplTextSec .unit-row{min-width:0}
+#tplTextSec .unit-symbol svg{width:17px;height:17px}
+#tplTextSec .uc-variant{margin-bottom:6px}
+#tplCompTop .unit-part.is-picked{outline:2px dashed #94baff;outline-offset:-2px}
+#tplCompTop .unit-part{pointer-events:auto;cursor:pointer}
+#nodeOutline{position:absolute;z-index:15;pointer-events:none;outline:2px dashed #fff;box-shadow:0 0 0 3px #315fbb}
+#tplTextSec .unit-list{display:grid;gap:2px;max-height:218px;overflow:auto;background:#111827;border:1px solid #39445a;padding:4px;border-radius:5px}
+#tplTextSec .unit-row{display:grid;grid-template-columns:22px 1fr auto;text-align:left;align-items:center;gap:5px;color:#d0dbef;background:transparent;border:1px solid transparent;border-radius:4px;padding:4px;cursor:pointer}
+#tplTextSec .unit-row:hover{background:#243147}
+#tplTextSec .unit-row.picked{background:#323962;border-color:#8589ef;color:#fff}
+.unit-symbol{display:grid;place-items:center;width:20px;height:20px;color:#b7bfff;font:600 15px Georgia}
+.unit-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unit-row small,.uc-source{font:11px "Microsoft YaHei";color:#98cfc3}
+.unit-settings{display:grid;gap:6px;padding:8px;background:#151d2c;border-radius:5px}
+.uc-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.uc-field{display:flex;align-items:center;gap:6px;color:#b7c4da;font-size:12px;min-width:0}
+.uc-field span{white-space:nowrap}
+#insp .uc-field .tinp{width:100%;min-width:0;flex:1;padding:3px;font:13px "Microsoft YaHei";background:#0e1524;border:1px solid #374359;color:white;border-radius:4px;user-select:text}
+.uc-file{font-size:11px;width:100%;color:#bac8db}
+.uc-link{background:transparent;border:0;color:#aebcff;cursor:pointer;padding:4px;font-size:12px}
+.uc-link.danger{color:#f7aaa7}
+#tplTextBody[hidden],#tplTextSec[hidden]{display:none!important}
+#tplTextSec .tpl-text-h{cursor:pointer}
+#tplCompTop .tpl-stage{background:transparent}
+#toast.with-control{padding:0;border:none;background:transparent;white-space:normal}
+
+</style>
+</head>
+<body>
+<div id="app"><div id="fit"><div id="stage">
+
+  <div id="dyn"></div>
+  <div id="hot"></div>
+  <div id="mask"></div>
+  <div id="toast"></div>
+</div></div></div>
+
+<div id="hud">
+  <button id="bTune">调整</button>
+  <button id="bPickUnit" type="button" aria-pressed="false" title="开启后，点击画布中的文字或图片会选中它直接所属的组件">
+    组件选择<span class="track" aria-hidden="true"></span>
+  </button>
+</div>
+
+<div id="tune">
+  <div class="tt">界面节点</div>
+  <div id="tCats" role="tablist"><button type="button" data-cat="nodes" class="on">界面节点</button><button type="button" data-cat="tpl">模板</button></div>
+  <div id="tTplSubs" role="tablist" aria-label="模板分类"><button type="button" data-sub="screens" class="on">界面</button><button type="button" data-sub="comps">组件</button></div>
+  <div class="hint">左列点界面切换，右列是该界面里的节点。点控件选中。选中时画面上才画虚线轮廓。方向键 1px，Shift 10。底栏各屏共用。</div>
+  <div id="tFilterWrap"><span class="fi">⌕</span><input id="tFilter" type="search" placeholder="搜索中文名、节点路径或 ID…" autocomplete="off"></div>
+  <div id="tCols">
+    <div id="tScreensCol" role="tree" aria-label="界面"></div>
+    <div id="tTree" role="tree" aria-label="当前界面节点"></div>
+  </div>
+  <div id="tScreens" hidden></div>
+  <div id="tList" hidden></div>
+  <div id="tTemplates" aria-label="模板"></div>
+</div>
+<div id="tResize" title="拖动调整左侧面板宽度" aria-hidden="true"></div>
+
+
+<div id="insp" aria-hidden="true">
+  <div class="ih"><span class="t">属性</span><span class="ro">XY 可调</span></div>
+  <div class="obj">
+    <div class="trow" id="inspTemplateRow" hidden><span>模板</span>
+      <select id="iTemplateSelect" aria-label="切换组件模板"></select>
+      <button id="iTemplateLink" type="button"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M2 14l1-4 9-9 3 3-9 9zM10 3l3 3"/></svg></button>
+    </div>
+    <div class="trow" id="inspNameRow" style="margin:0 0 6px"><span>名称</span><input id="iNameEdit" class="tinp" type="text" autocomplete="off" spellcheck="false"></div>
+    <div class="trow" id="inspIdRow" style="margin:0 0 6px"><span>ID</span><input id="iIdEdit" class="tinp" type="text" autocomplete="off" spellcheck="false"></div>
+    <b id="iName" hidden></b><div class="meta" id="iMeta"></div>
+    <details id="nodePath" class="node-path" hidden><summary></summary><div></div></details>
+  </div>
+  <div class="sec"><h4 id="iRectTitle">尺寸与位置</h4>
+    <div class="wh"><div><span>宽 W</span><b id="iW"></b></div><div><span>高 H</span><b id="iH"></b></div></div>
+    <div class="xy">
+      <label><span>X</span><input id="iX" type="number" step="1"></label>
+      <label><span>Y</span><input id="iY" type="number" step="1"></label>
+    </div>
+    <div class="sub" id="iPos"></div>
+  </div>
+  <div class="sec"><h4>锚定形态</h4>
+    <div class="anc">
+      <svg width="36" height="36" viewBox="0 0 92 92" aria-label="锚点示意：Unity 锚定预设 左上" shape-rendering="crispEdges">
+        <rect x="0" y="0" width="92" height="92" fill="#2F2F2F"/>
+        <!-- 父级方框（Unity 深色皮肤：左、下为灰线） -->
+        <path d="M16 16 V76 H76" fill="none" stroke="#4A4A4A" stroke-width="2.5"/>
+        <!-- 锚定的上边、左边（红线） -->
+        <path d="M16 16 H76" fill="none" stroke="#924040" stroke-width="2.5"/>
+        <path d="M16 16 V76" fill="none" stroke="#924040" stroke-width="2.5"/>
+        <!-- 控件自身（居中的方框） -->
+        <rect x="32.5" y="32.5" width="27" height="27" fill="none" stroke="#808080" stroke-width="2.5"/>
+        <!-- 锚点（左上角黄色小方块） -->
+        <rect x="12.5" y="12.5" width="7" height="7" fill="#C48B1E"/>
+      </svg>
+      <div><div class="an">左上</div></div>
+    </div>
+  </div>
+  <div class="sec"><h4>动画逻辑</h4><div class="anim" id="iAnim"></div></div>
+  <div class="sec"><h4>颜色</h4><div id="iCol"></div></div>
+  <div class="sec" id="inspInstSec" hidden><h4>实例位置</h4><div class="trow" style="margin:0"><select id="iInstPos" class="tinp" aria-label="实例位置"></select></div></div>
+</div>
+
+<script>
+/* ==================== 全局状态 ==================== */
+const S = {
+  stone: 1280, yuanbao: 36,
+  xiuwei: 1240, xiuweiMax: 2000, medit: false, meditIv: null,
+  affPts: 2, affTotal: 2, aff: [0,0,0,0,0], affPending: -1,
+  dharma: null, dharmaLv: 1, owned: {"斧劫":1},
+  coreLv: [1,1], statLevels:[1,1,1],
+  tribLeft: 10, tribIv: null, intent: 2, intentOn: false, intentLeft: 0,
+  inTrib: false
+};
+const ELN = ["金","木","水","火","土"];
+const BG_ = 91;        // 画布底色 #5B5B5B
+const CAP_ = 131;      // 胶囊内底色 #838383
+
+/* ==================== 屏定义 ==================== */
+const SCREENS = {
+  A:{name:"A 主界面",    img:"", dock:true},
+  B:{name:"B 锻造",      img:"", dock:true},
+  C:{name:"C 金丹·本命", img:"", dock:true},
+  D:{name:"D 金丹·相性", img:"", dock:true},
+  E:{name:"E 法相",      img:"", dock:true},
+  F:{name:"F 符箓",      img:"", dock:true},
+  H:{name:"H 渡劫成功",  img:""},
+  I:{name:"I 渡劫失败",  img:""},
+  J:{name:"J 离线归来",  img:""},
+  K:{name:"K 法相·空态", img:"", dock:true},
+  L:{name:"L 灵石不足",  img:"", dock:true},
+  M:{name:"M 雷劫战斗",  img:""}
+};
+
+/* 底栏五按钮：A 屏实测 */
+// 底栏五键映射 = 服从底图亮格（12 屏 HTML 的 btn on 标记，已被像素实测复核）：
+//   格1 剑  → B 养剑（B_dark 亮格1）
+//   格2 炉  → A 主（A_dark 五格全暗，主界面不标选中）
+//   格3 罗盘→ C 金丹（C/D/L_dark 亮格3）
+//   格4 打坐→ F 符箓（F_dark 亮格4）
+//   格5 葫芦→ E 法相（E/K_dark 亮格5）
+const DOCK = [
+  {x:18.75,  y:1696.875, w:166.875, h:176.25, r:13.125, go:"B", tip:"养剑"},
+  {x:237.1875, y:1696.875, w:166.875, h:176.25, r:13.125, go:"A", tip:"主 · 打坐"},
+  {x:455.625, y:1696.875, w:166.875, h:176.25, r:13.125, go:"C", tip:"金丹"},
+  {x:675, y:1696.875, w:166.875, h:176.25, r:13.125, go:"F", tip:"符箓"},
+  {x:894.375, y:1696.875, w:166.875, h:176.25, r:13.125, go:"E", tip:"法相"}
+];
+
+let cur = "A";
+const hist = [];
+const $ = id => document.getElementById(id);
+
+function fit(){
+  const s = Math.min((innerWidth - 32) / 1080, (innerHeight - 96) / 1920);
+  $("stage").style.transform = `scale(${s})`;
+  $("fit").style.width  = (1080 * s) + "px";
+  $("fit").style.height = (1920 * s) + "px";
+}
+
+/* ==================== toast ==================== */
+let toastTid = null;
+function toast(msg, ms){
+  const t = $("toast");
+  const u=toastUnit(msg);
+  const v=effectiveUnit(u);
+  t.replaceChildren();t.classList.add("with-control");
+  t.style.width=v.w+"px";t.style.height=v.h+"px";
+  drawUnits(t,cur,[u],true,"T");
+  t.classList.add("show");
+  clearTimeout(toastTid);
+  toastTid = setTimeout(()=>t.classList.remove("show"), ms || 2400);
+}
+
+/* ==================== 热区构造 ==================== */
+function mkH(h){
+  const d = document.createElement("div");
+  d.className = "h" + (h.cls ? " " + h.cls : "");
+  d.style.left = h.x+"px"; d.style.top = h.y+"px";
+  d.style.width = h.w+"px"; d.style.height = h.h+"px";
+  if (h.r) d.style.borderRadius = h.r+"px";
+  if (h.box){ d.style.boxShadow = h.box; }
+  const t = document.createElement("div");
+  t.className = "tip"; t.textContent = h.tip || "";
+  d.appendChild(t);
+  d.onclick = ev => {
+    ev.stopPropagation();
+    if (h.act) h.act(d, ev);
+    else if (h.go) go(h.go);
+  };
+  return d;
+}
+
+/* ==================== 状态层构造 ==================== */
+
+function affCost(i, extra){
+  const v = S.aff[i] + (extra||0);
+  if (v === 0) return 0;
+  return Math.max(0.1, 0.3 - 0.1*v);
+}
+
+/* ==================== 各屏热区 ==================== */
+function buildHot(id){
+  const hot = $("hot");
+  hot.innerHTML = "";
+  const sc = SCREENS[id];
+
+  const add = arr => arr.forEach(h => hot.appendChild(mkH(h)));
+
+  if (id === "A"){
+    const p = S.xiuwei / S.xiuweiMax;
+    // 修为条
+    add([{x:113.4375,y:1417.5,w:840.9375,h:60, tip: p>=1?"修为已满 · 点此渡劫":"打坐 · 修为 +6/分", act:()=>{
+      if (S.xiuwei >= S.xiuweiMax){ go("M"); return; }
+      if (S.medit){ toast("正在打坐：修为 +6/分（演示 20 倍速）"); return; }
+      S.medit = true;
+      toast("开始打坐 · 修为 +6/分（20 倍速演示）");
+      S.meditIv = setInterval(()=>{
+        S.xiuwei = Math.min(S.xiuweiMax, S.xiuwei + 24);
+        if(cur==="A"||cur==="C")buildDyn(cur); syncHud();
+        if (S.xiuwei >= S.xiuweiMax){
+          clearInterval(S.meditIv); S.meditIv=null; S.medit=false;
+          // 打坐可能在切屏后仍在跑，满时只在 A 屏提示，避免 toast 串到别的屏
+          if (cur === "A") toast("修为已满 · 进度条位置变成「渡劫」按钮，点它进渡劫");
+        }
+      }, 110);
+    }}]);
+    // 渡劫按钮：A_dark 实测亮区 x336..819 y1660..1760（原写 y1618 偏上 42px，点到按钮外沿）
+    add([{x:309.375,y:1551.5625,w:435.9375,h:98.4375, act:()=>{
+      if (S.xiuwei < S.xiuweiMax){
+        toast(notice`修为未满 · 还差 ${(S.xiuweiMax-S.xiuwei).toLocaleString()}，先点修为条打坐`);
+        return;
+      }
+      hist.push("A"); startTrib();
+    }, tip: S.xiuwei>=S.xiuweiMax ? "渡劫" : "修为不足 · 无法渡劫"}]);
+  }
+
+  if (id === "B"){
+    add([
+      {x:960,y:46.875, w:63.75, h:63.75, r:31.875, act:()=>go("A"), tip:"关闭"},
+      {x:864.375, y:884.0625, w:140.625,h:97.5, act:()=>buy(100,"升级力量",()=>{S.coreLv[0]++;S.statLevels[0]++;}), tip:"升级 · 100 灵石"},
+      {x:864.375, y:1086.5625,w:140.625,h:97.5, act:()=>buy(150,"升级范围",()=>{S.coreLv[0]++;S.statLevels[1]++;}), tip:"升级 · 150 灵石"},
+      {x:52.5,  y:843.75, w:975,h:178.125, act:()=>toast("选中剑位 · 右侧显示本命剑范围/力量/压强"), tip:"剑位"}
+    ]);
+  }
+
+  if (id === "C"){
+    add([
+      {x:960,y:46.875, w:63.75, h:63.75, r:31.875, act:()=>go("A"), tip:"关闭"},
+      {x:365.625, y:900, w:140.625,h:65.625, act:()=>go("D"), tip:"切到 相性"},
+      // 原图 y1520 以下是空白，没有「凝聚灵光」按钮；真实可点的是两条等级行
+      {x:52.5, y:1003.125,w:975,h:123.75, act:()=>toast(notice`本命 Lv.${S.coreLv[0]} · 升级需灵光，灵光获取未定`), tip:"等级行（本命）"},
+      {x:52.5, y:1147.5,w:975,h:123.75, act:()=>toast(notice`本命 Lv.${S.coreLv[0]} · 升级需灵光，灵光获取未定`), tip:"等级行（本命）"}
+    ]);
+  }
+
+  if (id === "D"){
+    add([
+      {x:960,y:46.875, w:63.75, h:63.75, r:31.875, act:()=>go("C"), tip:"关闭 → 本命"},
+      {x:571.875, y:234.375, w:140.625,h:65.625, act:()=>go("C"), tip:"切到 本命"}
+    ]);
+    // 五行 +/−：实测行首 534/702/870/1044/1284（第 5 行间隔更大，等距公式会把它推进空白带）
+    const ROWY = [500.625,658.125,815.625,978.75,1203.75];
+    for (let i=0;i<5;i++){
+      const n = ELN[i], y = ROWY[i];
+      add([{x:52.5, y:y+37.5, w:103.125, h:65.625, act:()=>affMinus(i), tip:n+" − 退点（再点确认）"}]);
+      add([{x:871.875,y:y+37.5, w:103.125, h:65.625, act:()=>affPlus(i),  tip:n+" + 加点"}]);
+    }
+    add([{x:52.5, y:1481.25, w:975, h:112.5, act:()=>buyAff(), tip:"买点 · 500 灵石 / 1 点（上限 10）"}]);
+  }
+
+  if (id === "E"){
+    add([{x:960,y:46.875, w:63.75, h:63.75, r:31.875, act:()=>go("A"), tip:"关闭"}]);
+    // 8 个法相格：两行 y355 / y741，x 95/334/546/758/971（图标 112 宽）
+    const NAMES = ["斧劫","枪劫","剑劫","鹿角","金杖","土印","灯笼","星球","锯劫","琵琶"];
+    const POS = [[89.0625,332.8125],[313.125,332.8125],[511.875,332.8125],[710.625,332.8125],[910.3125,332.8125],
+                 [89.0625,694.6875],[313.125,694.6875],[511.875,694.6875],[710.625,694.6875],[910.3125,694.6875]];
+    POS.forEach((pos,i)=>{
+      const nm = NAMES[i];
+      const own = !!S.owned[nm];
+      add([{x:pos[0]-15, y:pos[1]-15, w:135, h:178.125,
+        cls: S.dharma===nm ? "on" : "",
+        act:()=>{
+          if (!own){ toast(notice`${nm} 尚未收服 · 需在渡劫中击败后收服`); return; }
+          S.dharma = nm; buildDyn("E"); buildHot("E");
+          toast(notice`已选中 ${nm} · Lv.${S.dharmaLv} · 祝福：力量 +1`);
+        }, tip: own ? nm+"（已收服）" : nm+"（未收服）"}]);
+    });
+    // 原图两个按钮并排：左「升级（选祝福）」x56..564、右「洗练 ● 200」x586..1096，同在 y1449..1580
+    // 下面到页签栏为止全是空白，没有第三个按钮 —— 原先把整条空白做成「开启渡劫」热区是错的
+    add([{x:52.5, y:1358.4375,w:476.25,h:122.8125, act:()=>{
+      if (!S.dharma){ toast("尚未选中法相 · 先点一个已收服的法相"); return; }
+      const B = ["力量 +1","范围 +8%","同化耗力 −0.1","剑意上限 +1","劫体出现 −5%","灵石 +10%","修为 +50","暴击 +3%"];
+      const b = B[Math.floor(Math.random()*B.length)];
+      S.dharmaLv++; buildDyn("E");
+      toast(notice`${S.dharma} 升到 Lv.${S.dharmaLv} · 祝福：${b}`);
+    }, tip:"升级 · 选祝福（免费）"}]);
+    add([{x:549.375,y:1358.4375,w:478.125,h:122.8125, act:()=>{
+      if (!S.dharma){ toast("尚未选中法相 · 先点一个已收服的法相"); return; }
+      const B = ["力量 +1","范围 +8%","同化耗力 −0.1","剑意上限 +1","劫体出现 −5%","灵石 +10%","修为 +50","暴击 +3%"];
+      const b = B[Math.floor(Math.random()*B.length)];
+      buy(200,"洗练法相",()=>{ toast(notice`${S.dharma} 洗练完成 · 新祝福：${b}`); });
+    }, tip:"洗练 · 200 灵石（重选任意一级）"}]);
+  }
+
+  if (id === "F"){
+    add([{x:960,y:46.875,w:63.75,h:63.75,r:31.875, act:()=>go("A"), tip:"关闭"},
+         {x:52.5, y:487.5,w:975,h:578.4375, act:()=>toast("符箓建设中 · 后续版本开放"), tip:"符箓（建设中）"}]);
+  }
+
+  if (id === "K"){
+    // 原图只有关闭按钮，空态页没有领取按钮（自创按钮已删）
+    add([{x:960,y:46.875,w:63.75,h:63.75,r:31.875, act:()=>go("E"), tip:"关闭 → 法相"}]);
+  }
+
+  if (id === "L"){
+    add([{x:960,y:46.875,w:63.75,h:63.75,r:31.875, act:()=>go("C"), tip:"关闭"},
+         {x:52.5, y:1246.875,w:975,h:118.125, act:()=>{
+           toast("去渡劫击败劫体可获灵石（2–5 只/局），或打坐攒修为");
+           hist.push("L"); startTrib();
+         }, tip:"去赚灵石 → 渡劫"}]);
+  }
+
+  if (id === "H"){
+    add([{x:170.625,y:1239.375,w:357.1875,h:110.625, act:()=>{
+      S.owned["斧劫"]=1;
+      toast("已收下：斧劫法相 Lv.1 已加入法相页");
+      go("A");
+    }, tip:"收下"},
+    {x:552.1875,y:1239.375,w:357.1875,h:110.625, act:()=>{ S.owned["斧劫"]=1; go("E"); toast("跳到法相页 · 第 1 格已亮起"); }, tip:"查看法相"}]);
+  }
+
+  if (id === "I"){
+    add([{x:180,y:1121.25,w:347.8125,h:110.625, act:()=>{
+      toast("再闯一次 · 计时重置 07:00，剑意 0/5");
+      startTrib();
+    }, tip:"再试一次"},
+    {x:552.1875,y:1121.25,w:347.8125,h:110.625, act:()=>{ toast("回主界面 · 修为不变，可继续打坐攒修为"); go("A"); }, tip:"回主界面"}]);
+  }
+
+  if (id === "J"){
+    add([{x:170.625,y:1198.125,w:738.75,h:110.625, act:()=>{
+      // 直接结算到满，打坐计时器必须一起停，否则下一 tick 会抢着弹「修为已满」盖掉这条
+      if (S.meditIv){ clearInterval(S.meditIv); S.meditIv=null; }
+      S.medit = false;
+      S.xiuwei = Math.min(S.xiuweiMax, S.xiuwei + 2240);
+      S.stone += 48;
+      toast("收下 · 修为 +2,240 已入账，灵石 +48 已入袋");
+      syncHud(); go("A");
+    }, tip:"收下"}]);
+  }
+
+  if (id === "M"){
+    // 5 个剑意格：点亮 = 化解一块（格子必须在前，且不与发动区重叠）
+    for (let i=0;i<5;i++){
+      add([{x:[386.25,456.5625,525.9375,596.25,665.625][i], y:1220.625, w:60, h:24.375, act:()=>{
+        if (S.intentOn){ toast(notice`剑意已发动 · 剩 ${Math.max(0,S.intentLeft)} 秒`); return; }
+        if (S.intent >= 5){ toast("剑意已满 · 点右侧 5/5 计数发动（5 秒内同化范围 x10）"); return; }
+        S.intent++; buildDyn("M");
+        toast(S.intent>=5 ? "剑意已满 · 点右侧计数发动（5 秒内同化范围 x10）" : notice`化解一块 · 剑意 ${S.intent}/5`);
+      }, tip:"化解一块 · 剑意 +1"}]);
+    }
+    // 发动区：右侧计数 2/5 @(793,1296)，不与格子重叠
+    add([{x:723.75, y:1207.5, w:80.625, h:41.25, act:()=>intentFire(), tip:"剑意 · 满 5 格点此发动"}]);
+    // 关闭 → 先问
+    add([{x:960,y:46.875,w:63.75,h:63.75,r:31.875, act:()=>confirmQuit(), tip:"退出渡劫（会二次确认）"}]);
+  }
+  positionHits(id);
+}
+
+/* ==================== 买 / 加点 ==================== */
+function buy(price, label, after){
+  if (S.stone < price){
+    toast(notice`灵石不足，还差 ${price-S.stone}。去渡劫击败劫体可获灵石（2–5/只）`);
+    return;
+  }
+  S.stone -= price;
+  after && after();
+  buildDyn(cur); syncHud();
+  toast(notice`已${label}，花费 ${price} 灵石 · 余额 ${S.stone}`);
+}
+
+function affPlus(i){
+  const n = ELN[i];
+  if (S.aff[i] >= 2){ toast(notice`${n} 已达本系上限 2 点`); return; }
+  if (affCost(i,1) === affCost(i)){ toast(notice`${n} 已触底（${affCost(i).toFixed(1)}/颗），再加点不降低耗力`); return; }
+  if (S.affPts <= 0){ toast("没有可分配点数，先买点（500 灵石/点）"); return; }
+  S.affPending = -1;
+  S.aff[i]++; S.affPts--;
+  buildDyn("D");
+  toast(notice`${n} +1 · 剩 ${S.affPts} 点 · 同化耗力 −${affCost(i).toFixed(1)}/颗`);
+}
+
+function affMinus(i){
+  const n = ELN[i];
+  if (S.aff[i] <= 0){ toast(notice`${n} 尚无相性点`); return; }
+  if (S.affPending !== i){
+    S.affPending = i;
+    toast(notice`再点一次 − 确认退掉 ${n} 1 点（退点不返还灵石，只退点数）`);
+    return;
+  }
+  S.affPending = -1;
+  S.aff[i]--; S.affPts++;
+  buildDyn("D");
+  toast(notice`已退 ${n} 1 点 · 可分配 ${S.affPts}`);
+}
+
+function buyAff(){
+  if (S.affTotal >= 10){ toast("相性点已达上限 10 点，无法继续购买"); return; }
+  if (S.stone < 500){ toast(notice`灵石不足，还差 ${500-S.stone}。去渡劫击败劫体可获灵石（2–5/只）`); return; }
+  S.stone -= 500; S.affPts++; S.affTotal++;
+  buildDyn("D"); syncHud();
+  toast(S.affTotal>=10 ? "已买满 10 点，买点按钮关闭" : notice`已买 1 点（${S.affTotal}/10），花费 500 灵石`);
+}
+
+/* ==================== 剑意 ==================== */
+function intentFire(){
+  if (S.intentOn){ toast(notice`剑意已发动 · 剩 ${Math.max(0,S.intentLeft)} 秒`); return; }
+  if (S.intent < 5){ toast(notice`剑意未满 ${S.intent}/5 · 每化解一块 +1`); return; }
+  S.intent = 0; S.intentOn = true; S.intentLeft = 5;
+  buildDyn("M");
+  toast("剑意发动：5 秒内同化范围 x10（不帮助拆块）");
+  clearInterval(S.intentIv);
+  S.intentIv = setInterval(()=>{
+    if (cur !== "M"){ clearInterval(S.intentIv); S.intentIv=null; S.intentOn=false; return; }
+    S.intentLeft--; buildDyn("M");
+    if (S.intentLeft <= 0){
+      clearInterval(S.intentIv); S.intentIv=null; S.intentOn = false;
+      buildDyn("M");
+      toast("剑意结束 · 重新积累（每化解一块 +1）");
+    }
+  }, 1000);
+}
+
+/* ==================== 渡劫 ==================== */
+function startTrib(){
+  hist.push(cur);
+  S.inTrib = true;
+  S.tribLeft = 420;
+  S.intent = 0; S.intentOn = false; S.intentLeft = 0;
+  render("M");
+  toast("进入渡劫 · 本局剑意 0/5，跨局清零 · 计时 07:00");
+  clearInterval(S.tribIv);
+  S.tribIv = setInterval(()=>{
+    if (cur !== "M"){ clearInterval(S.tribIv); S.tribIv=null; return; }
+    S.tribLeft--;
+    buildDyn("M");
+    if (S.tribLeft <= 0){
+      clearInterval(S.tribIv); S.tribIv = null;
+      S.inTrib = false;
+      toast("渡劫时间到 · 结算中");
+      setTimeout(()=>{ hist.push("M"); render(Math.random()<0.7 ? "H" : "I"); }, 700);
+    }
+  }, 1000);
+}
+
+function originalQuitPlan(){
+  return [
+    comp("quit","quit","退出渡劫确认框",180,786,720,348,[
+      plate(720,348,PANEL,20),txt("title","标题","退出渡劫？",36,27,648,68,42,PAPER,"left"),
+      {...txt("message","说明","本局剑意清零（跨局不保留），方块复原，修为不扣。可立刻再闯。",36,96,648,106,28,MUTED,"left"),overflow:"Wrap"}
+    ]),
+    {...button("quit-continue","quit-continue","继续打",36,224,312,88),parent:"quit"},
+    {...button("quit-exit","quit-exit","确认退出",372,224,312,88,[],CARD),parent:"quit"}
+  ];
+}
+function confirmQuit(){
+  const mask=$("mask");
+  mask.classList.add("show");
+  mask.onclick=ev=>{
+    if(document.body.classList.contains("tuning"))return;
+    const button=ev.target.closest("button");
+    if(ev.target!==mask&&!button)return;
+    mask.classList.remove("show");
+    if(button?.dataset.part==="quit-exit"){
+      clearInterval(S.tribIv);S.tribIv=null;S.inTrib=false;
+      toast("已退出渡劫 · 方块复原、剑意清零、修为不扣");
+      go("A");
+    }
+  };
+  syncDialogNodes();
+}
+
+/* ==================== 渲染 ==================== */
+function go(id){
+  if (!id || !SCREENS[id] || id === cur) return;
+  if (cur === "M" && id !== "H" && id !== "I"){ clearInterval(S.tribIv); S.tribIv = null; }
+  hist.push(cur);
+  render(id);
+}
+
+
+function render(id){
+  if (id !== "M"){
+    clearInterval(S.tribIv); S.tribIv = null;
+    clearInterval(S.intentIv); S.intentIv = null;
+    S.intentOn = false;
+  }
+  if (id !== "A" && S.meditIv){ /* 打坐跨屏继续，不清 */ }
+  cur = id;
+
+  buildDyn(id);
+  buildHot(id);
+  if ($("curName")) $("curName").textContent = SCREENS[id].name;
+  $("mask").classList.remove("show");
+  syncHud();
+  if (document.body.classList.contains("tuning")){
+    if (!editorNodes(id).some(w => w.id===selId)) selId = null;
+    refreshTunePanel();
+  }
+}
+
+function syncHud(){
+  if ($("stVal")) $("stVal").textContent = `灵石 ${S.stone} · 修为 ${Math.round(S.xiuwei)}/${S.xiuweiMax}`;
+}
+
+/* ==================== HUD ==================== */
+if ($("bBack")) $("bBack").onclick = () => { const p = hist.pop(); if (p) render(p); };
+if ($("bHome")) $("bHome").onclick = () => { hist.length = 0; render("A"); };
+if ($("bJ")) $("bJ").onclick    = () => { hist.push(cur); render("J"); };
+if ($("bHot")) $("bHot").onclick  = e => {
+  const off = $("hot").classList.toggle("off");
+  e.target.textContent = "热区 " + (off ? "关" : "开");
+};
+
+document.addEventListener("keydown", e => {
+  if (e.target && e.target.closest && e.target.closest("#tune")) return;
+  // 在输入框 / 下拉框里输入时，不触发数字键切换界面（右侧模板属性、实例属性的输入都在这里排除）
+  const kt = e.target;
+  if (kt && (kt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(kt.tagName || ""))) return;
+  if (e.key === "Escape"){ const p = hist.pop(); if (p) render(p); }
+  const K = {"1":"A","2":"B","3":"C","4":"D","5":"E","6":"F","7":"H","8":"I","9":"J","0":"M"};
+  if (K[e.key]) render(K[e.key]);
+});
+
+/* ==================== 可调控件 ==================== */
+const DOCK_GO = ["B","A","C","F","E"];
+const DOCK_ICON = ["sword","home","core","fu","xiang"];
+
+let TUNE = {};
+try { TUNE = JSON.parse(localStorage.getItem("ui_proto_v21_tune") || "{}") || {}; } catch (e) { TUNE = {}; }
+// 旧版本的绝对坐标保留在本地，局部坐标另存为 localX、localY。
+const layers={screen:null,dialog:[],dom:[]};
+const nodeKind={form:"界面",frame:"界面框架",panel:"功能面板",viewport:"列表视口",content:"列表内容",unit:"组件",plate:"图片 · 底板",symbol:"图片",label:"文字"};
+function editorNodes(id){return id===layers.screen?[...layers.dialog,...layers.dom]:[];}
+function baseWidgets(id){return editorNodes(id);}
+
+let selId = null;
+let inspXYSel = null;
+// 模板列表会自动预览首个使用者，只有明确选择实例时才允许改位置。
+let instanceAddress = null;
+function saveTune(){ try{localStorage.setItem("ui_proto_v21_tune",JSON.stringify(TUNE));}catch(e){toast("本地存储不可用，位置修改仅本次有效。");} }
+function resolve(raw){
+  return {...raw,...basePosition(raw)};
+}
+function dockCur(id, i){
+  if (i===0) return id==="B";
+  if (i===1) return id==="A";
+  if (i===2) return id==="C" || id==="D" || id==="L";
+  if (i===3) return id==="F";
+  if (i===4) return id==="E" || id==="K";
+  return false;
+}
+
+const PICK_UNIT_KEY="ui_proto_v21_pick_unit";
+function setUnitPicking(on){
+  document.body.classList.toggle("pick-unit",on);
+  $("bPickUnit").setAttribute("aria-pressed",String(on));
+}
+try{setUnitPicking(localStorage.getItem(PICK_UNIT_KEY)==="1");}catch(e){}
+$("bPickUnit").onclick=()=>{
+  const on=!document.body.classList.contains("pick-unit");
+  setUnitPicking(on);
+  try{localStorage.setItem(PICK_UNIT_KEY,on?"1":"0");}catch(e){}
+};
+function bindDrag(el, id){
+  el.addEventListener("pointerdown", ev => {
+    if (!document.body.classList.contains("tuning")) return;
+    if (ev.button != null && ev.button !== 0) return;
+    // 让子控件的事件冒泡到最近的组件。嵌套按钮会自行截住事件。
+    if (document.body.classList.contains("pick-unit") && el.classList.contains("unit-part")) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if(document.activeElement?.matches("input,select,textarea"))document.activeElement.blur();
+    selectWid(id);
+  });
+}
+function markSel(){ refreshInspector(); }
+function selectWid(id){
+  const node=editorNodes(cur).find(n=>n.id===id);
+  if(leftCat==="comps" && node && COMP_TPL_BY_KEY[node.key]){
+    selectTemplateNode(node);
+    return;
+  }
+  revealAncestors(node);
+  selCompTpl=null;
+  selId=id;
+  refreshTunePanel();
+}
+function selectTemplateNode(node){
+  // 子控件属于最近一级组件，例如升级费用属于卡内按钮。
+  const unit=node.kind==="unit"?node:node.owner;
+  revealAncestors(unit);
+  selCompTpl=unit.key;
+  selId=unit.id;
+  instanceAddress=cur+":"+unit.id;
+  if(node.slot){
+    partSelection.set(unit.key,node.slot);
+    tplTextFoldOpen=true;
+  }else if(document.body.classList.contains("pick-unit")){
+    partSelection.set(unit.key,null);
+  }
+  if(leftCat!=="comps")setLeftCat("comps");
+  else {markTplSelection();refreshInspector();}
+  $("insp").scrollTop=0;
+  document.querySelector("#tplCompList .tpl-card.on")?.scrollIntoView({block:"nearest"});
+}
+function refreshTunePanel(){renderUiTree();refreshInspector();}
+function rebuildTune(){
+  buildDyn(cur);
+  if($("mask").classList.contains("show"))syncDialogNodes();
+  buildHot(cur);
+  if (document.body.classList.contains("tuning")) refreshTunePanel();
+}
+$("bTune").onclick = () => {
+  const on = document.body.classList.toggle("tuning");
+  $("bTune").textContent = on ? "调整 开" : "调整";
+  if (!on){ refreshInspector(); return; }
+  if (!editorNodes(cur).some(w => w.id===selId)) selId = editorNodes(cur).find(n=>!n.structural)?.id||null;
+  refreshTunePanel();
+  markSel();
+};
+if ($("tReset")) $("tReset").onclick = () => {
+  baseWidgets(cur).forEach(w => { delete TUNE[w.tuneId||w.id]; });
+  saveTune();
+  selId = null;
+  rebuildTune();
+};
+document.addEventListener("keydown", e => {
+  if (!document.body.classList.contains("tuning") || !selId) return;
+  if (e.target?.matches("input,select,textarea")||!editorNodes(cur).some(w=>w.id===selId)) return;
+  const step = e.shiftKey ? 10 : 1;
+  if (e.key==="ArrowLeft"){ patchWidget(selId,"x", resolve(editorNodes(cur).find(w=>w.id===selId)).x - step); e.preventDefault(); }
+  else if (e.key==="ArrowRight"){ patchWidget(selId,"x", resolve(editorNodes(cur).find(w=>w.id===selId)).x + step); e.preventDefault(); }
+  else if (e.key==="ArrowUp"){ patchWidget(selId,"y", resolve(editorNodes(cur).find(w=>w.id===selId)).y - step); e.preventDefault(); }
+  else if (e.key==="ArrowDown"){ patchWidget(selId,"y", resolve(editorNodes(cur).find(w=>w.id===selId)).y + step); e.preventDefault(); }
+  else return;
+  const raw = baseWidgets(cur).find(w => w.id===selId);
+  const w = raw ? resolve(raw) : null;
+  if (!w) return;
+  const ix = document.querySelector('#tForm [data-k="x"]');
+  const iy = document.querySelector('#tForm [data-k="y"]');
+  if (ix) ix.value = w.x;
+  if (iy) iy.value = w.y;
+});
+/* ==================== 右侧属性面板（只读） ==================== */
+function inspLabelKeyForWidget(id){ return "w:" + id; }
+function inspFillNameId(labelKey, nameFb, idFb){
+  const ne = $("iNameEdit"), ie = $("iIdEdit");
+  if (!ne || !ie) return;
+  const name = tplLabelName(labelKey, nameFb);
+  const idv = tplLabelId(labelKey, idFb);
+  if (document.activeElement !== ne) ne.value = name;
+  if (document.activeElement !== ie) ie.value = idv;
+  if ($("iName")) $("iName").textContent = name;
+  ne.dataset.labelKey = labelKey;
+  ie.dataset.labelKey = labelKey;
+  ne.dataset.fbName = nameFb;
+  ie.dataset.fbId = idFb;
+}
+function inspBindNameIdOnce(){
+  if (inspBindNameIdOnce._done) return;
+  inspBindNameIdOnce._done = true;
+  const commit = (field) => {
+    const el = field === "name" ? $("iNameEdit") : $("iIdEdit");
+    if (!el) return;
+    const key = el.dataset.labelKey;
+    if (!key) return;
+    const v = String(el.value || "").trim();
+    const fb = field === "name" ? el.dataset.fbName : el.dataset.fbId;
+    if (!v){ el.value = fb || ""; return; }
+    tplSetLabel(key, field, v);
+    if (key.indexOf("tpl:") === 0 && field === "name"){
+      const tkey0 = key.slice(4);
+      tplSyncKeys(tkey0).forEach(kk => { if (kk !== tkey0) tplSetLabel("tpl:" + kk, "name", v); });
+      updateTemplateMenu();
+    }
+    if ($("iName") && field === "name") $("iName").textContent = v;
+    if (key.indexOf("tpl:") === 0){
+      const tkey = key.slice(4);
+      document.querySelectorAll("#tplComps .tpl-card").forEach(card => {
+        const c = card._compItem;
+        if (c && compTplKeyOf(c) === tkey){
+          const nm = card.querySelector(".tpl-nm");
+          if (nm && field === "name") nm.textContent = v;
+          try { tplCompTopSync(false); } catch (e) {}
+          const idl = card.querySelector(".tpl-id");
+          if (idl && field === "id"){
+            const parts = (idl.textContent || "").split(" · ");
+            parts[0] = v;
+            idl.textContent = parts.join(" · ");
+          }
+        }
+        if (card._compStyles){
+          const hit = card._compStyles.find(x => compTplKeyOf(x) === tkey);
+          if (hit && field === "name"){
+            const nm = card.querySelector(".tpl-nm");
+            if (nm) nm.textContent = v;
+            try { tplCompTopSync(false); } catch (e) {}
+            card.querySelectorAll(".tpl-var button").forEach(b => {
+              if (b.dataset.comp === hit.tag) b.title = v + " · " + hit.size;
+            });
+          }
+        }
+      });
+    } else if (key.indexOf("w:") === 0){
+      try { if (typeof renderUiTree === "function") renderUiTree(); } catch (e) {}
+    }
+  };
+  ["iNameEdit","iIdEdit"].forEach(id => {
+    const el = $(id);
+    if (!el || el.dataset.bound) return;
+    el.dataset.bound = "1";
+    el.addEventListener("change", () => commit(id === "iNameEdit" ? "name" : "id"));
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault(); el.blur(); }
+      e.stopPropagation();
+    });
+  });
+  const sel = $("iInstPos");
+  if (sel && !sel.dataset.bound){
+    sel.dataset.bound = "1";
+    sel.addEventListener("change", () => {
+      const opt = sel.selectedOptions[0];
+      if (!opt) return;
+      const screen = opt.dataset.screen;
+      const wid = opt.dataset.wid || "";
+      if(tplModeActive()){previewTemplateUsage(screen,wid,opt.dataset.dialog==="true");return;}
+      if (screen && screen !== cur){
+        if (typeof tplOpenScreen === "function") tplOpenScreen(screen);
+        else if (typeof render === "function") render(screen);
+      }
+      if (wid){
+        const here = baseWidgets(cur);
+        if (here.some(w => w.id === wid)) selectWid(wid);
+      } else {
+        markSel();
+        refreshInspector();
+      }
+    });
+    sel.addEventListener("keydown", e => e.stopPropagation());
+  }
+}
+function inspFillInstanceSelect(items, current){
+  const sec = $("inspInstSec");
+  const sel = $("iInstPos");
+  if (!sec || !sel) return;
+  inspBindNameIdOnce();
+  if (!items || !items.length){ sec.hidden = true; sel.innerHTML = ""; return; }
+  sec.hidden = false;
+  const sig = items.map(it => it.value).join("|") + "#" + (current || "");
+  if (sel.dataset.sig === sig && document.activeElement === sel) return;
+  sel.dataset.sig = sig;
+  sel.innerHTML = "";
+  if(!current){
+    const placeholder=new Option("选择实例","",true,true);
+    placeholder.disabled=true;
+    sel.add(placeholder);
+  }
+  items.forEach(it => {
+    const op = document.createElement("option");
+    op.value = it.value;
+    op.textContent = it.label;
+    if (it.screen) op.dataset.screen = it.screen;
+    if (it.wid) op.dataset.wid = it.wid;
+    if (it.dialog) op.dataset.dialog="true";
+    if (current && it.value === current) op.selected = true;
+    sel.appendChild(op);
+  });
+}
+function inspTplInstanceItems(t){return unitUsage(t);}
+function selectedUnit(){
+  const node=editorNodes(cur).find(n=>n.id===selId);
+  if(node?.structural)return null;
+  return node?.kind==="unit"?node:node?.owner;
+}
+function templateInstance(){
+  if(!tplModeActive()||instanceAddress!==cur+":"+selId)return null;
+  const unit=selectedUnit();
+  return unit?.id===selId&&unit.key===selCompTpl?unit:null;
+}
+function showInspectorXY(node){
+  const row=$("iX").closest(".xy");
+  row.style.display=node?"":"none";
+  $("iRectTitle").textContent=node?"尺寸与位置":"尺寸";
+  const address=node?cur+":"+node.id:null;
+  const pos=node&&basePosition(node);
+  for(const axis of ["x","y"]){
+    const input=$(axis==="x"?"iX":"iY");
+    input.disabled=!node;
+    if(!node)input.value="";
+    else if(inspXYSel!==address||document.activeElement!==input)
+      input.value=String(Math.round(pos[axis]*10000)/10000);
+  }
+  inspXYSel=address;
+}
+function updateTemplateMenu(){
+  const picker=$("iTemplateSelect"),button=$("iTemplateLink"),editing=tplModeActive();
+  const unit=selectedUnit(),key=editing?selCompTpl:unit?.key;
+  $("inspTemplateRow").hidden=!key;
+  $("inspNameRow").hidden=editing;
+  $("inspIdRow").hidden=editing;
+  $("iMeta").hidden=editing;
+  if(!key)return;
+  const choices=COMP_TPL_LIST.filter(t=>unitSamples.has(t.key))
+    .map(t=>[t.key,tplLabelName("tpl:"+t.key,t.c.name)]);
+  const sig=JSON.stringify(choices);
+  if(picker.dataset.options!==sig){
+    picker.replaceChildren(...choices.map(([value,name])=>new Option(name,value)));
+    picker.dataset.options=sig;
+  }
+  picker.value=key;
+  picker.disabled=!unit||unit.key!==key;
+  picker.title=picker.disabled?"请先在画布中选择实例":"仅切换当前实例的模板";
+  button.title=editing?"编辑模板名称和 ID":"编辑组件模板";
+  button.setAttribute("aria-label",button.title);
+  button.onclick=()=>{
+    if(editing){
+      $("inspNameRow").hidden=false;
+      $("inspIdRow").hidden=false;
+      $("iMeta").hidden=false;
+      $("iNameEdit").focus();$("iNameEdit").select();
+    }else{
+      const node=editorNodes(cur).find(n=>n.id===selId);
+      if(node)selectTemplateNode(node);
+    }
+  };
+}
+$("iTemplateSelect").onchange=ev=>{
+  const unit=selectedUnit(),key=ev.target.value,target=unitSamples.get(key);
+  if(!unit||!target||unit.key===key)return;
+  const editing=tplModeActive(),source=unit.raw,original=source.origin||source;
+  const slot=editing?partSelection.get(unit.key):editorNodes(cur).find(n=>n.id===selId)?.slot;
+  // 中途使用没有同名字段的模板时，仍可从原始实例找回内容。
+  const links={...(source.origin?matchedControls(original,target):{}),...matchedControls(source,target)};
+  const selected=effectiveUnit(source).controls.find(c=>c.id===slot);
+  const [oldKey,oldSlot]=selected?.contentRef||[unit.key,slot];
+  const match=Object.keys(links).find(id=>links[id][0]===oldKey&&links[id][1]===oldSlot);
+  const address=cur+":"+unit.id;
+  if(key===original.key&&address!=="C:c-r1")assignments.delete(address);
+  else assignments.set(address,{key,links});
+  try{localStorage.setItem(ASSIGN_KEY,JSON.stringify(Object.fromEntries(assignments)));}
+  catch(e){toast("本地存储不足，模板切换仅本次有效。");}
+  if(editing){
+    selCompTpl=key;
+    instanceAddress=address;
+    if(match||slot===null)partSelection.set(key,match??null);
+  }
+  selId=unit.id;
+  rebuildTune();
+  if(!editing&&match&&editorNodes(cur).some(n=>n.id===unit.id+"/"+match)){
+    selId=unit.id+"/"+match;
+    refreshTunePanel();
+  }
+  markTplSelection();
+  if(editing)document.querySelector("#tplCompList .tpl-card.on")?.scrollIntoView({block:"nearest"});
+  if(leftCat==="screens")setLeftCat("screens");
+};
+function refreshInspector(){
+  const p = $("insp");
+  if (!p) return;
+  inspBindNameIdOnce();
+  const tuning = document.body.classList.contains("tuning");
+  const raw = selId ? editorNodes(cur).find(w => w.id === selId) : null;
+  const open = !!(tuning && raw);
+  p.classList.toggle("open", open);
+  p.setAttribute("aria-hidden", open ? "false" : "true");
+  if (!open){ const sec=$("inspInstSec"); if (sec) sec.hidden = true; return; }
+  const w = resolve(raw);
+  const lkey = inspLabelKeyForWidget(raw.id);
+  inspFillNameId(lkey, raw.name, raw.id);
+  $("iMeta").textContent = (nodeKind[w.kind] || w.kind) + " · "+uiNodeRole(raw);
+  showNodePath(raw);
+  updateTemplateMenu();
+  const fmt = n => (Math.round(n * 10) / 10) + "";
+  $("iW").textContent = fmt(w.w);
+  $("iH").textContent = fmt(w.h);
+  showInspectorXY(raw);
+  $("iPos").textContent = "画布像素" + (TUNE[raw.tuneId||raw.id] ? " · 含已保存的调整" : "");
+  $("iAnim").textContent = tplOv(w.key)?.anim || (w.key==="dock"?"底栏选中上移":"无");
+  {
+    const tkey = raw.kind==="unit" ? raw.key : null;
+    const t = tkey ? COMP_TPL_BY_KEY[tkey] : null;
+    let items = t ? inspTplInstanceItems(t) : [{value: cur + ":" + raw.id, label: SCREENS[cur].name + " · " + tplLabelId(lkey, raw.id), screen: cur, wid: raw.id}];
+    if (!items.length) items = [{value: cur + ":" + raw.id, label: SCREENS[cur].name + " · " + tplLabelId(lkey, raw.id), screen: cur, wid: raw.id}];
+    inspFillInstanceSelect(items, cur + ":" + raw.id);
+  }
+}
+/* ==================== 左侧 UI 节点树（图1 / 资源管理器形态） ==================== */
+const TREE_EXPANDED = Object.create(null);
+Object.keys(SCREENS).forEach(id => { TREE_EXPANDED["screen:"+id] = (id === "A"); });
+let treeFilter = "";
+const DOCK_SLOT_NAMES = ["养剑","主","金丹","符箓","法相"];
+function markScreenButtons(){ /* 界面切换已并入树 */ }
+function isExpanded(key){ return !!TREE_EXPANDED[key]; }
+function setExpanded(key, on){ TREE_EXPANDED[key] = !!on; }
+function toggleExpanded(key){ TREE_EXPANDED[key] = !TREE_EXPANDED[key]; }
+function buildScreenHierarchy(screenId){
+  const roots=[],byId=new Map();
+  for(const w of editorNodes(screenId)){
+    const node={w,children:[]};
+    byId.set(w.id,node);
+    const parent=byId.get(w.parent);
+    (parent?parent.children:roots).push(node);
+  }
+  return roots;
+}
+function revealAncestors(node){
+  for(let p=node?.owner;p;p=p.owner)setExpanded("w:"+p.id,true);
+}
+function nodeMatchesFilter(label){
+  const q = (treeFilter || "").trim().toLowerCase();
+  if (!q) return true;
+  return String(label||"").toLowerCase().includes(q);
+}
+function filterKeep(node){
+  const w=node.w;
+  const label=[w.path,w.name,tplLabelName("w:"+w.id,""),w.id,w.text,w.field].join(" ");
+  const children=node.children.map(filterKeep).filter(Boolean);
+  return nodeMatchesFilter(label)||children.length?{w,children}:null;
+}
+const editorPaths={
+  screen:"M2 3H14V12H2ZM6 14H10M8 12V14",group:"M1.5 4H6L7.5 5.5H14.5V13H1.5Z",
+  unit:"M8 1 14 4.5V11.5L8 15 2 11.5V4.5ZM2 4.5 8 8 14 4.5M8 8V15",
+  plate:"M4 2H12Q14 2 14 4V12Q14 14 12 14H4Q2 14 2 12V4Q2 2 4 2Z",
+  symbol:"M2 2H14V14H2ZM2 12 6 8 9 11 12 8 14 10M10 5H11",
+  label:"M3 5V3H13V5M8 3V13M6 13H10"
+};
+function editorIcon(icon,color){
+  if(glyphs[icon])return glyphSvg(icon,color);
+  return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="'+(editorPaths[icon]||editorPaths.symbol)+'"/></svg>';
+}
+function mkTreeRow(opts){
+  const { depth, expandable, expanded, icon, label, selected, onClick, onToggle, extraClass } = opts;
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "tn" + (selected ? " on" : "") + (extraClass ? " "+extraClass : "");
+  row.setAttribute("role", "treeitem");
+  row.setAttribute("aria-selected", selected ? "true" : "false");
+  if (expandable) row.setAttribute("aria-expanded", expanded ? "true" : "false");
+  const pad = document.createElement("span");
+  pad.className = "pad";
+  pad.style.width = (depth * 10 + 3) + "px";
+  const chev = document.createElement("span");
+  chev.className = "chev" + (expandable ? "" : " leaf");
+  chev.textContent = expandable ? (expanded ? "▾" : "▸") : "·";
+  if (expandable){
+    chev.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); onToggle && onToggle(); };
+  }
+  const ico = document.createElement("span");
+  ico.className = "ico";
+  ico.innerHTML=editorIcon(icon,"#A7D6E6");
+  const lab = document.createElement("span");
+  lab.className = "lab";
+  lab.textContent = label;
+  row.appendChild(pad); row.appendChild(chev); row.appendChild(ico); row.appendChild(lab);
+  if(opts.alias){
+    const alias=document.createElement("span");alias.className="alias";
+    alias.textContent=opts.alias;row.append(alias);
+  }
+  if(opts.path){row.dataset.uiPath=opts.path;row.title=opts.alias+"\n"+opts.path;}
+  row.onclick = (ev) => { ev.preventDefault(); onClick && onClick(ev); };
+  row.dataset.depth = String(opts.depth || 0);
+  if (opts.nodeKey) row.dataset.node = opts.nodeKey;
+  return row;
+}
+function appendWidgetBranch(box, node, depth){
+  const hasKids = !!(node.children && node.children.length);
+  const key = "w:"+node.w.id;
+  if (hasKids && TREE_EXPANDED[key] == null) TREE_EXPANDED[key] = !!node.w.structural;
+  const expanded = hasKids && (!!treeFilter.trim()||isExpanded(key));
+  const icon=node.w.structural?(node.w.kind==="form"?"screen":"group"):glyphs[node.w.asset]?node.w.asset:node.w.kind;
+  const label=node.w.uiName;
+  box.appendChild(mkTreeRow({
+    depth, expandable: hasKids, expanded, icon,
+    label,alias:tplLabelName(key,node.w.name),path:node.w.path,
+    extraClass:node.w.structural?"structural":node.w.kind==="unit"?"component":"",
+    selected: selId === node.w.id,
+    nodeKey: "w:" + node.w.id,
+    onToggle: () => { toggleExpanded(key); renderUiTree(); },
+    onClick: () => {
+      selectWid(node.w.id);
+    }
+  }));
+  if (expanded) node.children.forEach(ch => appendWidgetBranch(box, ch, depth+1));
+}
+function renderUiTree(){
+  const box = $("tTree");
+  const screens = $("tScreensCol");
+  if (!box) return;
+  box.innerHTML = "";
+  if (screens) screens.innerHTML = "";
+  const q = (treeFilter || "").trim();
+  Object.keys(SCREENS).forEach(id => {
+    let roots=buildScreenHierarchy(id);
+    if(q)roots=roots.map(filterKeep).filter(Boolean);
+    const screenHit = !q || nodeMatchesFilter(SCREENS[id].name) || nodeMatchesFilter(UI_FORMS[id]) || nodeMatchesFilter(id);
+    if (screens && (screenHit || roots.length)){
+      screens.appendChild(mkTreeRow({
+        depth: 0, expandable: false, expanded: false,
+        icon: "screen", label: SCREENS[id].name,
+        selected: id === cur,
+        nodeKey: "screen:" + id,
+        extraClass: id === cur ? "cur-screen" : "",
+        onClick: () => {
+          if (id !== cur){
+            render(id);
+            if (document.body.classList.contains("tuning")){
+              if (!selId || !baseWidgets(cur).some(w => w.id === selId)){
+                selId = baseWidgets(cur).find(w=>!w.structural)?.id||null;
+              }
+              refreshTunePanel();
+              markSel();
+            } else {
+              renderUiTree();
+            }
+          } else {
+            renderUiTree();
+          }
+        }
+      }));
+    }
+    if (id !== cur) return;
+    roots.forEach(n => appendWidgetBranch(box, n, 0));
+  });
+  const on = box.querySelector(".tn.on");
+  if (on && on.scrollIntoView) on.scrollIntoView({block:"nearest"});
+  tplApplyLeftOrder();
+  tplBindLeftReorder();
+}
+function buildScreenSwitch(){
+  const inp = $("tFilter");
+  if (inp && !inp.dataset.bound){
+    inp.dataset.bound = "1";
+    inp.addEventListener("input", () => {
+      treeFilter = inp.value || "";
+      renderUiTree();
+    });
+  }
+  renderUiTree();
+}
+const _renderForScreens = render;
+render = function(id){
+  _renderForScreens(id);
+  if (id) setExpanded("screen:"+id, true);
+  if (document.body.classList.contains("tuning")){
+    // refreshTunePanel 会重画树；非调整时也刷新树高亮
+  }
+  renderUiTree();
+};
+
+/* ==================== 右侧 X / Y 数字调整 ==================== */
+function bindInspectorXY(id, key){
+  const inp = $(id);
+  if (!inp) return;
+  const apply = () => {
+    if (!selId || !document.body.classList.contains("tuning")) return;
+    if (tplModeActive()&&!templateInstance())return;
+    const n = parseFloat(inp.value);
+    if (!Number.isFinite(n)) return;
+    patchWidget(selId, key, n);
+    const left = document.querySelector('#tForm [data-k="' + key + '"]');
+    if (left) left.value = n;
+  };
+  inp.addEventListener("input", apply);
+  inp.addEventListener("change", apply);
+}
+bindInspectorXY("iX", "x");
+bindInspectorXY("iY", "y");
+
+/* ==================== 左侧「模板」大分类：界面模板 + 组件 ==================== */
+let leftCat = "nodes";
+let tplSub = "screens"; // 记住模板下上次选的子层：界面 / 组件
+const SCREEN_TPLS = [
+  {key:"A", name:"主界面", ids:["A"]},
+  {key:"B", name:"锻造 · 养剑", ids:["B"]},
+  {key:"C", name:"金丹", ids:["C","D","L"], vars:{"C":"本命","D":"相性","L":"灵石不足"}},
+  {key:"E", name:"法相", ids:["E","K"], vars:{"E":"已收服","K":"空态"}},
+  {key:"F", name:"符箓", ids:["F"]},
+  {key:"H", name:"渡劫结算", ids:["H","I"], vars:{"H":"成功","I":"失败"}},
+  {key:"J", name:"离线归来", ids:["J"]},
+  {key:"M", name:"雷劫战斗", ids:["M"]},
+  {key:"confirm-quit", name:"确认弹窗 · 退出渡劫", ids:["M"], previewKind:"confirm", openConfirm:true}
+];
+// 组件：screen = 预览取自哪个界面；box = 画布上的截取范围 [x,y,w,h]；ids = 可对应的控件 id（按优先级）；screens = 这些控件可能出现的界面
+const DOCK_SCREENS = ["A","B","C","D","E","F","K","L"];
+const COMP_GROUPS = [
+  {name:"图标按钮", cols:2, items:[
+    {name:"关闭按钮", tag:"btn-close", screen:"B", box:[948.75,35.625,86.25,86.25], size:"63.75×63.75", screens:["B","C","D","E","F","K","L","M"]}
+  ]},
+  {name:"功能按钮", cols:2, items:[
+    {name:"主按钮 · 渡劫", tag:"a-trib", screen:"A", box:[277.5,1528.125,515.625,144.375], size:"478.125×114.375", ids:["a-trib"], screens:["A"]},
+    {name:"卡片升级按钮", tag:"b-c1b", screen:"B", box:[828.75,851.25,206.25,180], size:"176.25×150", ids:["b-c1b","b-c2b","b-c3b"], screens:["B"]},
+    {name:"长按钮 · 买点", tag:"d-buy", screen:"D", box:[33.75,1468.125,1012.5,138.75], size:"928.125×60", ids:["d-buy"], screens:["D"]},
+    {name:"并排主按钮 · 升级（选祝福）", tag:"e-up", screen:"E", box:[41.25,1347.1875,498.75,145.3125], size:"476.25×122.8125", ids:["e-up"], screens:["E"]},
+    {name:"并排主按钮 · 洗练", tag:"e-re", screen:"E", box:[538.125,1347.1875,500.625,145.3125], size:"478.125×122.8125", ids:["e-re"], screens:["E"]},
+    {name:"主按钮 · 收下", tag:"h-a", screen:"H", box:[146.25,1224.375,391.875,129.375], size:"365.625×103.125", ids:["h-a"], screens:["H"]},
+    {name:"次要按钮 · 看法相", tag:"h-b", screen:"H", box:[530.625,1224.375,391.875,129.375], size:"365.625×103.125", ids:["h-b"], screens:["H"]},
+    {name:"主按钮 · 再试一次", tag:"i-a", screen:"I", box:[155.625,1102.5,382.5,138.75], size:"356.25×112.5", ids:["i-a"], screens:["I"]},
+    {name:"主按钮 · 回主界面", tag:"i-b", screen:"I", box:[530.625,1102.5,382.5,138.75], size:"356.25×112.5", ids:["i-b"], screens:["I"]},
+    {name:"通栏主按钮 · 收下", tag:"j-ok", screen:"J", box:[97.5,1192.5,873.75,105], size:"843.75×75", ids:["j-ok"], screens:["J"]}
+  ]},
+  {name:"底栏", cols:3, items:[
+    {name:"底栏格", tag:"dock", screen:"A", box:[0,1683.75,1080,211.875], size:"1080×211.875", span:true, ids:["dock-1-plate"], screens:DOCK_SCREENS},
+    {name:"底栏格 · 普通", tag:"dock-plate", screen:"A", box:[11.25,1689.375,181.875,191.25], size:"144.375×142.5", ids:["dock-0-plate","dock-2-plate","dock-3-plate","dock-4-plate","dock-1-plate"], screens:DOCK_SCREENS},
+    {name:"底栏格 · 选中", tag:"dock-plate.cur", screen:"A", box:[228.75,1689.375,183.75,191.25], size:"144.375×142.5", ids:["dock-1-plate"], screens:["A"]}
+  ]},
+  {name:"货币栏", cols:2, items:[
+    {name:"灵石胶囊", tag:"money-stone", screen:"A", box:[25.3125,30,230.625,116.25], size:"196.875×90", ids:["A-stone","B-stone","C-stone","E-stone","K-stone","L-stone"], screens:["A","B","C","E","K","L"]},
+    {name:"元宝胶囊", tag:"money-yuanbao", screen:"A", box:[252.1875,30,230.625,116.25], size:"196.875×90", ids:["A-yb","B-yb","C-yb","E-yb","K-yb","L-yb"], screens:["A","B","C","E","K","L"]}
+  ]},
+  {name:"页签", cols:2, items:[
+    {name:"页签 · 升级 / 洗练", tag:"b-tab1", screen:"B", box:[356.25,746.25,356.25,75], size:"140.625×48.75", ids:["b-tab1","b-tab2"], screens:["B"]},
+    {name:"页签 · 本命选中", tag:"c-tab", screen:"C", box:[309.375,890.625,450,78.75], size:"431.25×52.5", ids:["c-tab"], screens:["C"]},
+    {name:"页签 · 相性选中", tag:"d-tab", screen:"D", box:[309.375,225,450,86.25], size:"431.25×65.625", ids:["d-tab"], screens:["D"]}
+  ]},
+  {name:"标题", cols:2, items:[
+    {name:"标题牌 · 养剑", tag:"b-title", screen:"B", box:[343.125,122.8125,476.25,105.9375], size:"450×93.75", ids:["b-title"], screens:["B"]},
+    {name:"界面标题 · 金丹", tag:"c-title", screen:"C", box:[474.375,33.75,322.5,78.75], size:"300×63.75", ids:["c-title","d-title"], screens:["C","D"]},
+    {name:"界面标题 · 符箓", tag:"f-title", screen:"F", box:[429.375,26.25,285,82.5], size:"262.5×67.5", ids:["f-title"], screens:["F"]},
+    {name:"劫名标题", tag:"m-name", screen:"M", box:[251.25,15,547.5,82.5], size:"525×60", ids:["m-name"], screens:["M"]}
+  ]},
+  {name:"卡片与信息框", cols:2, items:[
+    {name:"卡片与信息框", tag:"info-card", screen:"C", box:[50,1003,980,128], size:"980×128", ids:["c-r1"], screens:["C"]},
+    {name:"升级卡", tag:"b-card", screen:"B", box:[37.5,842.8125,1005,194.0625], size:"931.875×172.5", ids:["b-c1t","b-c2t","b-c3t"], screens:["B"]},
+    {name:"武器预览框", tag:"b-prev", screen:"B", box:[60,298.125,960,308.4375], size:"930×296.25", ids:["b-prev"], screens:["B"]},
+    {name:"属性统计项", tag:"b-s1", screen:"B", box:[206.25,609.375,253.125,118.125], size:"262.5×103.125", ids:["b-s1","b-s2","b-s3"], screens:["B"]},
+    {name:"等级列表行", tag:"c-r1", screen:"C", box:[33.75,991.875,1012.5,140.625], size:"943.125×120.9375", ids:["c-r1","c-r2","c-r3"], screens:["C"]},
+    {name:"可分配点数条", tag:"d-pts", screen:"D", box:[33.75,360,1012.5,82.5], size:"990×60", ids:["d-pts"], screens:["D"]},
+    {name:"相性列表行", tag:"d-0", screen:"D", box:[33.75,504.375,1012.5,148.125], size:"930×118.125", ids:["d-0","d-1","d-2","d-3","d-4"], screens:["D"]},
+    {name:"法相格 · 已收服", tag:"xiang-card", screen:"E", box:[43.125,301.875,198.75,240], size:"170.625×196.875", screens:["E"]},
+    {name:"法相格 · 未收服", tag:"xiang-card.locked", screen:"E", box:[241.875,301.875,198.75,240], size:"170.625×196.875", screens:["E","K"]},
+    {name:"当前法相信息条", tag:"e-now", screen:"E", box:[41.25,1196.25,997.5,106.875], size:"975×84.375", ids:["e-now"], screens:["E"]},
+    {name:"收益卡", tag:"j-xw", screen:"J", box:[97.5,781.875,423.75,161.25], size:"393.75×131.25", ids:["j-xw","j-st"], screens:["J"]},
+    {name:"占位面板 · 符箓建设中", tag:"f-main", screen:"F", box:[45,474.375,990,605.625], size:"931.875×556.875", ids:["f-main"], screens:["F"]}
+  ]},
+  {name:"提示条", cols:2, items:[
+    {name:"提示条 · Toast", tag:"toast", kind:"toast", screen:"A", box:[165,1537.5,750,121.875], size:"宽自适应×约60", screens:["A","B","C","D","E","F","H","I","J","K","L","M"]}
+  ]},
+  {name:"进度条", cols:2, items:[
+    {name:"修为条", tag:"a-bar", screen:"A", box:[93.75,1350,952.5,140.625], size:"918.75×61.875", ids:["a-bar"], screens:["A"]},
+    {name:"剑意格", tag:"intent-slots", screen:"M", box:[356.25,1153.125,468.75,150], size:"60×24.375 ×5", screens:["M"]}
+  ]}
+];
+function buildTplStage(id){return previewStage(id);}
+function fillTplPreview(pv, screenId, box, kind){
+  pv.innerHTML = "";
+  pv.dataset.box = box.join(",");
+  pv.dataset.kind = kind || "";
+  const st = buildTplStage(screenId);
+  if (pv.dataset.kind === "confirm"){
+    const m = document.createElement("div");
+    m.className = "mask show";
+    m.style.cssText = "display:flex;animation:none;pointer-events:none";
+    drawUnits(m,"M",quitPlan(),true,"Q");
+    st.appendChild(m);
+  } else if (pv.dataset.kind === "toast"){
+    const t = document.createElement("div");
+    t.className = "toast show";
+    t.style.cssText = "transition:none;opacity:1;transform:translateX(-50%) translateY(0)";
+    t.textContent = "开始打坐 · 修为 +6/分（20 倍速演示）";
+    st.appendChild(t);
+  }
+  pv.appendChild(st);
+  layoutTplPreview(pv);
+}
+const TPL_COMP_PAD = 20; // 组件预览区内边距（CSS 像素）
+const TPL_COMP_TOP_SCALE = 0.75; // 顶部选中组件图片 = 原来左侧组件显示大小的 75%（25% 的 3 倍）
+// 组件预览缩放 = 右侧游戏画面的显示比例（与 fit() 同一公式）；读不到时按公式现算
+function tplStageScale(){
+  const st = $("stage");
+  const w = st ? st.getBoundingClientRect().width : 0;
+  if (w > 0) return w / 1080;
+  return Math.min((innerWidth - 32) / 1080, (innerHeight - 96) / 1920);
+}
+function layoutTplPreview(pv){
+  const st = pv.firstElementChild;
+  if (!st) return;
+  const b = pv.dataset.box.split(",").map(Number);
+  const W = pv.clientWidth;
+  if (!W) return;
+  const isComp = !!pv.closest("#tplComps");
+  if (isComp){
+    // 组件：按右侧游戏画面相同的显示比例缩放（当前 fit() 的 s），所有组件同一个比例，保持彼此真实大小关系；
+    // 预览区 = 缩放后的截取框 + 四周内边距；卡片随预览变宽，比面板宽时在列表内横向滚动
+    const topPv = !!pv.closest("#tplCompTop");
+    const s = tplStageScale() * (topPv ? TPL_COMP_TOP_SCALE : 1);
+    const pad = topPv ? TPL_COMP_PAD * TPL_COMP_TOP_SCALE : TPL_COMP_PAD;
+    pv.style.width = (b[2] * s + pad * 2) + "px";
+    pv.style.height = (b[3] * s + pad * 2) + "px";
+    st.style.transform = "translate(" + (pad - b[0] * s) + "px," + (pad - b[1] * s) + "px) scale(" + s + ")";
+    pv.dataset.scale = String(s);
+    // 只显示截取框本身，四周内边距不露出相邻控件的边
+    st.style.clipPath = "inset(" + b[1] + "px " + (1080 - b[0] - b[2]) + "px " + (1920 - b[1] - b[3]) + "px " + b[0] + "px)";
+    return;
+  }
+  const s = W / b[2];
+  pv.style.height = Math.round(b[3] * s) + "px";
+  st.style.transform = "translate(" + (-b[0] * s) + "px," + (-b[1] * s) + "px) scale(" + s + ")";
+}
+function layoutTplPreviews(){
+  document.querySelectorAll("#tTemplates .tpl-pv").forEach(layoutTplPreview);
+}
+function mkTplCard(opts){
+  const card = document.createElement("div");
+  card.className = "tpl-card";
+  card.setAttribute("role", "button");
+  card.tabIndex = 0;
+  const pv = document.createElement("div");
+  pv.className = "tpl-pv";
+  card.appendChild(pv);
+  if(opts.component)pv.dataset.box=opts.box.join(",");
+  else fillTplPreview(pv, opts.screen, opts.box, opts.kind);
+  const nm = document.createElement("div");
+  nm.className = "tpl-nm";
+  nm.textContent = opts.name;
+  const idl = document.createElement("div");
+  idl.className = "tpl-id";
+  idl.textContent = opts.meta;
+  card.appendChild(nm); card.appendChild(idl);
+  if (opts.variants) card.appendChild(opts.variants);
+  card.addEventListener("click", ev => { if (ev.target.closest(".tpl-var")) return; opts.onClick && opts.onClick(); });
+  card.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); opts.onClick && opts.onClick(); } });
+  return card;
+}
+// 与左列点界面相同的切换逻辑
+function tplOpenScreen(id, opts){
+  if (!SCREENS[id]) return;
+  const keepDlg = opts && opts.keepDlg;
+  if (!keepDlg){
+    const m = $("mask");
+    if (m) m.classList.remove("show");
+  }
+  if (id !== cur){
+    render(id);
+    if (document.body.classList.contains("tuning")){
+      if (!selId || !baseWidgets(cur).some(w => w.id === selId)){
+        selId = baseWidgets(cur).find(w=>!w.structural)?.id||null;
+      }
+      refreshTunePanel();
+      markSel();
+    } else {
+      renderUiTree();
+    }
+  } else {
+    renderUiTree();
+  }
+  markTplSelection();
+}
+function tplOpenScreenTpl(t){
+  const id = t.ids.includes(cur) ? cur : t.ids[0];
+  if (t.openConfirm){
+    tplOpenScreen(id, {keepDlg:true});
+    confirmQuit();
+    markTplSelection();
+    return;
+  }
+  tplOpenScreen(id);
+}
+function markTplSelection(){
+  try { setTimeout(tplSyncScreenUsage, 0); } catch (e) {}
+  document.querySelectorAll("#tplScreens .tpl-card").forEach(card => {
+    const ids = (card.dataset.ids || "").split(",");
+    const maskOn = !!( $("mask") && $("mask").classList.contains("show") );
+    let on = ids.includes(cur);
+    if (card.dataset.openConfirm) on = ids.includes(cur) && maskOn;
+    else if (ids.includes(cur) && maskOn && document.querySelector("#tplScreens .tpl-card[data-open-confirm]")){
+      // 普通界面卡：确认弹窗打开时不强行亮雷劫战斗
+      if (ids.length === 1 && ids[0] === "M") on = false;
+    }
+    card.classList.toggle("on", on);
+    card.querySelectorAll(".tpl-var button").forEach(b => b.classList.toggle("on", b.dataset.screen === cur));
+  });
+  document.querySelectorAll("#tplComps .tpl-card").forEach(card => {
+    const ids = (card.dataset.wids || "").split(",").filter(Boolean);
+    card.classList.toggle("on", !!selId && ids.includes(selId));
+    // 合并卡片：选中的控件只属于其中一个样式时，预览切到那个样式
+    if (card._compStyles && selId){
+      const hit = card._compStyles.map((c, i) => (c.ids || []).includes(selId) ? i : -1).filter(i => i >= 0);
+      if (hit.length === 1) card._compShow(hit[0]);
+    }
+  });
+}
+// 只合并明确指定的同尺寸变体。
+const COMP_SAME_SIZE_TOL = 2;
+const COMP_MERGE_INFO = {
+  "e-up|e-re": {name:"并排主按钮", size:"约478.125×122.8125", labels:["升级（选祝福）","洗练"]},
+  "h-a|h-b": {name:"按钮 · 收下 / 看法相", labels:["收下（主按钮）","看法相（次要按钮）"]},
+  "i-a|i-b": {name:"主按钮 · 再试一次 / 回主界面", labels:["再试一次","回主界面"]},
+  "dock-plate|dock-plate.cur": {name:"底栏格", labels:["普通","选中"]},
+  "money-stone|money-yuanbao": {name:"货币胶囊", labels:["灵石","元宝"]},
+  "xiang-card|xiang-card.locked": {name:"法相格", labels:["已收服","未收服"]}
+};
+function compSizeWH(size){
+  const m = /^([\d.]+)×([\d.]+)$/.exec(String(size || ""));
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+// 组件预览裁到自身尺寸：box 往往比组件大一圈，会露出黑底游戏画面
+function tplCompContentBox(c){
+  const b = (c.box || [0,0,0,0]).slice();
+  // 页签 · 升级 / 洗练 的 size 是单个页签，box 才包住两个页签；按 size 居中裁会只剩中间残字
+  if (c && c.tag === "b-tab1") return b;
+  // 底栏 · 整条改成其中一个独立的底栏格
+  if (c && c.tag === "dock") return [30, 1713.75, 144.375, 142.5];
+  const sz = compSizeWH(c.size);
+  if (!sz) return b;
+  const dx = b[2] - sz[0], dy = b[3] - sz[1];
+  if (dx < -0.5 || dy < -0.5) return b;
+  return [b[0] + dx / 2, b[1] + dy / 2, sz[0], sz[1]];
+}
+function compSameSize(a, b){
+  const A = compSizeWH(a.size), B = compSizeWH(b.size);
+  if (!A || !B) return false;
+  return A[1] === B[1] && Math.abs(A[0] - B[0]) <= COMP_SAME_SIZE_TOL;
+}
+function compSuffix(name){
+  const i = name.indexOf(" · ");
+  return i >= 0 ? name.slice(i + 3) : name;
+}
+// 返回卡片列表：单张为原组件；多张为 {merge:[...], name, size, labels}
+function mergeCompItems(items){
+  const groups = [];
+  items.forEach(c => {
+    const g = groups.find(g => COMP_MERGE_INFO[[g[0].tag,c.tag].join("|")] && g.every(o => compSameSize(o, c)));
+    if (g) g.push(c); else groups.push([c]);
+  });
+  return groups.map(g => {
+    if (g.length === 1) return g[0];
+    const info = COMP_MERGE_INFO[g.map(c => c.tag).join("|")] || {};
+    const sizes = [...new Set(g.map(c => c.size))];
+    let name = info.name;
+    if (!name){
+      const pre = [...new Set(g.map(c => c.name.split(" · ")[0]))];
+      name = pre.length === 1 ? pre[0] + " · " + g.map(compSuffix).join(" / ") : g.map(c => c.name).join(" / ");
+    }
+    return {merge: g, name, size: info.size || sizes.join(" / "), labels: info.labels || g.map(compSuffix)};
+  });
+}
+function compAllIds(list){
+  const ids = [];
+  list.forEach(c => (c.ids || []).forEach(id => { if (!ids.includes(id)) ids.push(id); }));
+  return ids;
+}
+function buildCompCard(c){
+  const card = mkTplCard({
+    component:true, screen: c.screen, box: tplCompContentBox(c), kind: c.kind,
+    name: tplLabelName("tpl:"+(compTplKeyOf(c) || c.tag), c.name),
+    meta: tplLabelId("tpl:"+(compTplKeyOf(c) || c.tag), c.tag) + " · " + c.size,
+    onClick: () => tplPickComponent(c)
+  });
+  card.dataset.wids = (c.ids || []).join(",");
+  card.dataset.tag = c.tag;
+  card.title = c.name + " · 出处 " + (c.screens || [c.screen]).map(id => SCREENS[id].name).join("、");
+  if (c.span) card.style.gridColumn = "1 / -1";
+  return card;
+}
+function mergedCompSavedName(list, fallback){
+  const keys = list.map(c => "tpl:" + (compTplKeyOf(c) || c.tag));
+  if (typeof selCompTpl === "string" && selCompTpl){
+    const i = list.findIndex(c => (compTplKeyOf(c) || c.tag) === selCompTpl);
+    if (i >= 0){
+      const o = tplLabelOf(keys[i]);
+      if (o && o.name != null && String(o.name).length) return String(o.name);
+    }
+  }
+  for (const k of keys){
+    const o = tplLabelOf(k);
+    if (o && o.name != null && String(o.name).length) return String(o.name);
+  }
+  return fallback;
+}
+function buildMergedCompCard(m){
+  const list = m.merge;
+  let idx = 0;
+  const variants = document.createElement("div");
+  variants.className = "tpl-var";
+  const card = mkTplCard({
+    component:true, screen: list[0].screen, box: tplCompContentBox(list[0]), kind: list[0].kind,
+    name: mergedCompSavedName(list, m.name),
+    meta: list.map(c => c.tag).join(" / ") + " · " + m.size,
+    variants,
+    onClick: () => tplPickComponent(list[idx])
+  });
+  const show = i => {
+    idx = i;
+    const c = list[i];
+    if(card.dataset.tag!==c.tag)isolatedPreview(card.querySelector(".tpl-pv"),COMP_TPL_BY_ITEM.get(c));
+    card.dataset.tag = c.tag;
+    variants.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i));
+  };
+  list.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.comp = c.tag;
+    b.textContent = m.labels[i];
+    b.title = c.name + " · " + c.size;
+    if (i === 0) b.classList.add("on");
+    b.onclick = ev => { ev.stopPropagation(); show(i); tplPickComponent(c); };
+    variants.appendChild(b);
+  });
+  card.dataset.wids = compAllIds(list).join(",");
+  card.dataset.tag = list[0].tag;
+  card.dataset.merged = list.map(c => c.tag).join(",");
+  card._compStyles = list;
+  card._compShow = show;
+  card.title = m.name + " · 合并 " + list.length + " 个同尺寸组件：" + list.map(c => c.name).join("、");
+  if (list.some(c => c.span)) card.style.gridColumn = "1 / -1";
+  return card;
+}
+
+var TPL_LEFT_ORDER_KEY = "ui_proto_v21_left_order";
+function tplLeftOrderLoad(){
+  try { return JSON.parse(localStorage.getItem(TPL_LEFT_ORDER_KEY) || "{}") || {}; } catch (e) { return {}; }
+}
+function tplLeftOrderSave(all){
+  try { localStorage.setItem(TPL_LEFT_ORDER_KEY, JSON.stringify(all)); } catch (e) {}
+}
+function tplLeftItemKey(el){
+  if (el.dataset.node) return el.dataset.node;
+  if (el.dataset.tpl) return "tpl:" + el.dataset.tpl;
+  if (el.dataset.merged) return "comp:" + el.dataset.merged;
+  if (el.dataset.tag) return "comp:" + el.dataset.tag;
+  return "";
+}
+function tplReorderChildren(parent, keys, selector){
+  if (!parent || !keys || !keys.length) return;
+  const items = [...parent.children].filter(el => el.matches(selector));
+  const by = new Map();
+  items.forEach(el => { const k = tplLeftItemKey(el); if (k) by.set(k, el); });
+  const ordered = [];
+  keys.forEach(k => { if (by.has(k)){ ordered.push(by.get(k)); by.delete(k); } });
+  items.forEach(el => { const k = tplLeftItemKey(el); if (k && by.has(k)){ ordered.push(el); by.delete(k); } });
+  if (!ordered.length) return;
+  const anchor = items[items.length - 1].nextSibling;
+  ordered.forEach(el => parent.insertBefore(el, anchor));
+}
+var tplLeftReorderBound = false;
+function tplTreeRows(parent){
+  return [...parent.children].filter(el => el.classList && el.classList.contains("tn"));
+}
+function tplTreeBlock(row){
+  const rows = [row];
+  const depth = Number(row.dataset.depth || 0);
+  let n = row.nextElementSibling;
+  while (n && n.classList.contains("tn") && Number(n.dataset.depth || 0) > depth){
+    rows.push(n);
+    n = n.nextElementSibling;
+  }
+  return rows;
+}
+function tplTreeParentKey(row){
+  const depth = Number(row.dataset.depth || 0);
+  let n = row.previousElementSibling;
+  while (n){
+    if (n.classList && n.classList.contains("tn") && Number(n.dataset.depth || 0) < depth) return n.dataset.node || "root";
+    n = n.previousElementSibling;
+  }
+  return "root";
+}
+function tplTreeSiblingHeads(parent, depth, parentKey){
+  return tplTreeRows(parent).filter(r => Number(r.dataset.depth || 0) === depth && tplTreeParentKey(r) === parentKey);
+}
+function tplMoveTreeBlock(block, ref, before){
+  const parent = block[0].parentElement;
+  const anchor = before ? ref : (tplTreeBlock(ref).slice(-1)[0].nextSibling);
+  block.forEach(el => parent.insertBefore(el, anchor));
+}
+function tplApplyTreeOrder(){
+  const all = tplLeftOrderLoad();
+  ["tScreensCol", "tTree"].forEach(id => {
+    const parent = document.getElementById(id);
+    if (!parent) return;
+    const groups = {};
+    tplTreeRows(parent).forEach(r => {
+      const depth = Number(r.dataset.depth || 0);
+      const pk = tplTreeParentKey(r);
+      const key = id + ":" + pk + ":" + depth;
+      (groups[key] ||= []).push(r);
+    });
+    Object.keys(groups).forEach(key => {
+      const order = all[key];
+      if (!order || !order.length) return;
+      const heads = groups[key];
+      const by = new Map(heads.map(r => [r.dataset.node, r]));
+      const ordered = [];
+      order.forEach(k => { if (by.has(k)){ ordered.push(by.get(k)); by.delete(k); } });
+      heads.forEach(r => { if (by.has(r.dataset.node)){ ordered.push(r); by.delete(r.dataset.node); } });
+      if (ordered.length < 2) return;
+      const blocks = ordered.map(tplTreeBlock);
+      const last = tplTreeBlock(heads[heads.length - 1]).slice(-1)[0];
+      const anchor = last.nextSibling;
+      blocks.forEach(block => block.forEach(el => parent.insertBefore(el, anchor)));
+    });
+  });
+}
+function tplCompCardsFlat(){
+  const list = document.getElementById("tplCompList");
+  return list ? [...list.querySelectorAll(".tpl-card")] : [];
+}
+function tplApplyCompFlatOrder(keys){
+  const cards = tplCompCardsFlat();
+  if (!cards.length || !keys || !keys.length) return;
+  const by = new Map();
+  cards.forEach(el => { const k = tplLeftItemKey(el); if (k) by.set(k, el); });
+  const ordered = [];
+  keys.forEach(k => { if (by.has(k)){ ordered.push(by.get(k)); by.delete(k); } });
+  cards.forEach(el => { const k = tplLeftItemKey(el); if (!k || by.has(k)){ ordered.push(el); if (k) by.delete(k); } });
+  const marks = cards.map(c => { const m = document.createComment("slot"); c.replaceWith(m); return m; });
+  marks.forEach((m, i) => m.replaceWith(ordered[i]));
+}
+function tplApplyLeftOrder(){
+  const all = tplLeftOrderLoad();
+  document.querySelectorAll("#tplCompList .tpl-grid").forEach((grid, i) => {
+    tplReorderChildren(grid, all["comps:" + i], ".tpl-card");
+  });
+  if (all.compsFlat) tplApplyCompFlatOrder(all.compsFlat);
+  const sg = document.querySelector("#tplScreens .tpl-grid");
+  if (sg) tplReorderChildren(sg, all.screens, ".tpl-card");
+  tplApplyTreeOrder();
+}
+function tplBindLeftReorder(){
+  if (tplLeftReorderBound) return;
+  const root = $("tune");
+  if (!root) return;
+  tplLeftReorderBound = true;
+  let timer = null, start = null, dragging = null, moved = false, suppressClick = false;
+  const clearTimer = () => { if (timer){ clearTimeout(timer); timer = null; } };
+  const itemSel = "#tplCompList .tpl-card, #tplScreens .tpl-card, #tTree .tn, #tScreensCol .tn";
+  root.addEventListener("pointerdown", ev => {
+    if (ev.button != null && ev.button !== 0) return;
+    let item = ev.target.closest(itemSel);
+    if (!item && ev.target.closest("#tplCompTop") && !ev.target.closest("#tplCompTopResize")){
+      item = document.querySelector("#tplCompList .tpl-card.on");
+    }
+    if (!item || ev.target.closest(".chev")) return;
+    start = {x: ev.clientX, y: ev.clientY, item, id: ev.pointerId};
+    moved = false;
+    dragging = null;
+    clearTimer();
+    timer = setTimeout(() => {
+      timer = null;
+      if (!start) return;
+      dragging = start.item;
+      dragging.classList.add("tpl-reordering");
+      try { dragging.setPointerCapture(start.id); } catch (e) {}
+    }, 320);
+  });
+  root.addEventListener("pointermove", ev => {
+    if (!start) return;
+    const dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+    if (!dragging){
+      if (Math.hypot(dx, dy) > 18) clearTimer();
+      return;
+    }
+    moved = true;
+    ev.preventDefault();
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    if (!el) return;
+    const over = el.closest(itemSel);
+    if (!over || over === dragging || dragging.contains(over)) return;
+    if (dragging.classList.contains("tpl-card")){
+      if (!over.classList.contains("tpl-card")) return;
+      const sameList = dragging.closest("#tplCompList") && over.closest("#tplCompList");
+      const sameScreens = dragging.closest("#tplScreens") && over.closest("#tplScreens");
+      if (!sameList && !sameScreens) return;
+      if (sameScreens && over.parentElement !== dragging.parentElement) return;
+      const rect = over.getBoundingClientRect();
+      const before = ev.clientY < rect.top + rect.height / 2 || (sameScreens && ev.clientX < rect.left + rect.width / 2 && Math.abs(ev.clientY - (rect.top + rect.height / 2)) <= rect.height / 2);
+      over.parentElement.insertBefore(dragging, before ? over : over.nextSibling);
+      return;
+    }
+    if (!over.classList.contains("tn") || over.parentElement !== dragging.parentElement) return;
+    const depth = Number(dragging.dataset.depth || 0);
+    let head = over;
+    while (head && Number(head.dataset.depth || 0) > depth){
+      let p = head.previousElementSibling;
+      while (p && Number(p.dataset.depth || 0) >= Number(head.dataset.depth || 0)) p = p.previousElementSibling;
+      head = p;
+    }
+    if (!head || Number(head.dataset.depth || 0) !== depth) return;
+    if (tplTreeParentKey(head) !== tplTreeParentKey(dragging)) return;
+    if (head === dragging) return;
+    const rect = head.getBoundingClientRect();
+    const before = ev.clientY < rect.top + rect.height / 2;
+    tplMoveTreeBlock(tplTreeBlock(dragging), head, before);
+  });
+  const finish = () => {
+    clearTimer();
+    if (dragging){
+      dragging.classList.remove("tpl-reordering");
+      if (moved){
+        suppressClick = true;
+        const all = tplLeftOrderLoad();
+        if (dragging.classList.contains("tpl-card") && dragging.closest("#tplCompList")){
+          all.compsFlat = tplCompCardsFlat().map(tplLeftItemKey);
+        } else if (dragging.classList.contains("tpl-card")){
+          all.screens = [...dragging.parentElement.children].filter(el => el.classList.contains("tpl-card")).map(tplLeftItemKey);
+        } else if (dragging.classList.contains("tn")){
+          const parent = dragging.parentElement;
+          const depth = Number(dragging.dataset.depth || 0);
+          const pk = tplTreeParentKey(dragging);
+          all[parent.id + ":" + pk + ":" + depth] = tplTreeSiblingHeads(parent, depth, pk).map(r => r.dataset.node);
+        }
+        tplLeftOrderSave(all);
+      }
+      dragging = null;
+    }
+    start = null;
+  };
+  root.addEventListener("pointerup", finish);
+  root.addEventListener("pointercancel", finish);
+  root.addEventListener("pointerdown", () => { suppressClick = false; }, true);
+  root.addEventListener("click", ev => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
+}
+
+function buildTemplates(){
+  const root = $("tTemplates");
+  if (!root) return;
+  root.innerHTML = "";
+  // 界面
+  const secS = document.createElement("section");
+  secS.className = "tpl-sec"; secS.id = "tplScreens";
+  secS.innerHTML = '<h3>界面<small>界面模板 · 点卡片切到对应界面</small></h3>';
+  const gridS = document.createElement("div");
+  gridS.className = "tpl-grid g3";
+  SCREEN_TPLS.forEach(t => {
+    let variants = null;
+    if (t.ids.length > 1){
+      variants = document.createElement("div");
+      variants.className = "tpl-var";
+      t.ids.forEach(id => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.screen = id;
+        b.textContent = (t.vars && t.vars[id]) || id;
+        b.title = SCREENS[id].name;
+        b.onclick = ev => { ev.stopPropagation(); tplOpenScreen(id); };
+        variants.appendChild(b);
+      });
+    }
+    const card = mkTplCard({
+      screen: t.ids[0], box: [0,0,1080,1920], kind: t.previewKind || null,
+      name: t.name,
+      meta: (t.openConfirm ? "确认弹窗 · 打开后展示退出确认" : "1080×1920"),
+      variants: null,
+      onClick: () => tplOpenScreenTpl(t)
+    });
+    card.dataset.ids = t.ids.join(",");
+    card.dataset.tpl = t.key;
+    if (t.openConfirm) card.dataset.openConfirm = "1";
+    gridS.appendChild(card);
+  });
+  secS.appendChild(gridS);
+  root.appendChild(secS);
+  // 组件
+  const secC = document.createElement("section");
+  secC.className = "tpl-sec"; secC.id = "tplComps";
+  secC.innerHTML = '<h3>组件<small>选中组件后，点击预览可编辑控件</small></h3>';
+  const compTop = document.createElement("div");
+  compTop.id = "tplCompTop";
+  compTop.innerHTML = '<div class="tpl-comp-top-empty">在下方列表中选择组件</div>';
+  secC.appendChild(compTop);
+  const compList = document.createElement("div");
+  compList.id = "tplCompList";
+  secC.appendChild(compList);
+  COMP_GROUPS.forEach(g => {
+    if (g.name !== "底栏" && g.name !== "货币栏" && g.name !== "标题" && g.name !== "页签" && g.name !== "提示条" && g.name !== "进度条"){
+      const h = document.createElement("div");
+      h.className = "tpl-grp";
+      h.textContent = g.name;
+      compList.appendChild(h);
+    }
+    const grid = document.createElement("div");
+    grid.className = "tpl-grid " + (g.cols === 3 ? "g3" : "g2");
+    const hideTags = new Set(["dock-plate","dock-plate.cur"]);
+    mergeCompItems(g.items).forEach(c => {
+      const tags = c.merge ? c.merge.map(x => x.tag) : [c.tag];
+      if (tags.some(tag => hideTags.has(tag))) return;
+      grid.appendChild(c.merge ? buildMergedCompCard(c) : buildCompCard(c));
+    });
+    compList.appendChild(grid);
+  });
+  const note = document.createElement("div");
+  note.className = "tpl-note";
+  note.textContent = "组件内的 X、Y 以组件左上角为原点。";
+  compList.appendChild(note);
+  root.appendChild(secC);
+  markTplSelection();
+  tplApplyLeftOrder();
+  tplBindLeftReorder();
+  requestAnimationFrame(layoutTplPreviews);
+}
+function setLeftCat(cat){
+  // cat: "nodes" | "tpl"（进入模板，沿用上次子层）| "screens" | "comps"（模板下的子层）
+  if (cat === "screens" || cat === "comps"){ tplSub = cat; leftCat = cat; }
+  else if (cat === "tpl"){ leftCat = tplSub; }
+  else leftCat = "nodes";
+  const isTpl = leftCat !== "nodes";
+  const tune = $("tune");
+  tune.classList.toggle("tpl-mode", isTpl);
+  tune.classList.toggle("tpl-screens", leftCat === "screens");
+  tune.classList.toggle("tpl-comps", leftCat === "comps");
+  document.querySelectorAll("#tCats button").forEach(b => b.classList.toggle("on", b.dataset.cat === (isTpl ? "tpl" : "nodes")));
+  document.querySelectorAll("#tTplSubs button").forEach(b => b.classList.toggle("on", b.dataset.sub === tplSub));
+  const tt = tune.querySelector(".tt");
+  if (tt) tt.textContent = isTpl ? "模板" : "界面节点";
+  if (isTpl){
+    if (!$("tTemplates").dataset.built){ buildTemplates(); $("tTemplates").dataset.built = "1"; }
+    else { markTplSelection(); }
+    requestAnimationFrame(layoutTplPreviews);
+  } else {
+    renderUiTree();
+  }
+}
+(function initLeftCats(){
+  document.querySelectorAll("#tCats button").forEach(b => {
+    b.addEventListener("click", () => setLeftCat(b.dataset.cat));
+  });
+  document.querySelectorAll("#tTplSubs button").forEach(b => {
+    b.addEventListener("click", () => setLeftCat(b.dataset.sub));
+  });
+  const _renderUiTreeTpl = renderUiTree;
+  renderUiTree = function(){
+    _renderUiTreeTpl();
+    if (leftCat !== "nodes") markTplSelection();
+  };
+  addEventListener("resize", () => { if (leftCat !== "nodes") layoutTplPreviews(); });
+})();
+
+/* ===== 左侧面板右边缘拖动调宽：切换分类不改变宽度 ===== */
+(function initTuneResize(){
+  const tune = $("tune"), handle = $("tResize");
+  const DEF = 460, MIN = 320;
+  let curW = DEF;
+  function maxW(){
+    // 不盖住整个画面：至少给右侧属性面板（300px + 边距）和中间画面留出空间
+    return Math.max(MIN, Math.min(1100, window.innerWidth - 340));
+  }
+  function placeHandle(){
+    const r = tune.getBoundingClientRect();
+    handle.style.left = Math.round(r.right - 4) + "px";
+  }
+  function relayout(){
+    if (typeof layoutTplPreviews === "function" && leftCat !== "nodes") layoutTplPreviews();
+  }
+  function applyW(w){
+    curW = Math.round(Math.max(MIN, Math.min(maxW(), w)));
+    tune.style.width = curW + "px";
+    placeHandle();
+    relayout();
+  }
+  applyW(DEF);
+  let startX = 0, startW = 0, dragging = false;
+  handle.addEventListener("pointerdown", ev => {
+    if (ev.button != null && ev.button !== 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    dragging = true;
+    startX = ev.clientX;
+    startW = tune.getBoundingClientRect().width;
+    document.body.classList.add("tune-resizing");
+    try { handle.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  handle.addEventListener("pointermove", ev => {
+    if (!dragging) return;
+    ev.preventDefault();
+    applyW(startW + (ev.clientX - startX));
+  });
+  function endDrag(ev){
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("tune-resizing");
+    try { handle.releasePointerCapture(ev.pointerId); } catch (e) {}
+    placeHandle();
+    relayout();
+  }
+  handle.addEventListener("pointerup", endDrag);
+  handle.addEventListener("pointercancel", endDrag);
+  handle.addEventListener("lostpointercapture", endDrag);
+  handle.addEventListener("dblclick", () => applyW(DEF));
+  if (window.ResizeObserver){
+    new ResizeObserver(() => { placeHandle(); relayout(); }).observe(tune);
+  }
+  addEventListener("resize", () => applyW(curW));
+  // 打开/关闭调整面板时重新放置把手
+  const bt = $("bTune");
+  if (bt) bt.addEventListener("click", () => requestAnimationFrame(() => { applyW(curW); }));
+})();
+
+/* ==================== 启动 ==================== */
+addEventListener("resize",fit);
+</script>
+<script>
+
+/* ==================== 组件模板属性（模板 > 组件 选中时，右侧编辑模板） ==================== */
+/* 模板数据单独存放：localStorage["ui_proto_v21_templates"]，与实例自己的调整 ui_proto_v21_tune 分开。
+   结构：{ 模板键: { w, h, color, textColor, texts, anim, anchor } }，只存改过的属性。texts = 文字控件数组。 */
+const TPL_PROPS_KEY = "ui_proto_v21_templates";
+let TPL_PROPS = {};
+try { TPL_PROPS = JSON.parse(localStorage.getItem(TPL_PROPS_KEY) || "{}") || {}; } catch (e) { TPL_PROPS = {}; }
+function saveTplProps(){ try { localStorage.setItem(TPL_PROPS_KEY, JSON.stringify(TPL_PROPS)); } catch (e) {toast("本地存储不足，修改仅本次有效。请缩小导入的图片。",5000);} }
+function tplOv(key){ const o = TPL_PROPS[key]; return (o && typeof o === "object") ? o : null; }
+
+/* 显示用名称 / ID（不改内部查找键） */
+const TPL_LABELS_KEY = "ui_proto_v21_labels";
+let TPL_LABELS = {};
+try { TPL_LABELS = JSON.parse(localStorage.getItem(TPL_LABELS_KEY) || "{}") || {}; } catch (e) { TPL_LABELS = {}; }
+function saveTplLabels(){ try { localStorage.setItem(TPL_LABELS_KEY, JSON.stringify(TPL_LABELS)); } catch (e) {} }
+function tplLabelOf(key){ const o = TPL_LABELS[key]; return (o && typeof o === "object") ? o : null; }
+function tplLabelName(key, fallback){ const o = tplLabelOf(key); return (o && o.name != null && String(o.name).length) ? String(o.name) : fallback; }
+function tplLabelId(key, fallback){ const o = tplLabelOf(key); return (o && o.id != null && String(o.id).length) ? String(o.id) : fallback; }
+function tplSetLabel(key, field, value){
+  if (!key) return;
+  if (!TPL_LABELS[key] || typeof TPL_LABELS[key] !== "object") TPL_LABELS[key] = {};
+  TPL_LABELS[key][field] = value;
+  if (TPL_LABELS[key].name == null && TPL_LABELS[key].id == null) delete TPL_LABELS[key];
+  saveTplLabels();
+}
+function tplNum(v){ return typeof v === "number" && isFinite(v); }
+
+const TPL_IMG_K = 1152 / 1080; // 底图 1152×2048，画布坐标 1080×1920
+const TPL_PRI = "#6365EC", T_PANEL_HEX = "#111727", T_CARD_HEX = "#202938";
+const TPL_ANCHORS = ["左上","中上","右上","左中","居中","右中","左下","中下","右下"];
+const TPL_ANIMS = ["无","按下缩放","悬停高亮","点击闪烁","淡入","弹出"];
+const TPL_DOCK_ANIMS = ["底栏选中上移","无","按下缩放","悬停高亮","点击闪烁","淡入","弹出"];
+
+// 每个组件一张模板。key 默认用 tag；同一 tag 用于多个不同尺寸的组件（结算弹窗）时加 @出处界面
+const COMP_TPL_LIST = [];
+const COMP_TPL_BY_KEY = {};
+const COMP_TPL_BY_ITEM = new Map();
+(function buildCompTplList(){
+  const count = {};
+  COMP_GROUPS.forEach(g => g.items.forEach(c => { count[c.tag] = (count[c.tag] || 0) + 1; }));
+  COMP_GROUPS.forEach(g => g.items.forEach(c => {
+    const key = count[c.tag] > 1 ? c.tag + "@" + c.screen : c.tag;
+    const t = {key, c, group: g.name};
+    COMP_TPL_LIST.push(t);
+    COMP_TPL_BY_KEY[key] = t;
+    COMP_TPL_BY_ITEM.set(c, t);
+  }));
+})();
+function compTplKeyOf(c){ const t = COMP_TPL_BY_ITEM.get(c); return t ? t.key : null; }
+// 合并卡片内各样式共用模板改动：改一个，同组合并的其他样式一起变
+const TPL_MERGE_SYNC = {};
+(function buildTplMergeSync(){
+  COMP_GROUPS.forEach(g => {
+    mergeCompItems(g.items).forEach(c => {
+      if (!c.merge) return;
+      const keys = c.merge.map(compTplKeyOf).filter(Boolean);
+      keys.forEach(k => { TPL_MERGE_SYNC[k] = keys.slice(); });
+    });
+  });
+})();
+function tplSyncKeys(key){ return (TPL_MERGE_SYNC[key] && TPL_MERGE_SYNC[key].length) ? TPL_MERGE_SYNC[key] : (key ? [key] : []); }
+/* ---------- 文字控件（参考 Unity UI Text / TextMeshPro 常用属性） ---------- */
+const TPL_TEXT_FONTS = [
+  {v:"SimSun,宋体,serif", n:"宋体 SimSun"},
+  {v:'"Microsoft YaHei","微软雅黑",sans-serif', n:"微软雅黑"},
+  {v:"sans-serif", n:"Sans-serif"},
+  {v:"serif", n:"Serif"},
+  {v:"monospace", n:"等宽"}
+];
+const TPL_TEXT_ALIGNS = ["left","center","right"];
+const TPL_TEXT_OVERFLOWS = ["Overflow","Wrap","Truncate","Ellipsis"];
+function tplNewTextId(){ return "t" + Math.random().toString(36).slice(2, 8); }
+
+function tplAnchorFrac(anchor){
+  const a = anchor || "左上";
+  if (a === "居中") return [0.5, 0.5];
+  const h = a.charAt(0), v = a.charAt(1);
+  return [h === "右" ? 1 : h === "中" ? 0.5 : 0, v === "下" ? 1 : v === "中" ? 0.5 : 0];
+}
+function tplAnchorOf(key){
+  const o = tplOv(key);
+  return (o && o.anchor) || "左上";
+}
+// 新尺寸 nw×nh 放进原框 ow×oh 时，左上角相对原框左上角的偏移
+function tplAnchorShift(anchor, ow, oh, nw, nh){
+  const f = tplAnchorFrac(anchor);
+  return [(ow - nw) * f[0], (oh - nh) * f[1]];
+}
+function tplAnchorMoves(key){
+  return tplAnchorOf(key) !== "左上";
+}
+
+/* ---------- 控件型模板 → 实例 ---------- */
+
+function tplEnsureAnimStyle(){
+  if (document.getElementById("tplAnimStyle")) return;
+  // 选中的底栏底板原本 z-index 9，会盖住同一格的图标和文字；保持底板在图标、文字下面
+  document.head.insertAdjacentHTML("beforeend", "<style>body.tuning .dockplate.sel{z-index:auto}</style>");
+  const st = document.createElement("style");
+  st.id = "tplAnimStyle";
+  st.textContent = [
+    "@keyframes tplFadeIn{from{opacity:0}to{opacity:1}}",
+    "@keyframes tplPop{0%{transform:scale(.85)}60%{transform:scale(1.04)}100%{transform:scale(1)}}",
+    "@keyframes tplFlash{0%,100%{filter:none}30%{filter:brightness(1.6)}}",
+    ".tpl-anim-fade{animation:tplFadeIn .6s ease}",
+    ".tpl-anim-pop{animation:tplPop .5s ease}",
+    ".tpl-anim-flash{animation:tplFlash .6s ease}",
+    ".tpl-anim-press{transition:transform .08s ease,filter .12s ease}",
+    ".tpl-anim-press:active{transform:scale(.94)}",
+    ".tpl-anim-hover{transition:filter .12s ease}",
+    ".tpl-anim-hover:hover{filter:brightness(1.25)}"
+  ].join("\n");
+  document.head.appendChild(st);
+}
+const TPL_ANIM_CLASS = {"淡入":"tpl-anim-fade","弹出":"tpl-anim-pop","点击闪烁":"tpl-anim-flash","按下缩放":"tpl-anim-press","悬停高亮":"tpl-anim-hover"};
+function tplApplyAnimClass(el, anim, def){
+  Object.values(TPL_ANIM_CLASS).forEach(c => el.classList.remove(c));
+  if (!anim || anim === def) return;
+  const c = TPL_ANIM_CLASS[anim];
+  if (c) el.classList.add(c);
+  if (anim === "点击闪烁"){
+    el.addEventListener("click", () => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); });
+  }
+}
+
+
+function tplHexRgb(c){
+  if (!c) return null;
+  c = String(c).trim();
+  let m = /^#([0-9a-f]{3})$/i.exec(c);
+  if (m) return m[1].split("").map(ch => parseInt(ch + ch, 16));
+  m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (m) return [0,2,4].map(i => parseInt(m[1].slice(i, i+2), 16));
+  m = /^rgba?\(([^)]+)\)$/i.exec(c);
+  if (m) return m[1].split(/[,\s\/]+/).filter(Boolean).slice(0,3).map(Number);
+  return null;
+}
+function tplRgbHex(p){ return "#" + p.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("").toUpperCase(); }
+
+let selCompTpl = null;
+function tplModeActive(){ return leftCat === "comps" && !!selCompTpl && !!COMP_TPL_BY_KEY[selCompTpl]; }
+
+const _markTplSelectionTpl = markTplSelection;
+markTplSelection = function(){
+  _markTplSelectionTpl();
+  document.querySelectorAll("#tplComps .tpl-card").forEach(card => {
+    if (card._compStyles){
+      const keys = card._compStyles.map(compTplKeyOf);
+      const on = !!selCompTpl && leftCat === "comps" && keys.includes(selCompTpl);
+      card.classList.toggle("on", on);
+      if (on) card._compShow(keys.indexOf(selCompTpl));
+      return;
+    }
+    const c = card._compItem;
+    card.classList.toggle("on", !!selCompTpl && leftCat === "comps" && !!c && compTplKeyOf(c) === selCompTpl);
+  });
+};
+const _buildCompCardTpl = buildCompCard;
+buildCompCard = function(c){
+  const card = _buildCompCardTpl(c);
+  card._compItem = c;
+  return card;
+};
+
+function refreshTplCompPreviews(){
+  document.querySelectorAll("#tplComps .tpl-card").forEach(card => {
+    const pv = card.querySelector(".tpl-pv");
+    if (!pv || !pv.dataset.box) return;
+    let c = card._compItem;
+    if (card._compStyles){
+      const i = Math.max(0, card._compStyles.findIndex(x => x.tag === card.dataset.tag && (!card.dataset.screen || true)));
+      c = card._compStyles.find(x => x.tag === card.dataset.tag) || card._compStyles[i];
+    }
+    if (!c) return;
+    const box = tplPreviewBox(c);
+    isolatedPreview(pv,COMP_TPL_BY_ITEM.get(c));
+  });
+  layoutTplPreviews();
+}
+// 顶部区域：显示下方名称列表中选中的组件图片（显示大小为原左侧组件显示大小的 75%）
+
+const TPL_COMP_TOP_SIZE_KEY = "ui_proto_v21_comp_top_size";
+function tplCompTopApplySize(){
+  const top = $("tplCompTop");
+  if (!top) return;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(TPL_COMP_TOP_SIZE_KEY) || "null"); } catch (e) {}
+  if (saved && saved.h > 0) top.style.height = Math.max(72, saved.h) + "px";
+  if (saved && saved.w > 0){
+    top.style.width = saved.w + "px";
+    top.style.maxWidth = "100%";
+  }
+}
+function tplCompTopEnsureResize(){
+  const top = $("tplCompTop");
+  if (!top) return;
+  tplCompTopApplySize();
+  let h = top.querySelector("#tplCompTopResize");
+  if (h) return;
+  h = document.createElement("div");
+  h.id = "tplCompTopResize";
+  h.title = "拖拽调整预览区大小";
+  top.appendChild(h);
+  h.addEventListener("pointerdown", ev => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const startX = ev.clientX, startY = ev.clientY;
+    const rect = top.getBoundingClientRect();
+    const startW = rect.width, startH = rect.height;
+    const parentW = top.parentElement ? top.parentElement.clientWidth : startW;
+    const move = e => {
+      const w = Math.max(80, Math.min(parentW, startW + (e.clientX - startX)));
+      const ht = Math.max(72, startH + (e.clientY - startY));
+      top.style.width = w + "px";
+      top.style.maxWidth = "100%";
+      top.style.height = ht + "px";
+      const pv = top.querySelector(".tpl-pv");
+      if (pv){ layoutTplPreview(pv); tplCompTopFit(pv); }
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      try {
+        const r = top.getBoundingClientRect();
+        localStorage.setItem(TPL_COMP_TOP_SIZE_KEY, JSON.stringify({w: Math.round(r.width), h: Math.round(r.height)}));
+      } catch (e) {}
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+}
+function tplCompTopFit(pv){
+  const top = $("tplCompTop");
+  if (!top || !pv || !pv.dataset.box) return;
+  const b = pv.dataset.box.split(",").map(Number);
+  const nm = top.querySelector(".tpl-comp-top-nm");
+  const cs = getComputedStyle(top);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const gap = parseFloat(cs.rowGap || cs.gap) || 0;
+  const nameH = nm ? nm.getBoundingClientRect().height + gap : 0;
+  const availW = Math.max(8, top.clientWidth - padX);
+  const availH = Math.max(8, top.clientHeight - padY - nameH);
+  const base = tplStageScale() * TPL_COMP_TOP_SCALE;
+  const pad = TPL_COMP_PAD * TPL_COMP_TOP_SCALE;
+  const natW = b[2] * base + pad * 2;
+  const natH = b[3] * base + pad * 2;
+  let k = 1;
+  if (natW > availW) k = Math.min(k, availW / natW);
+  if (natH > availH) k = Math.min(k, availH / natH);
+  const s = base * k;
+  const p = pad * k;
+  pv.style.width = (b[2] * s + p * 2) + "px";
+  pv.style.height = (b[3] * s + p * 2) + "px";
+  const st = pv.firstElementChild;
+  if (st) st.style.transform = "translate(" + (p - b[0] * s) + "px," + (p - b[1] * s) + "px) scale(" + s + ")";
+  pv.dataset.scale = String(s);
+}
+function tplCompTopSelected(){
+  if (!selCompTpl || leftCat !== "comps") return null;
+  let found = null;
+  document.querySelectorAll("#tplCompList .tpl-card, #tplComps .tpl-card").forEach(card => {
+    if (found) return;
+    if (card._compStyles){
+      const hit = card._compStyles.find(x => compTplKeyOf(x) === selCompTpl);
+      if (hit) found = {c: hit, card};
+    } else if (card._compItem && compTplKeyOf(card._compItem) === selCompTpl) found = {c: card._compItem, card};
+  });
+  return found;
+}
+function tplCompTopSync(force){
+  const top = $("tplCompTop");
+  if (!top) return;
+  const sel = tplCompTopSelected();
+  if (!sel){
+    if (top.dataset.key){ top.innerHTML = '<div class="tpl-comp-top-empty">在下方列表中选择组件</div>'; delete top.dataset.key; }
+    tplCompTopEnsureResize();
+    return;
+  }
+  const c = sel.c;
+  const box = tplPreviewBox(c);
+  const key = [selCompTpl,cur,selId,c.screen,c.kind,box.join(",")].join("|");
+  let pv = top.querySelector(".tpl-pv");
+  if (force || !pv || top.dataset.key !== key){
+    top.innerHTML = "";
+    pv = document.createElement("div");
+    pv.className = "tpl-pv";
+    top.appendChild(pv);
+    const nm = document.createElement("div");
+    nm.className = "tpl-comp-top-nm";
+    top.appendChild(nm);
+    isolatedPreview(pv,COMP_TPL_BY_ITEM.get(c));
+    top.dataset.key = key;
+  }
+  const srcNm = sel.card.querySelector(".tpl-nm");
+  const nmEl = top.querySelector(".tpl-comp-top-nm");
+  if (nmEl){
+    let label = srcNm ? srcNm.textContent : c.name;
+    if (sel.card._compStyles){
+      const i = sel.card._compStyles.indexOf(c);
+      const vb = sel.card.querySelectorAll(".tpl-var button")[i];
+      if (vb && sel.card._compStyles.length > 1) label = label + " · " + vb.textContent;
+    }
+    if (nmEl.textContent !== label) nmEl.textContent = label;
+    const saved = tplLabelName("tpl:" + selCompTpl, "");
+    if (saved && nmEl){
+      let topLabel = saved;
+      if (sel.card._compStyles && sel.card._compStyles.length > 1){
+        const i = sel.card._compStyles.indexOf(c);
+        const vb = sel.card.querySelectorAll(".tpl-var button")[i];
+        if (vb) topLabel = saved + " · " + vb.textContent;
+      }
+      if (nmEl.textContent !== topLabel) nmEl.textContent = topLabel;
+    }
+  }
+  layoutTplPreview(pv);
+  tplCompTopFit(pv);
+  tplCompTopEnsureResize();
+}
+const _markTplSelectionTop = markTplSelection;
+markTplSelection = function(){
+  _markTplSelectionTop();
+  try { tplCompTopSync(false); } catch (e) { console.error(e); }
+};
+const _refreshTplCompPreviewsTop = refreshTplCompPreviews;
+refreshTplCompPreviews = function(){
+  _refreshTplCompPreviewsTop();
+  try { tplCompTopSync(true); } catch (e) { console.error(e); }
+};
+
+// 模板尺寸改大时扩大组件预览的截取框，避免被裁掉
+function tplPreviewBox(c){
+  const b = tplCompContentBox(c);
+  const t = COMP_TPL_BY_ITEM.get(c);
+  if (!t) return b;
+  const o = tplOv(t.key);
+  if (!o || !(tplNum(o.w) || tplNum(o.h))) return b;
+  const d = tplDefaults(t);
+  const fx = tplNum(o.w) && d.w ? o.w / d.w : 1, fy = tplNum(o.h) && d.h ? o.h / d.h : 1;
+  if (fx <= 1 && fy <= 1) return b;
+  const gw = b[2] * Math.max(1, fx) - b[2], gh = b[3] * Math.max(1, fy) - b[3];
+  const f = tplAnchorFrac(tplAnchorOf(t.key));
+  return [b[0] - gw * f[0] - 4 * f[0], b[1] - gh * f[1] - 4 * f[1], b[2] + gw + 4, b[3] + gh + 4];
+}
+
+/* ---------- 右侧模板属性面板 ---------- */
+let tplPanelBuilt = false;
+// 文字控件折叠：仅内存状态，不写入任何存储。默认折叠；重新选中组件或离开模板属性后回到折叠。
+let tplTextFoldOpen = false;
+function tplApplyTextFold(){
+  const body = $("tplTextBody"), btn = $("tplTextFold");
+  if (!body || !btn) return;
+  body.hidden = !tplTextFoldOpen;
+  btn.setAttribute("aria-expanded", tplTextFoldOpen ? "true" : "false");
+  btn.title = tplTextFoldOpen ? "折叠组件控件" : "展开组件控件";
+}
+let tplPanelKey = null;
+function tplBuildPanel(){
+  if (tplPanelBuilt) return;
+  tplPanelBuilt = true;
+  const css = document.createElement("style");
+  css.textContent = [
+    "#insp [hidden]{display:none !important}",
+    "#insp .tpled{display:flex;gap:8px}",
+    "#insp .tpled label{flex:1;background:#111727;border:1px solid #2A3347;border-radius:6px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}",
+    "#insp .tpled span{color:#A9B2C6;white-space:nowrap}",
+    "#insp input.tinp{width:78px;min-width:0;background:#111727;color:#fff;border:1px solid #2A3347;border-radius:4px;padding:3px 6px;font-family:inherit;font-size:16px;font-variant-numeric:tabular-nums}",
+    "#insp input.tinp:focus,#insp select.tinp:focus{outline:1px solid #6365EC;border-color:#6365EC}",
+    "#insp select.tinp{flex:1;min-width:0;background:#111727;color:#fff;border:1px solid #2A3347;border-radius:4px;padding:3px 6px;font-family:inherit;font-size:14px}",
+    "#insp .tcol input[type=color]{width:28px;height:24px;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:4px;background:transparent;cursor:pointer;flex:none}",
+    "#insp .tcol input.thex{width:84px}",
+    "#insp .trow{display:flex;align-items:center;gap:8px;margin-top:6px}",
+    "#insp .trow > span{color:#A9B2C6;white-space:nowrap}",
+    "#insp .treset{margin-top:8px;background:#111727;color:#CFCFD6;border:1px solid #2A3347;border-radius:5px;padding:3px 8px;font-family:inherit;font-size:12px;cursor:pointer}",
+    "#insp .treset:hover{background:#1B2336}",
+    "#insp .tpl-texts{display:flex;flex-direction:column;gap:8px}",
+    "#insp .tpl-tc{background:#111727;border:1px solid #2A3347;border-radius:6px;padding:6px 8px}",
+    "#insp .tpl-tc .tch{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}",
+    "#insp .tpl-tc .tch b{color:#fff;font-size:12px}",
+    "#insp .tpl-tc .trow{margin-top:4px}",
+    "#insp .tpl-tc .trow > span{width:52px}",
+    "#insp .tpl-tc textarea.tinp{width:100%;min-height:44px;resize:vertical;background:#111727;color:#fff;border:1px solid #2A3347;border-radius:4px;padding:4px 6px;font-family:inherit;font-size:13px;box-sizing:border-box}",
+    "#insp .tpl-tc .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}",
+    "#insp .tpl-tc .tgrid label{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#0c121f;border:1px solid #2A3347;border-radius:4px;padding:3px 6px}",
+    "#insp .tpl-tc .tgrid span{color:#A9B2C6;font-size:11px;white-space:nowrap}",
+    "#insp .tpl-tc .tgrid input.tinp{width:64px;font-size:13px;padding:2px 4px}",
+    "#insp .tpl-add{margin-top:2px;background:#1B2336;color:#EDEDED;border:1px dashed #3A455C;border-radius:5px;padding:5px 8px;font-family:inherit;font-size:12px;cursor:pointer;width:100%}",
+    "#insp .tpl-add:hover{border-color:#6365EC;color:#fff}",
+    "#insp .tpl-tdel{background:transparent;color:#C8A0A0;border:1px solid #4A3030;border-radius:4px;padding:1px 6px;font-size:11px;cursor:pointer;font-family:inherit}",
+    "#insp .tpl-tdel:hover{background:#3A2020;color:#fff}",
+    "#insp .tpl-text-h{justify-content:flex-start}",
+    "#insp .tpl-text-fold{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;background:transparent;color:#A9B2C6;border:1px solid transparent;border-radius:4px;cursor:pointer}",
+    "#insp .tpl-text-fold:hover{background:#1B2336;color:#fff;border-color:#2A3347}",
+    "#insp .tpl-text-fold svg{display:block;transition:transform .15s ease}",
+    "#insp .tpl-text-body{display:flex;flex-direction:column;gap:6px}",
+    "#insp .tpl-tc,#insp .tpl-tc .tch b,#insp .tpl-tc .tpl-tdel,#insp .tpl-tc .trow > span,#insp .tpl-tc .crow .k,#insp .tpl-tc .tgrid label span,#insp .tpl-tc input.tinp,#insp .tpl-tc select.tinp,#insp .tpl-tc textarea.tinp,#insp .tpl-tc .tgrid input.tinp,#insp .tpl-tc input.thex,#insp .tpl-add{font-size:13px}",
+    "#insp .tpl-tc .tgrid .crow.tcol{display:flex;align-items:center;gap:3px;margin:0;background:#0c121f;border:1px solid #2A3347;border-radius:4px;padding:3px 6px;min-width:0}",
+    "#insp .tpl-tc .tgrid .crow.tcol .k{width:auto;flex:none}",
+    "#insp .tpl-tc .tgrid .crow.tcol input[type=color]{width:22px;height:20px}",
+    "#insp .tpl-tc .tgrid .crow.tcol input.thex{flex:1;width:auto;min-width:0;font-size:13px;padding:2px 1px}",
+    "#insp .tpl-tc .tgrid.tpl-fscolor{grid-template-columns:auto 1fr;margin-top:4px}",
+    "#insp .tpl-tc .tgrid.tpl-fscolor input.tinp{width:56px}",
+  ].join("\n");
+  document.head.appendChild(css);
+  const insp = $("insp");
+  const whSec = $("iW").closest(".sec");
+  const ed = document.createElement("div");
+  ed.className = "tpled"; ed.id = "tplWH"; ed.style.marginTop = "8px"; ed.hidden = true;
+  ed.innerHTML = '<label><span>宽 W</span><input id="tW" class="tinp" type="number" step="1" min="1"></label><label><span>高 H</span><input id="tH" class="tinp" type="number" step="1" min="1"></label>';
+  whSec.insertBefore(ed,$("iX").closest(".xy"));
+  const anc = insp.querySelector(".anc > div");
+  const anRow = document.createElement("div");
+  anRow.className = "trow"; anRow.id = "tplAnchorRow"; anRow.hidden = true;
+  anRow.innerHTML = '<select id="tAnchor" class="tinp" aria-label="锚定形态"></select>';
+  $("tAnchor") ;
+  anc.appendChild(anRow);
+  TPL_ANCHORS.forEach(a => { const op = document.createElement("option"); op.value = a; op.textContent = a; anRow.querySelector("select").appendChild(op); });
+  const animSec = $("iAnim").closest(".sec");
+  const animRow = document.createElement("div");
+  animRow.className = "trow"; animRow.id = "tplAnimRow"; animRow.hidden = true;
+  animRow.innerHTML = '<select id="tAnim" class="tinp" aria-label="动画逻辑"></select>';
+  animSec.appendChild(animRow);
+  const colSec = $("iCol").closest(".sec");
+  const colEd = document.createElement("div");
+  colEd.id = "tplColEd"; colEd.hidden = true;
+  colSec.appendChild(colEd);
+  const rs = document.createElement("button");
+  rs.type = "button"; rs.className = "treset"; rs.id = "tplReset"; rs.textContent = "模板恢复默认"; rs.hidden = true;
+  colSec.appendChild(rs);
+
+  const textSec = document.createElement("div");
+  textSec.className = "sec"; textSec.id = "tplTextSec"; textSec.hidden = true;
+  textSec.innerHTML = '<h4 class="tpl-text-h"><span>文字控件</span><button type="button" class="tpl-text-fold" id="tplTextFold" aria-expanded="false" aria-controls="tplTextBody" title="展开组件控件" aria-label="展开/折叠组件控件"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h4><div class="tpl-text-body" id="tplTextBody" hidden><div class="tpl-texts" id="tplTexts"></div><button type="button" class="tpl-add" id="tplTextAdd">+ 添加文字</button><button type="button" class="tpl-add" id="tplImageAdd">+ 添加图片</button></div>';
+  colSec.parentNode.insertBefore(textSec, colSec.nextSibling);
+  $("tplTextFold").addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    tplTextFoldOpen = !tplTextFoldOpen;
+    tplApplyTextFold();
+    markPreviewPart(COMP_TPL_BY_KEY[selCompTpl]);
+    syncNodeOutline();
+  });
+
+  const numApply = (id, k) => {
+    const inp = $(id);
+    const apply = () => {
+      if (!tplModeActive()) return;
+      const n = parseFloat(inp.value);
+      if (isNaN(n) || n <= 0) return;
+      tplSetProp(selCompTpl, k, Math.round(n * 10000) / 10000);
+    };
+    inp.addEventListener("input", apply);
+    inp.addEventListener("change", apply);
+  };
+  numApply("tW", "w"); numApply("tH", "h");
+  $("tAnchor").addEventListener("change", () => { if (tplModeActive()) tplSetProp(selCompTpl, "anchor", $("tAnchor").value); });
+  $("tAnim").addEventListener("change", () => { if (tplModeActive()) tplSetProp(selCompTpl, "anim", $("tAnim").value); });
+  $("tplTextAdd").onclick=()=>addControl(selCompTpl,"text");
+  $("tplImageAdd").onclick=()=>addControl(selCompTpl,"image");
+  textSec.querySelector("h4").onclick=()=>$("tplTextFold").click();
+  rs.onclick = () => {
+    if (!tplModeActive()) return;
+    delete TPL_PROPS[selCompTpl];
+    saveTplProps();
+    tplAfterChange();
+    tplPanelKey = null;
+    refreshInspector();
+  };
+}
+function tplSetProp(key, k, v){
+  if (!key) return;
+  tplSyncKeys(key).forEach(kk => {
+    if (!TPL_PROPS[kk] || typeof TPL_PROPS[kk] !== "object") TPL_PROPS[kk] = {};
+    TPL_PROPS[kk][k] = v;
+    const slot=k==="color"?"plate":k==="textColor"?"cross":null;
+    if(slot&&TPL_PROPS[kk].controls?.[slot])delete TPL_PROPS[kk].controls[slot].color;
+  });
+  saveTplProps();
+  tplAfterChange();
+}
+function tplAfterChange(){
+   rebuildTune();
+   if(selCompTpl==="toast")toast(toastExample(),4500);
+   if (leftCat !== "nodes") tplCompTopSync(true);
+   markTplSelection();
+  refreshInspector();
+}
+function tplNormHex(c){
+  const p = tplHexRgb(c);
+  return p ? tplRgbHex(p) : null;
+}
+function tplColorRow(box, label, prop, value, note){
+  const row = document.createElement("div");
+  row.className = "crow tcol";
+  const k = document.createElement("span"); k.className = "k"; k.textContent = label;
+  row.appendChild(k);
+  const hex = tplNormHex(value);
+  const ci = document.createElement("input");
+  ci.type = "color"; ci.value = (hex || "#000000").toLowerCase(); ci.dataset.prop = prop;
+  const tx = document.createElement("input");
+  tx.type = "text"; tx.className = "tinp thex"; tx.value = hex || (value || ""); tx.dataset.prop = prop;
+  const commit = (v) => {
+    v = String(v || "").trim();
+    if (/^[0-9a-f]{6}$/i.test(v)) v = "#" + v;
+    if (v !== "transparent" && !tplNormHex(v)) return false;
+    tplSetProp(selCompTpl, prop, v === "transparent" ? "transparent" : tplNormHex(v));
+    return true;
+  };
+  ci.addEventListener("input", () => { tx.value = ci.value.toUpperCase(); commit(ci.value); });
+  tx.addEventListener("change", () => { if (!commit(tx.value)) tx.value = hex || ""; });
+  row.appendChild(ci); row.appendChild(tx);
+  if (note){ const n = document.createElement("span"); n.className = "sub"; n.style.margin = "0"; n.textContent = note; row.appendChild(n); }
+  box.appendChild(row);
+}
+function tplAnchorSvg(anchor){
+  const svg = $("insp").querySelector(".anc svg");
+  if (!svg) return;
+  if (!svg._orig) svg._orig = svg.innerHTML;
+  svg.setAttribute("aria-label","锚点示意 · "+(anchor||"左上"));
+  if(anchor==="双向拉伸"){
+    svg.innerHTML='<rect x="16" y="16" width="60" height="60" fill="#232c40" stroke="#8e9bba" stroke-width="2"/>'+[16,76].flatMap(x=>[16,76].map(y=>'<rect x="'+(x-4)+'" y="'+(y-4)+'" width="8" height="8" fill="#e8bd76"/>')).join("");
+    svg._origSet=true;return;
+  }
+  if (!anchor || anchor === "左上"){ if (svg._origSet){ svg.innerHTML = svg._orig; svg._origSet = false; } return; }
+  const hx = {"左":16, "中":46, "右":76}, vy = {"上":16, "中":46, "下":76};
+  const col = anchor.length === 2 ? anchor[0] : "中";
+  const row = anchor.length === 2 ? anchor[1] : "中";
+  const x = hx[col] != null ? hx[col] : 46, y = vy[row] != null ? vy[row] : 46;
+  svg.innerHTML = '<rect x="0" y="0" width="92" height="92" fill="#2F2F2F"/>'
+    + '<rect x="16" y="16" width="60" height="60" fill="none" stroke="#4A4A4A" stroke-width="2.5"/>'
+    + '<rect x="32.5" y="32.5" width="27" height="27" fill="none" stroke="#808080" stroke-width="2.5"/>'
+    + '<rect x="' + (x - 3.5) + '" y="' + (y - 3.5) + '" width="7" height="7" fill="#C48B1E"/>';
+  svg._origSet = true;
+}
+
+
+
+function tplScreenUsageTarget(){
+  if (leftCat !== "screens") return null;
+  const maskOn = !!( $("mask") && $("mask").classList.contains("show") );
+  if (maskOn){
+    const conf = SCREEN_TPLS.find(t => t.openConfirm);
+    if (conf) return conf;
+  }
+  return SCREEN_TPLS.find(t => !t.openConfirm && t.ids.includes(cur)) || null;
+}
+function tplSyncScreenUsage(){
+  const insp = $("insp");
+  if (!insp) return;
+  let sec = $("inspScreenUse");
+  if (!sec){
+    sec = document.createElement("div");
+    sec.className = "sec";
+    sec.id = "inspScreenUse";
+    sec.hidden = true;
+    sec.innerHTML = '<h4>使用位置</h4><div class="tpl-use-list" id="inspScreenUseList"></div>';
+    insp.appendChild(sec);
+    if (!document.getElementById("tplUseCss")){
+      const css = document.createElement("style");
+      css.id = "tplUseCss";
+      css.textContent = "#inspScreenUseList{height:132px;overflow:auto;border:1px solid #2A3347;border-radius:5px;background:#0c121f;padding:4px}#inspScreenUseList button{display:block;width:100%;text-align:left;background:transparent;color:#EDEDED;border:0;border-radius:4px;padding:5px 8px;font:inherit;font-size:12px;cursor:pointer}#inspScreenUseList button:hover{background:#1B2336}#inspScreenUseList button.on{background:#2A2F6A;color:#fff}";
+      document.head.appendChild(css);
+    }
+  }
+  const t = tplScreenUsageTarget();
+  const tuning = document.body.classList.contains("tuning");
+  if (!t || !tuning){ sec.hidden = true; return; }
+  sec.hidden = false;
+  insp.classList.add("open");
+  insp.setAttribute("aria-hidden", "false");
+  const list = $("inspScreenUseList");
+  const ids = t.openConfirm ? t.ids : t.ids;
+  const sig = t.key + "|" + cur + "|" + ids.join(",");
+  if (list.dataset.sig === sig) return;
+  list.dataset.sig = sig;
+  list.innerHTML = "";
+  ids.forEach(id => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = SCREENS[id] ? SCREENS[id].name : id;
+    if (id === cur) b.classList.add("on");
+    b.onclick = () => {
+      if (t.openConfirm){
+        tplOpenScreen(id, {keepDlg:true});
+        if (typeof confirmQuit === "function") confirmQuit();
+      } else tplOpenScreen(id);
+      markTplSelection();
+      tplSyncScreenUsage();
+    };
+    list.appendChild(b);
+  });
+}
+
+const TPL_SAME_USERS = {
+  "e-up": ["h-a","h-b","i-a","i-b"],
+  "e-re": ["h-a","h-b","i-a","i-b"],
+  "b-tab1": ["c-tab","d-tab"],
+  "b-title": ["c-title","f-title","m-name"]
+};
+function tplCompUserItems(t){
+  const keys = tplSyncKeys(t.key).slice();
+  (TPL_SAME_USERS[t.key] || []).forEach(k => { if (!keys.includes(k)) keys.push(k); });
+  const seen = new Set();
+  const out = [];
+  keys.forEach(k => {
+    const tt = COMP_TPL_BY_KEY[k];
+    if (!tt) return;
+    inspTplInstanceItems(tt).forEach(it => {
+      if (seen.has(it.value)) return;
+      seen.add(it.value);
+      out.push(it);
+    });
+  });
+  return out;
+}
+function previewTemplateUsage(screen,wid,dialog=false){
+  // 使用者切换预览时保留正在编辑的模板和控件。
+  instanceAddress=wid?screen+":"+wid:null;
+  selId=wid||null;
+  if(screen && screen!==cur)render(screen);
+  if(dialog&&!$("mask").classList.contains("show"))confirmQuit();
+  if(!dialog)$("mask").classList.remove("show");
+  selId=wid||null;
+  markTplSelection();refreshInspector();
+}
+function tplSyncCompUsage(){
+  const insp = $("insp");
+  if (!insp) return;
+  let sec = $("inspCompUse");
+  if (!sec){
+    sec = document.createElement("div");
+    sec.className = "sec";
+    sec.id = "inspCompUse";
+    sec.hidden = true;
+    sec.innerHTML = '<h4>使用者</h4><div class="tpl-use-list" id="inspCompUseList"></div>';
+    insp.appendChild(sec);
+    if (!document.getElementById("tplCompUseCss")){
+      const css = document.createElement("style");
+      css.id = "tplCompUseCss";
+      css.textContent = "#inspCompUseList{height:132px;overflow:auto;border:1px solid #2A3347;border-radius:5px;background:#0c121f;padding:4px}#inspCompUseList button{display:block;width:100%;text-align:left;background:transparent;color:#EDEDED;border:0;border-radius:4px;padding:5px 8px;font:inherit;font-size:12px;cursor:pointer}#inspCompUseList button:hover{background:#1B2336}#inspCompUseList button.on{background:#2A2F6A;color:#fff}#inspCompUseList .tpl-use-empty{color:#9a9aa2;font-size:12px;padding:6px 8px}";
+      document.head.appendChild(css);
+    }
+  }
+  const tuning = document.body.classList.contains("tuning");
+  const t = (tuning && typeof selCompTpl !== "undefined" && selCompTpl && leftCat === "comps") ? COMP_TPL_BY_KEY[selCompTpl] : null;
+  if (!t){ sec.hidden = true; return; }
+  sec.hidden = false;
+  const list = $("inspCompUseList");
+  const items = tplCompUserItems(t);
+  const sig = t.key + "|" + items.map(it => it.value + "=" + it.label).join("|");
+  function markUsage(){
+    const rows = [...list.querySelectorAll("button")];
+    const active = rows.find(b => b.value === cur + ":" + selId)
+      || rows.find(b => b.dataset.screen === cur);
+    rows.forEach(b => b.classList.toggle("on", b === active));
+  }
+  if (list.dataset.sig === sig){
+    markUsage();
+    return;
+  }
+  list.dataset.sig = sig;
+  list.innerHTML = "";
+  if (!items.length){
+    const empty = document.createElement("div");
+    empty.className = "tpl-use-empty";
+    empty.textContent = "没有使用者";
+    list.appendChild(empty);
+    return;
+  }
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = it.label;
+    b.dataset.screen = it.screen;
+    b.value = it.value;
+    b.onclick = () => previewTemplateUsage(it.screen,it.wid,it.dialog);
+    list.appendChild(b);
+  });
+  markUsage();
+}
+function refreshTplInspector(){
+  tplBuildPanel();
+  const t = COMP_TPL_BY_KEY[selCompTpl];
+  const p = $("insp");
+  const tuning = document.body.classList.contains("tuning");
+  p.classList.toggle("open", tuning);
+  p.setAttribute("aria-hidden", tuning ? "false" : "true");
+  if (!tuning) return;
+  const v = tplValues(t);
+  const o = tplOv(t.key) || {};
+  const kind = tplKindOf(t);
+  const fmt = n => n == null ? "—" : (Math.round(n * 10) / 10) + "";
+  const instance=templateInstance();
+  showNodePath(instance,t);
+  p.querySelector(".ih .t").textContent = instance?"组件属性":"模板属性";
+  p.querySelector(".ih .ro").textContent = instance?"组件实例":"组件模板";
+  updateTemplateMenu();
+  inspBindNameIdOnce();
+  const lkey = "tpl:" + t.key;
+  inspFillNameId(lkey, t.c.name, t.key);
+  const inst = kind === "widget" ? tplWidgetInstances(t) : [];
+  $("iMeta").textContent = inst.length ? "共 " + inst.length + " 处实例" : "";
+  // 宽高归模板，位置归当前实例；内嵌组件以直接父组件为原点。
+  $("iW").closest(".wh").style.display = "none";
+  $("tplWH").hidden = false;
+  const tw = $("tW"), th = $("tH");
+  if (document.activeElement !== tw) tw.value = v.w == null ? "" : fmt(v.w);
+  if (document.activeElement !== th) th.value = v.h == null ? "" : fmt(v.h);
+  tw.disabled = v.w == null; th.disabled = v.h == null;
+  showInspectorXY(instance);
+  $("iPos").textContent = instance
+    ? "宽高随模板 · X / Y 相对"+(instance.owner?"「"+instance.owner.name+"」":"画布")+"左上角"
+    : "模板尺寸 · 画布像素"+(Object.keys(o).length?" · 模板已修改":"");
+  // 锚定
+  $("tplAnchorRow").hidden = false;
+  const an = $("insp").querySelector(".anc .an");
+  an.hidden = true;
+  if (document.activeElement !== $("tAnchor")) $("tAnchor").value = TPL_ANCHORS.includes(v.anchor) ? v.anchor : "左上";
+  tplAnchorSvg(v.anchor);
+  // 动画
+  const animSel = $("tAnim");
+  const list = tplIsDock(t) ? TPL_DOCK_ANIMS : TPL_ANIMS;
+  if (animSel.dataset.key !== t.key){
+    animSel.innerHTML = "";
+    list.forEach(a => { const op = document.createElement("option"); op.value = a; op.textContent = a; animSel.appendChild(op); });
+    animSel.dataset.key = t.key;
+  }
+  $("tplAnimRow").hidden = false;
+  if (document.activeElement !== animSel) animSel.value = list.includes(v.anim) ? v.anim : list[0];
+  const box = $("iAnim");
+  box.innerHTML = "";
+  const sub = document.createElement("div");
+  sub.className = "sub";
+  sub.textContent = tplIsDock(t)
+    ? (v.anim === "底栏选中上移" ? "切到本项对应的屏时，该格的图标和文字各自上移 14px。" : "模板动画：" + v.anim)
+    : (v.anim === "无" ? "无动画。可在下方选择动画逻辑，保存到模板。" : "模板动画：" + v.anim + "（作用于采用此模板的实例）");
+  box.appendChild(sub);
+  // 颜色
+  $("iCol").style.display = "none";
+  const colEd = $("tplColEd");
+  colEd.hidden = false;
+  const sig = t.key + "|" + v.color + "|" + v.textColor;
+  if (colEd.dataset.sig !== sig || !colEd.contains(document.activeElement)){
+    colEd.dataset.sig = sig;
+    colEd.innerHTML = "";
+    const mainLabel="底色";
+    if(unitSamples.get(t.key)?.children.some(c=>c.id==="plate"))tplColorRow(colEd, mainLabel, "color", v.color, "");
+    else colEd.textContent="颜色由各控件设置";
+    // 字色已去掉：改由文字控件定义。关闭按钮保留图标色。
+    if (t.key === "btn-close" && v.textColor) tplColorRow(colEd, "图标色", "textColor", v.textColor, "");
+  }
+  controlPanel(t);
+  $("tplReset").hidden = false;
+  {
+    const items = inspTplInstanceItems(t);
+    const curVal=instance?cur+":"+instance.id:(t.key==="toast"?cur:"");
+    inspFillInstanceSelect(items, curVal);
+  }
+  tplSyncCompUsage();
+}
+function tplRestoreInstanceInspectorChrome(){
+  if (!tplPanelBuilt) return;
+  if($("inspCompUse"))$("inspCompUse").hidden=true;
+  const p = $("insp");
+  p.querySelector(".ih .t").textContent = "属性";
+  p.querySelector(".ih .ro").textContent = "XY 可调";
+  $("iW").closest(".wh").style.display = "";
+  $("tplWH").hidden = true;
+  $("insp").querySelector(".xy").style.display = "";
+  $("tplAnchorRow").hidden = true;
+  $("insp").querySelector(".anc .an").hidden = false;
+  tplAnchorSvg("左上");
+  $("tplAnimRow").hidden = true;
+  $("iCol").style.display = "";
+  $("tplColEd").hidden = true;
+  $("tplReset").hidden = true;
+  const ts = $("tplTextSec"); if (ts) ts.hidden = true;
+  void tplPanelKey;
+}
+
+const _refreshInspectorTpl = refreshInspector;
+refreshInspector = function(){
+  if (tplModeActive()){ refreshTplInspector(); syncNodeOutline(); return; }
+  tplTextFoldOpen = false;
+  tplRestoreInstanceInspectorChrome();
+  _refreshInspectorTpl();
+  refreshPanelInfo();
+};
+
+// 仅预览模板时禁止方向键改动示例实例。
+document.addEventListener("keydown", e => {
+  if (!tplModeActive()||templateInstance()) return;
+  if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key) && !(e.target && e.target.tagName === "INPUT")){
+    e.stopImmediatePropagation();
+  }
+}, true);
+
+
+
+// 原创矢量图形，共用 64×64 设计网格。图形由白描轮廓、淡彩面和金色细节组成。
+const glyphs={
+ sword:["飞剑","M32 3 39 16 35 40H29L25 16ZM32 14V37M17 37Q32 44 47 37L43 44 35 43V54L32 59 29 54V43L21 44Z","M26 16 32 5V39L29 37Z","M36 51Q47 47 43 59M20 23 17 26 14 23 17 20Z"],
+ home:["仙阁","M5 28Q22 25 32 10Q42 25 59 28L51 32H13ZM14 36V51M50 36V51M24 51V36H40V51M9 52H55M5 57H59","M11 28 32 13 53 28Z","M32 4V10M21 25H43M27 57H37"],
+ core:["金丹","M18 21A18 18 0 1 1 15 38M9 29Q-2 54 36 39T55 17M25 33A8 8 0 1 0 41 33A8 8 0 1 0 25 33","M25 33A8 8 0 1 0 41 33A8 8 0 1 0 25 33","M21 5Q21 13 14 14Q21 15 21 22Q22 15 29 14Q22 13 21 5Z"],
+ fu:["云篆","M18 6H50L45 51 28 59 13 49ZM22 13H43M26 20 38 20 23 34H40L30 44V26M21 38 24 44M40 39 36 46","M18 7H49L44 51 28 58 14 49Z","M25 11 25 15M34 11V15M28 50 31 53 34 50"],
+ xiang:["法相","M32 51Q14 42 32 13Q50 42 32 51ZM23 31Q17 24 10 24Q11 42 25 48M41 31Q47 24 54 24Q53 42 39 48M18 44 5 41Q13 57 32 53Q51 57 59 41L46 44","M32 49Q18 39 32 16Q46 39 32 49Z","M32 3V8M17 10 21 15M47 10 43 15M32 30V40"],
+ power:["剑势","M9 46Q32 37 50 7Q52 29 27 48L18 51ZM21 40 30 51M17 44 9 54 13 58 23 48","M22 42Q40 31 50 8Q48 33 26 47Z","M10 28Q21 27 23 14Q24 26 34 28Q23 29 22 40Q21 29 10 28ZM40 45 46 39M42 53 55 40"],
+ blade:["剑劫","M32 3 38 16 35 38H29L26 16ZM32 15V36M16 34Q32 44 48 34L44 42 35 43V55L32 60 29 55V43L20 42ZM12 13Q16 23 24 26M52 13Q48 23 40 26","M27 16 32 5V36L30 36Z","M6 23 20 32M58 23 44 32M29 49H35M24 52 20 57M40 52 44 57"],
+ fire:["火","M33 5Q40 21 28 31Q23 26 22 19Q5 37 19 51Q32 62 46 50Q59 37 45 21L42 30Q43 16 33 5Z","M32 58Q19 48 34 31Q36 40 42 44Q43 53 32 58Z","M32 56Q23 48 34 36Q41 48 32 56Z"],
+ range:["剑域","M28 10A22 22 0 0 0 10 28M36 10A22 22 0 0 1 54 28M54 36A22 22 0 0 1 36 54M28 54A22 22 0 0 1 10 36M32 4V18M60 32H46M32 60V46M4 32H18","M32 20 44 32 32 44 20 32Z","M32 24 40 32 32 40 24 32Z"],
+ press:["破阵","M13 10 32 21 51 10M13 23 32 34 51 23M8 40Q32 59 56 40M13 51Q32 65 51 51","M13 10 32 21 51 10 32 29Z","M32 6V13M32 41V46"],
+ stone:["灵石","M40 4 50 21 42 48 24 59 13 44 20 18ZM20 18 32 23 50 21M32 23 24 59M32 23 40 4","M32 23 50 21 42 48 24 59ZM20 18 40 4 32 23Z","M12 33C-5 44 13 49 40 37Q62 27 55 23M11 9Q11 15 5 16Q11 17 11 23Q12 17 18 16Q12 15 11 9Z"],
+ ingot:["元宝","M5 20Q32 34 59 20L51 42Q32 55 13 42ZM13 23Q31-5 51 23M14 30Q32 44 50 30","M5 21Q32 34 59 21L51 42Q32 55 13 42Z","M25 16Q32 11 39 16M32 40 35 43 32 46 29 43Z"],
+ close:["关闭","M16 16 48 48M48 16 16 48","M32 22 42 32 32 42 22 32Z","M30 7 32 4 34 7M30 57 32 60 34 57"],
+ metal:["金","M32 5 55 22 46 51 18 51 9 22ZM32 12V50M16 24H48M21 36H43","M32 6 54 22H10Z","M32 38 37 43 32 48 27 43Z"],
+ wood:["木","M14 50Q1 17 54 8Q54 55 20 51M9 57 44 19M26 40V24M31 35H44","M14 50Q1 17 54 8L15 50Z","M20 55Q35 62 47 50"],
+ water:["水","M32 5C32 5 12 27 12 38A20 20 0 0 0 52 38C52 27 32 5 32 5ZM19 39Q28 29 35 38T50 34","M13 43Q25 28 33 39T51 38Q43 69 13 43Z","M23 31 29 21"],
+ earth:["土","M5 46 23 16 33 30 42 22 59 46ZM18 46 35 27M12 53H52","M6 46 23 16 22 41 18 46Z","M34 10A4 4 0 1 0 42 10A4 4 0 1 0 34 10"],
+ axe:["斧劫","M14 55 43 13 49 17 20 59ZM18 10Q31 22 42 10L46 18Q30 20 29 37Q16 34 11 23Z","M17 13Q30 23 37 15L27 34 13 23Z","M14 24 25 33M48 11 53 5"],
+ spear:["枪劫","M10 54 41 23M31 23 42 34M36 22 57 6 49 28 42 28ZM33 31C18 29 27 15 11 18Q21 21 18 38","M36 22 57 6 42 28Z","M11 49 15 53M22 24Q19 15 10 18"],
+ stag:["鹿角","M31 54 22 46 19 30 9 24 6 12M18 28 20 13 15 5M20 20 27 14M33 54 42 46 45 30 55 24 58 12M46 28 44 13 49 5M44 20 37 14M19 30 32 35 45 30","M20 30 32 35 44 30 32 54Z","M27 39 29 41M37 39 35 41"],
+ staff:["金杖","M32 27V59M19 6Q5 24 32 34Q59 24 45 6M32 5 40 16 32 26 24 16ZM25 40H39","M32 5 40 16 32 26 24 16Z","M32 13V18M28 51H36"],
+ seal:["土印","M12 28H52V51H12ZM8 56H56M19 28 24 18H40L45 28M25 18V9H39V18M22 37H42M32 32V46","M12 28H52V51H12Z","M19 45H45"],
+ lamp:["灯笼","M22 11H42V17H22ZM22 17Q1 31 22 45H42Q63 31 42 17ZM25 18Q15 31 25 44M39 18Q49 31 39 44M32 5V11M25 50H39M32 51V60","M22 18Q3 31 22 44H42Q61 31 42 18Z","M32 24V38M26 31H38"],
+ star:["星球","M19 15A21 21 0 1 1 12 40M11 27Q-9 52 34 38T53 19","M15 43Q26 59 44 48L54 30Z","M28 3 30 12 40 15 30 18 28 27 25 18 16 15 25 12Z"],
+ saw:["锯劫","M32 7 37 15 49 11 48 23 59 27 50 35 56 46 44 46 40 57 31 50 20 56 18 44 6 41 14 32 7 21 19 20 22 9 28 14ZM32 21A11 11 0 1 0 32 43A11 11 0 1 0 32 21","M32 21A11 11 0 1 0 32 43A11 11 0 1 0 32 21","M32 28 36 32 32 36 28 32Z"],
+ lute:["琵琶","M42 6 49 9 39 30C47 48 27 65 15 54C3 44 15 28 29 26ZM46 10 23 48M18 44 28 50M38 10 49 16M34 16 45 22","M29 26Q3 33 15 54Q29 62 39 30Z","M24 32 34 38M20 38 30 44"],
+ plus:["增加","M13 32H51M32 13V51"],
+ minus:["减少","M13 32H51"],
+ check:["已选","M10 31 25 46 54 16"],
+ lock:["未解锁","M15 28H49V55H15ZM21 28V19A11 11 0 0 1 43 19V28","M15 28H49V55H15Z","M32 37V45"]
+};
+function glyphSvg(key,color="#F2E8CE"){
+  const [title,path,wash,detail]=glyphs[key]||glyphs.sword;
+  const ink=/^#[0-9a-f]{6}$/i.test(color)?color:"#F2E8CE";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" fill="none" stroke="'+ink+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-label="'+title+'">'+
+    (wash?'<path d="'+wash+'" stroke="none" fill="'+ink+'" fill-opacity=".24"/>':'')+
+    '<path d="'+path+'"/>'+(detail?'<path d="'+detail+'" stroke="#E9BD78" stroke-width="2.4"/>':'')+'</svg>';
+}
+
+
+// 组件持有局部矩形，子控件的原点是组件左上角。field 指向实例提供的数据。
+const PAPER="#F3F4F8", MUTED="#B6C4D8", GOLD="#F1CC88", JADE="#9DE4D8";
+const CARD="#202938", PANEL="#111727", PRIMARY="#6365EC";
+const artworkNames=["斧劫","枪劫","剑劫","鹿角","金杖","土印","灯笼","星球","锯劫","琵琶"];
+const artworkKeys=["axe","spear","blade","stag","staff","seal","lamp","star","saw","lute"];
+function txt(id,name,text,x,y,w,h,fs=32,color=PAPER,align="center",field=""){
+  return {id,name,type:"text",text:String(text),field,x,y,w,h,fontSize:fs,font:"SimSun,宋体,serif",color,align,overflow:"Overflow"};
+}
+function pic(id,name,asset,x,y,w,h,color=GOLD,field=""){
+  return {id,name,type:"image",asset,x,y,w,h,color,field};
+}
+function plate(w,h,color,r=14){
+  return {...pic("plate","底板","rect",0,0,w,h,color),radius:r,stretch:true};
+}
+function comp(key,id,name,x,y,w,h,children,parent=""){
+  return {key:key||id,id,name,x,y,w,h,children,parent};
+}
+function button(key,id,name,x,y,w,h,extra=[],color=PRIMARY){
+  return comp(key,id,name,x,y,w,h,[plate(w,h,color),...extra.length?extra:[txt("caption","按钮文字",name,0,0,w,h,36)]]);
+}
+function originalUnitPlan(s){
+  const units=[];
+  const push=(...args)=>units.push(comp(...args));
+  const add=u=>units.push(u);
+  const label=(...args)=>txt(...args);
+  const data=(id,name,value,x,y,w,h,size,field,color=PAPER,align="center")=>txt(id,name,value,x,y,w,h,size,color,align,field);
+  const number=(n)=>String(n).padStart(2,"0");
+  const money=(key,suffix,name,icon,value,x)=>push(key,s+"-"+suffix,name,x,s==="A"?43:32,196.875,90,[
+    plate(196.875,90,"#293443",45),pic("icon",name+"图标",icon,16,18,54,54,icon==="stone"?JADE:GOLD,"currency.icon"),
+    data("amount","余额",value,72,0,111,90,40,icon==="stone"?(s==="L"?"example.balance":"S.stone"):"S.yuanbao")
+  ]);
+  if("ABCDEFKLM".includes(s)){
+    money("money-stone","stone","灵石","stone",s==="L"?Math.min(480,S.stone):S.stone,42);
+    if(s!=="M")money("money-yuanbao","yb","元宝","ingot",S.yuanbao,256);
+  }
+  if("BCDEFKLM".includes(s))push("btn-close",s+".close","关闭",960,47,64,64,[
+    plate(64,64,CARD,32),pic("cross","关闭图标","close",7,7,50,50,PAPER)]);
+  if(SCREENS[s].dock)DOCK.forEach((d,i)=>{
+    const name=DOCK_SLOT_NAMES[i],active=dockCur(s,i);
+    push("dock","dock-"+i,"底栏 · "+name,d.x+11.25,1723,144.375,142.5,[
+      plate(144.375,142.5,active?"#35425C":"#202938",19),
+      pic("icon","入口图标",DOCK_ICON[i],37,10,70,70,active?GOLD:"#D1E0EA","dock.icon"),
+      data("caption","入口标题",name,0,88,144,43,31,"dock.name",active?GOLD:PAPER)
+    ]);
+  });
+  if(s==="A"){
+    push("","A.enemy","敌人区域",295,525,490,490,[{...pic("circle","范围","ring",0,0,490,490,CARD),radius:245},label("spawn","出现处","敌人出现处",0,174,490,140,56)]);
+    push("","A.hero","主角区域",182,1020,716,716,[pic("circle","范围","ring",0,0,716,716,CARD),label("hero","主角","主角",0,64,716,160,82),
+      data("realm","境界","炼气",151,300,136,76,44,"hero.realm"),label("dot","分隔","·",289,300,64,76,44,MUTED),data("rank","重数","第一重",357,300,186,76,44,"hero.rank")]);
+    const percent=Math.min(100,Math.round(S.xiuwei*100/S.xiuweiMax));
+    push("a-bar","a-bar","修为条",111,1414,919,62,[
+      {...plate(854,48,CARD,24),y:7},
+      {...pic("fill","当前进度","rect",4,11,846,40,JADE,"S.xiuwei / S.xiuweiMax"),ratio:percent/100,radius:20},
+      data("percent","修为百分比",percent,854,0,46,62,23,"progress.percent",PAPER,"right"),label("unit","百分号","%",900,0,19,62,23)
+    ]);
+    add(button("a-trib","a-trib","渡劫",296,1543,478,114,[label("caption","按钮文字","渡劫",0,0,478,114,40)]));
+  }
+  if(s==="B"){
+    push("b-title","b-title","标题",356,124,450,94,[plate(450,94,CARD),data("title","界面标题","养剑",0,0,450,94,60,"screen.title")]);
+    push("b-prev","b-prev","预览框",51,281,978,327,[plate(978,327,CARD,20),pic("weapon","武器立绘","sword",359,21,260,278,"#C5ECE9","weapon.icon")]);
+    const desc=["同化附近灵气时消耗，耗尽则飞回。","剑丸飞行时，可同化周围灵气的距离。","为 1 时打 1 块，再升可贯穿相应块数。"];
+    ["力量","范围","压强"].forEach((name,i)=>{
+      const y=844+i*202.5,k="b-c"+(i+1);
+      push("b-s1","b-s"+(i+1),name+"统计",147+285*i,627,262,103,[
+        pic("icon","属性图标",["power","range","press"][i],26,17,67,67,JADE,"stat.icon"),
+        data("value","属性值",["1.0","18","1"][i],102,0,118,52,40,"stat.value"),
+        data("name","属性名",name,102,52,118,48,32,"stat.name",MUTED)
+      ]);
+      push("b-card",k,name+"升级卡",50,y,980,182,[
+        plate(980,182,CARD,16),data("name","属性名",name,26,13,106,61,43,"stat.name",PAPER,"left"),
+        label("prefix","等级前缀","Lv.",160,16,64,56,34,MUTED,"right"),
+        data("level","等级",number(S.statLevels[i]),226,16,70,56,34,"S.statLevels["+i+"]",GOLD,"left"),
+        data("description","属性说明",desc[i],26,79,747,72,33,"stat.description",MUTED,"left")
+      ]);
+      const upgrade=button("b-c1b",k+"b",name+"升级",793,16,170,150,[
+        label("caption","按钮文字","升级",0,13,170,56,37),
+        pic("currency","消耗图标","stone",28,86,36,36,JADE),data("price","升级费用",[100,150,200][i],70,70,82,66,34,"stat.cost",PAPER,"left")
+      ]);
+      upgrade.parent=k;add(upgrade);
+    });
+  }
+  if("BCD".includes(s)){
+    const active=s==="D"?1:0;
+    push(s==="B"?"b-tab1":s.toLowerCase()+"-tab",s+".tabs","页签",335,s==="B"?750:s==="C"?893:234,410,74,[
+      label("left","左页签","升级",0,0,193,61,34,active?MUTED:PAPER),
+      data("right","右页签",s==="B"?"洗练":"相性",217,0,193,61,34,"tabs.secondary",active?PAPER:MUTED),
+      {...pic("line","选中线","rect",active?260:43,66,108,5,GOLD,"tabs.active"),radius:3}
+    ]);
+  }
+  if("CDL".includes(s)){
+    push("c-title",s.toLowerCase()+"-title","金丹标题",486,42,300,64,[
+      label("title","主标题","金丹",2,0,104,64,39),label("dot","分隔","·",106,0,46,64,38,MUTED),
+      data("variant","子页名",s==="C"?"本命":"相性",150,0,112,64,39,"screen.variant")
+    ]);
+  }
+  if(s==="C"){
+    push("","C.core","金丹",296,234,488,488,[plate(488,488,PANEL,244),pic("orb","金丹图标","core",95,95,298,298,JADE)]);
+    push("","C.xw","修为数值",360,730,360,121,[label("name","名称","修为",0,0,360,46,28,MUTED),
+      data("value","当前修为",S.xiuwei,0,43,139,74,47,"S.xiuwei",PAPER,"right"),label("slash","分隔","/",139,43,51,74,43,MUTED),
+      data("max","修为上限",S.xiuweiMax,190,43,150,74,47,"S.xiuweiMax",PAPER,"left")]);
+    ["本命金丹","周天运转","丹纹凝练"].forEach((name,i)=>{
+      push("c-r1","c-r"+(i+1),name,50,1003+145*i,980,128,[plate(980,128,CARD),
+        data("name","项目名",name,28,0,202,128,34,"core.name",PAPER,"left"),
+        data("desc","说明",["承载修为上限","提升同化速率","需先完成一次渡劫"][i],255,0,460,128,31,"core.description",MUTED,"left"),
+        pic("icon","费用图标",i===2?"lock":"stone",772,42,44,44,JADE,"core.icon"),
+        data("value","费用",[500,800,"—"][i],820,0,120,128,34,"core.price")]);
+    });
+  }
+  if("DL".includes(s)){
+    const low=s==="L";
+    push("d-pts",s+".points","相性点",50,low?234:337,980,125,[
+      plate(980,125,CARD),label("title","名称",low?"相性点":"可分配",32,0,190,125,33,PAPER,"left"),
+      data("available","可用点数",low?0:S.affPts,486,0,92,125,39,low?"example.available":"S.affPts",GOLD),
+      label("suffix","单位","点",579,0,42,125,31),label("dot","分隔","·",629,0,34,125,31,MUTED),label("totalLabel","累计提示","已获",664,0,101,125,31,MUTED),
+      data("total","已获点数",S.affTotal,767,0,62,125,33,"S.affTotal"),label("slash","分隔","/",827,0,40,125,31,MUTED),
+      data("limit","上限",10,868,0,78,125,33,"affinity.limit")
+    ]);
+    ELN.forEach((name,i)=>{
+      const n=low?0:S.aff[i],level=n;
+      push("d-0",s+".row"+i,name+"相性",50,low?378+150*i:497+159*i,980,low?135:144,[
+        plate(980,low?135:144,CARD),pic("icon","五行图标",["metal","wood","water","fire","earth"][i],34,31,78,78,[GOLD,"#9DDBB4","#99D3FF","#FFA38F","#DFBA96"][i],"element.icon"),
+        data("name","五行名",name,123,0,70,138,36,"element.name"),label("prefix","等级前缀","Lv.",199,0,72,138,30,MUTED,"right"),
+        data("level","等级",level,273,0,50,138,32,"element.level",PAPER,"left"),
+        data("description","说明",level?"同化耗力":"未分配",352,0,345,138,30,"element.description",MUTED,"left"),
+        data("value","耗力变化",n?"−"+affCost(i).toFixed(1):"—",704,0,124,138,32,"element.cost",JADE),
+        ...low?[]:[pic("plus","增加","plus",855,40,60,60,GOLD)]
+      ]);
+    });
+    add(button("d-buy",s+".buy","买点",69,low?1244:1499,942,low?128:94,[
+      label("caption","按钮文字","买点",306,12,150,68,35),pic("coin","消耗图标","stone",466,24,43,43,JADE),
+      data("price","价格",500,518,12,111,68,35,"affinity.price")],low?PANEL:PRIMARY));
+    if(low)push("","L.balance","灵石不足",215,1390,650,112,[
+      label("hint","提示","灵石不足",0,0,650,48,29,"#FFBB9B"),label("left","余额提示","余额",104,54,80,45,26,MUTED),
+      data("balance","余额",Math.min(480,S.stone),184,54,102,45,26,"example.balance"),label("slash","分隔","/",286,54,55,45,26,MUTED),
+      label("right","所需提示","需要",341,54,88,45,26,MUTED),data("required","需要",500,429,54,101,45,26,"affinity.price")]);
+    else push("","D.note","相性说明",51,1358,960,90,[label("note","规则","相性只改一件事：该系同化耗力\n阶梯 ±0.1（同化最多 2 / 最少 -2）· 触底再加无效",0,0,960,90,25,MUTED,"left")]);
+  }
+
+  if("EK".includes(s)){
+    const empty=s==="K",selected=!empty&&S.dharma;
+    push("","E.head","法相标题",485,44,220,70,[label("title","标题","法相",0,0,220,70,39)]);
+    push("","E.hint","法相说明",52,207,960,87,[label("tip","说明","击败后收服。选中后第 5 劫起\n在渡劫缩小完成后现身，体型随等级。",0,0,960,87,23,MUTED,"left")]);
+    artworkNames.forEach((name,i)=>{
+      const own=!empty&&!!S.owned[name];
+      push(own?"xiang-card":"xiang-card.locked",s+".card"+i,name,51+199.3*(i%5),309+242*Math.floor(i/5),181,224,[
+        plate(181,224,own?"#263457":CARD,17),pic("icon","法相图标",artworkKeys[i],36,14,109,109,own?GOLD:"#9DB3CD","aspect.icon"),
+        data("name","法相名称",name,0,126,181,43,29,"aspect.name"),
+        data("prefix","等级前缀",own?"Lv.":"",42,170,56,38,23,"aspect.levelLabel",GOLD,"right"),
+        data("level","法相等级",own?S.dharmaLv:"",100,170,50,38,24,"S.dharmaLv",GOLD,"left"),
+        {...pic("state","收服状态",own?"check":"lock",74,172,33,33,MUTED,"aspect.state"),visible:!own}
+      ]);
+    });
+    push("e-now",s+".info","当前法相",50,1188,980,146,[plate(980,146,CARD),
+      data("state","状态提示",empty?"尚未收获任何法相":selected?"当前法相":"尚未选中法相",26,16,326,54,32,"aspect.status",PAPER,"left"),
+      data("name","选中法相",selected||"",356,16,190,54,32,"S.dharma",GOLD,"left"),
+      data("prefix","等级前缀",selected?"Lv.":"",553,16,71,54,29,"aspect.levelLabel",MUTED),
+      data("level","当前等级",selected?S.dharmaLv:"",623,16,76,54,30,"S.dharmaLv",PAPER,"left"),
+      label("elementTitle","归属提示","五行归属",26,74,168,49,26,MUTED,"left"),data("element","归属",empty?"击败劫体后可收服":"规则未定",199,74,680,49,26,"aspect.element",MUTED,"left")
+    ]);
+    add(button("e-up",s+".up","升级",52,1358,476,123,[label("caption","按钮文字","升级",62,0,122,123,35),label("hint","操作说明","（选祝福）",183,0,215,123,33)]));
+    add(button("e-re",s+".reroll","洗练",549,1358,478,123,[label("caption","按钮文字","洗练",83,0,142,123,35),pic("coin","消耗图标","stone",230,40,43,43,JADE),data("price","洗练费用",200,280,0,103,123,35,"aspect.price")]));
+  }
+  if(s==="F"){
+    push("f-title","f-title","符箓标题",480,33,263,68,[label("title","标题","符 箓",0,0,263,68,44)]);
+    push("f-main","f-main","符箓面板",51,487,978,586,[plate(978,586,PANEL,22),
+      pic("icon","符箓图案","fu",368,74,242,242,GOLD),label("state","状态","符箓建设中",0,360,978,72,41),label("hint","说明","功法尚未开启，先留此席。",0,450,978,51,27,MUTED)]);
+  }
+  if(s==="H"||s==="I"){
+    const win=s==="H",k=s+".result";
+    push("",k,win?"渡劫成功":"渡劫失败",118,win?524:643,844,win?873:634,[
+      plate(844,win?873:634,PANEL,23),label("title","结果",win?"渡 劫 成 功":"渡 劫 失 败",0,win?165:40,844,80,49,win?GOLD:PAPER),
+      ...win?[
+        label("reward","奖励来源","获得法相",176,287,220,68,34),label("dot","分隔","·",396,287,49,68,34,MUTED),data("name","法相名","斧劫法相",445,287,220,68,34,"reward.name",GOLD),
+        label("first","首次收服","首次收服",265,358,155,52,26,MUTED),label("prefix","等级前缀","Lv.",437,358,55,52,26,MUTED),data("lv","等级",1,494,358,55,52,26,"reward.level"),
+        label("blessing","祝福标题","初始祝福",56,422,204,62,30,PAPER,"left"),data("attribute","属性","力量",559,422,119,62,31,"reward.stat"),data("value","属性值","0.2",681,422,96,62,31,"reward.value",JADE),
+        label("element","归属标题","五行归属",56,510,204,62,30,PAPER,"left"),data("elementValue","五行","待定",672,510,112,62,31,"reward.element"),
+        label("hint","收服说明","首次收服固定给默认祝福\n复刷同一劫才弹「等级 ↑ · 二选一祝福」",0,596,844,90,23,MUTED)
+      ]:[
+        data("reason","失败原因","超时",169,126,107,44,28,"battle.reason","#FFC3B5"),label("dot","分隔","·",277,126,30,44,28,MUTED),label("left","剩余提示","法相还剩",307,126,145,44,28),data("percent","剩余值",42,452,126,48,44,28,"battle.remaining"),label("percentUnit","单位","%",500,126,30,44,28),label("right","后缀","未拆",535,126,98,44,28),
+        ...["方块","修为","剑意"].flatMap((n,i)=>[label("label"+i,n,n,64,221+76*i,135,61,31,PAPER,"left"),data("value"+i,n+"结算",["已复原到入场状态","不扣","清零 · 跨局不保留"][i],270,221+76*i,507,61,30,"result."+i,MUTED,"right")])
+      ]
+    ]);
+    ["a","b"].forEach((suffix,i)=>{
+      const id=s.toLowerCase()+"-"+suffix;
+      const u=button(id,id,(win?["收下","看法相"]:["再试一次","回主界面"])[i],i?426:44,win?714:473,365,108,[],i?CARD:PRIMARY);
+      u.parent=k;add(u);
+    });
+  }
+  if(s==="J"){
+    push("","J.result","离线归来",118,566,844,788,[plate(844,788,PANEL,24),label("title","标题","离 线 归 来",0,35,844,75,49),
+      label("left","提示","离开",125,112,85,48,25,MUTED),data("hour","小时",6,209,112,35,48,25,"away.hours"),label("hourUnit","单位","小时",244,112,65,48,25,MUTED),
+      data("minute","分钟",12,309,112,50,48,25,"away.minutes"),label("minuteUnit","单位","分",359,112,37,48,25,MUTED),label("dot","分隔","·",401,112,35,48,25,MUTED),label("note","说明","剑丸自行外出",440,112,223,48,25,MUTED),
+      {...plate(744,117,CARD),id:"extra",name:"信息底板",x:50,y:404,stretch:false},
+      label("extraLabel","项目","剑意 / 印记",190,416,253,90,30),data("extraValue","结算方式","不结算",444,416,190,90,30,"away.rule",MUTED),
+      label("limitLabel","上限提示","上限",236,560,72,52,25,MUTED),data("maxHour","收益上限",8,308,560,30,52,25,"away.limit"),label("limit","收益说明","小时，超出部分不计",338,560,269,52,25,MUTED)
+    ]);
+    ["修为","灵石"].forEach((name,i)=>push("j-xw",i?"j-st":"j-xw",name+"收益",50+i*382,205,362,181,[plate(362,181,CARD),
+      data("title","奖励种类",name,0,19,362,61,32,"reward.name"),data("amount","奖励数量",i?"+48":"+2240",0,81,362,79,43,"reward.amount",JADE)],"J.result"));
+    const ok=button("j-ok","j-ok","收下",0,630,844,117);ok.parent="J.result";add(ok);
+  }
+  if(s==="M"){
+    push("m-name","m-name","劫名标题",264,32,548,76,[data("name","劫名","贪劫法相",40,0,278,76,36,"battle.name"),data("hp","剩余生命",78,321,0,88,76,34,"battle.hp",GOLD,"right"),label("unit","百分号","%",412,0,51,76,34,GOLD)]);
+    push("","M.field","战斗区域",183,168,714,844,[{...pic("outline","边框","ring",0,0,714,844,CARD),radius:18},label("placeholder","占位文字","方块 / 劫体",0,380,714,80,22,MUTED)]);
+    push("","M.hero","主角区域",399,1059,282,282,[pic("ring","范围","ring",0,0,282,282,CARD),pic("hero","剑修标志","sword",85,22,112,112,JADE)]);
+    for(let i=0;i<5;i++)push("intent-slots","M.slot"+i,"剑意格 "+(i+1),386+70*i,1221,60,25,[plate(60,25,CARD,6),{...pic("lit","积累状态","rect",2,2,56,21,JADE,"S.intent"),radius:5,visible:i<S.intent||S.intentOn}]);
+    push("","M.counter","剑意计数",730,1203,140,61,[data("have","当前剑意",S.intentOn?S.intentLeft:S.intent,0,0,41,61,29,"S.intent"),label("split","分隔",S.intentOn?"秒":"/",41,0,32,61,29,MUTED),data("max","上限",S.intentOn?"":5,73,0,39,61,29,"intent.max")]);
+    push("","M.clock","倒计时",377,1265,326,172,[label("name","说明","剩余时间",0,0,326,45,25,MUTED),
+      data("minutes","剩余分钟",number(Math.floor(S.tribLeft/60)),22,60,114,110,85,"S.tribLeft.minutes",S.tribLeft<=10?"#FFB9AE":PAPER,"right"),
+      label("separator","分隔",":",136,60,54,110,85,MUTED),
+      data("seconds","剩余秒数",number(S.tribLeft%60),190,60,114,110,85,"S.tribLeft.seconds",S.tribLeft<=10?"#FFB9AE":PAPER,"left")]);
+  }
+  return units;
+}
+// 在拼接前标明数据边界。固定句段和变化的值使用各自的控件，宽度按原始文案测量。
+function notice(parts,...values){
+  return parts.flatMap((text,i)=>i<values.length?[text,String(values[i])]:[text]);
+}
+function toastExample(){return notice`已${"升级力量"}，花费 ${100} 灵石 · 余额 ${1180} 枚`;}
+function toastUnit(msg){
+  const parts=Array.isArray(msg)?msg:[msg];
+  const ctx=document.createElement("canvas").getContext("2d");
+  ctx.font="600 24px SimSun, 宋体, serif";
+  const widths=parts.map(s=>Math.ceil(ctx.measureText(s).width)+2);
+  const total=widths.reduce((a,b)=>a+b,0),scale=Math.min(1,820/total);
+  let x=(850-total*scale)/2;
+  const rows=parts.map((s,i)=>{
+    const w=widths[i]*scale,slot=(i%2?"value":"message")+Math.floor(i/2);
+    const c=txt(slot,(i%2?"数据":"提示文案")+(1+Math.floor(i/2)),s,x,4,w,70,24*scale,i%2?GOLD:PAPER,"center","toast."+slot);
+    x+=w;return c;
+  });
+  return comp("toast","notice","提示条",0,0,850,78,[plate(850,78,PANEL,15),...rows]);
+}
+
+// 控件模板只保存修改的字段，刷新数值不会把其他实例的文字或图标写死。
+const unitSamples=new Map(),sampleScreens=new Map();
+function collectSamples(screen,plan){
+  for(const u of plan)if(!unitSamples.has(u.key)){
+    unitSamples.set(u.key,u);sampleScreens.set(u.key,screen);
+  }
+}
+for(const screen of Object.keys(SCREENS))collectSamples(screen,originalUnitPlan(screen));
+collectSamples("M",originalQuitPlan());
+collectSamples("C",[comp("info-card","info-card","卡片与信息框",50,1003,980,128,[
+  plate(980,128,CARD,17),
+  {...pic("accent","装饰线","rect",16,24,4,80,JADE),radius:2},
+  txt("heading","项目名","项目名称",44,9,660,58,36,PAPER,"left"),
+  txt("detail","说明","项目说明",44,65,660,52,28,MUTED,"left"),
+  {...pic("costPlate","费用底板","rect",742,28,212,72,"#152131"),radius:36},
+  pic("currency","费用图标","stone",761,39,50,50,JADE),
+  txt("price","费用","—",820,28,112,72,36,PAPER)
+])]);
+collectSamples("A",[toastUnit(toastExample())]);
+// 只在单屏出现的组件同样能独立编辑，尺寸相同也不会自动合并。
+const extraGroups=new Map();
+for(const [key,u] of unitSamples){
+  const screen=sampleScreens.get(key);
+  if(COMP_TPL_BY_KEY[key])continue;
+  const group=key.startsWith("quit")?"退出确认":"界面组件";
+  if(!extraGroups.has(group)){
+    const g={name:group,items:[]};extraGroups.set(group,g);COMP_GROUPS.push(g);
+  }
+  const c={name:key.startsWith("quit")?u.name:screen+" · "+u.name,tag:key,screen,box:[u.x,u.y,u.w,u.h],size:u.w+"×"+u.h,ids:[u.id],screens:[screen]};
+  const t={key,c,group};extraGroups.get(group).items.push(c);
+  COMP_TPL_LIST.push(t);COMP_TPL_BY_KEY[key]=t;COMP_TPL_BY_ITEM.set(c,t);
+}
+// 模板原型与实例分离。只持久化实例的目标模板和字段引用，数值仍由原数据源刷新。
+const ASSIGN_KEY="ui_proto_v21_instance_templates";
+const assignments=new Map();
+try{
+  for(const [id,a] of Object.entries(JSON.parse(localStorage.getItem(ASSIGN_KEY)||"{}"))){
+    if(a&&unitSamples.has(a.key))assignments.set(id,a);
+  }
+}catch(e){}
+function matchedControls(source,target){
+  const available=new Map(),links=Object.create(null);
+  const signature=(type,name)=>type+"|"+String(name).trim();
+  for(const c of effectiveUnit(source).controls){
+    const name=tplLabelName("w:"+source.id+"/"+c.id,c.name);
+    if(!name.trim())continue;
+    const sig=signature(c.type,name);
+    if(!available.has(sig))available.set(sig,[]);
+    available.get(sig).push(c);
+  }
+  for(const c of effectiveUnit(target).controls){
+    const from=available.get(signature(c.type,c.name))?.shift();
+    if(!from)continue;
+    // 同名且同类型才映射，重复名称按出现次序逐一配对。
+    links[c.id]=from.contentRef||[source.key,from.id];
+  }
+  return links;
+}
+const firstCore=originalUnitPlan("C").find(u=>u.id==="c-r1");
+const initialCard={key:"info-card",links:matchedControls(firstCore,unitSamples.get("info-card"))};
+const sampleChildren=new Map();
+for(const sample of unitSamples.values()){
+  const originals=sample.key.startsWith("quit")?originalQuitPlan():originalUnitPlan(sampleScreens.get(sample.key));
+  sampleChildren.set(sample.key,originals.filter(u=>u.parent===sample.id));
+}
+function applyAssignments(screen,units){
+  const result=[],replaced=new Set();
+  function add(origin){
+    const id=screen+":"+origin.id;
+    const binding=assignments.get(id)??(id==="C:c-r1"?initialCard:null);
+    if(!binding||binding.key===origin.key){result.push(origin);return;}
+    const target=unitSamples.get(binding.key);
+    const u={...target,id:origin.id,name:origin.name,parent:origin.parent,x:origin.x,y:origin.y,
+      origin,links:binding.links||{}};
+    result.push(u);
+    replaced.add(origin.id);
+    for(const child of sampleChildren.get(target.key)||[]){
+      add({...child,id:origin.id+"~"+child.id,parent:origin.id});
+    }
+  }
+  for(const u of units){
+    if(replaced.has(u.parent)){replaced.add(u.id);continue;}
+    add(u);
+  }
+  return result;
+}
+function unitPlan(screen){return applyAssignments(screen,originalUnitPlan(screen));}
+function quitPlan(){return applyAssignments("M",originalQuitPlan());}
+function templatePlan(t){
+  if(t.key==="info-card")return [unitSamples.get(t.key)];
+  if(t.key.startsWith("quit"))return originalQuitPlan();
+  if(t.key==="toast")return [toastUnit(toastExample())];
+  return originalUnitPlan(t.c.screen);
+}
+function templateSample(t){
+  // 同一模板可有多个实例，展示当前点中的那一个的文案和图形。
+  const selected=tplModeActive()&&t.key===selCompTpl&&editorNodes(cur).find(n=>n.id===selId&&n.kind==="unit"&&n.key===t.key);
+  const screen=selected?cur:t.c.screen;
+  const plan=selected?(layers.dialog.includes(selected)?quitPlan():unitPlan(screen)):templatePlan(t);
+  const source=selected?.raw||plan.find(u=>u.key===t.key)||unitSamples.get(t.key);
+  return {screen,plan,source};
+}
+function effectiveUnit(u,preview=false){
+  const o=tplOv(u.key)||{};
+  const w=o.w??u.w,h=o.h??u.h;
+  const [dx,dy]=tplAnchorShift(o.anchor,u.w,u.h,w,h);
+  const controls=[];
+  let ti=0;
+  const fields=o.controls||{};
+  const sources=new Map();
+  for(const c of [...u.children,...(o.added||[])]){
+    const patch=fields[c.id]||{};
+    if(patch.removed)continue;
+    const v={...c};
+    if(v.id==="plate"&&o.color)v.color=o.color;
+    if(v.id==="cross"&&o.textColor)v.color=o.textColor;
+    if(v.type==="text"){
+      const saved=o.texts?.[ti++];
+      if(saved){
+        for(const k of ["font","color","fontSize","align","overflow"])if(saved[k]!=null)v[k]=saved[k];
+        if(!v.field&&o.texts.length===u.children.filter(p=>p.type==="text").length)
+          for(const k of ["text","x","y","w","h"])if(saved[k]!=null)v[k]=saved[k];
+      }
+    }
+    Object.assign(v,patch);
+    if(v.stretch){
+      v.w=Math.max(1,v.w+w-(v.refW??u.w));
+      v.h=Math.max(1,v.h+h-(v.refH??u.h));
+    }else{
+      const [ax,ay]=tplAnchorFrac(v.anchor||"居中");
+      v.x+=(w-(v.refW??u.w))*ax;v.y+=(h-(v.refH??u.h))*ay;
+    }
+    if(v.field&&v.custom==null){
+      if(v.type==="text")v.text=c.text;else v.asset=c.asset;
+    }
+    const ref=u.links?.[c.id];
+    if(ref&&u.origin&&!v.custom){
+      const [key,slot]=ref;
+      const source=key===u.origin.key?u.origin:unitSamples.get(key);
+      if(source&&!sources.has(key))sources.set(key,effectiveUnit(source).controls);
+      const from=sources.get(key)?.find(control=>control.id===slot&&control.type===v.type);
+      if(from){
+        v.contentRef=ref;
+        v.field=from.field;
+        if(v.type==="text")v.text=from.text;
+        else{
+          v.asset=from.asset;v.src=from.src;
+          if(from.ratio!=null)v.ratio=from.ratio;
+        }
+      }
+    }
+    controls.push(v);
+  }
+  return {...u,x:u.x+dx,y:u.y+dy,w,h,controls,anim:o.anim};
+}
+function basePosition(n){
+  const pos=TUNE[n.tuneId||n.id]||{};
+  return {x:pos.localX??n.x,y:pos.localY??n.y};
+}
+function nodeBox(n){
+  const pos=basePosition(n);
+  if(n.owner){
+    const root=nodeBox(n.owner);pos.x+=root.x;pos.y+=root.y;
+  }
+  return {...n,...pos};
+}
+function setRect(el,r){
+  Object.assign(el.style,{left:r.x+"px",top:r.y+"px",width:r.w+"px",height:r.h+"px"});
+}
+function paintControl(el,c){
+  const style=el.style;
+  if(c.visible===false)style.display="none";
+  if(c.type==="text"){
+    style.color=c.color;style.fontFamily=c.font;style.fontSize=c.fontSize+"px";
+    style.textAlign=c.align;style.justifyContent={left:"flex-start",right:"flex-end",center:"center"}[c.align];
+    const span=document.createElement("span");
+    span.textContent=c.text;span.style.whiteSpace=c.overflow==="Wrap"?"pre-wrap":"pre";
+    if(c.overflow!=="Overflow"){span.style.overflow="hidden";span.style.maxHeight="100%";span.style.maxWidth="100%";}
+    if(c.overflow==="Ellipsis")span.style.textOverflow="ellipsis";
+    el.append(span);
+  }else if(c.asset==="rect"||c.asset==="ring"){
+    style.borderRadius=(c.radius??(c.asset==="ring"?999:0))+"px";
+    if(c.asset==="rect")style.background=c.color;
+    else style.border="2px solid "+c.color;
+    if(c.ratio!=null)style.clipPath="inset(0 "+(100-c.ratio*100)+"% 0 0 round 16px)";
+  }else if(c.asset==="file"&&/^data:image\/(png|webp|jpeg);base64,/.test(c.src||"")){
+    const im=new Image();im.src=c.src;im.draggable=false;im.alt=c.name;el.append(im);
+  }else el.innerHTML=glyphSvg(c.asset,c.color);
+}
+// 采用 EmberGame 的 UIForm / UIItem 结构。结构路径只负责层级，原实例 ID 继续用于存档和交互引用。
+const UI_FORMS={
+  A:"U_Main",B:"U_Forge",C:"U_GoldenCore",D:"U_Affinity",E:"U_Aspect",F:"U_Talisman",
+  H:"U_StageReward",I:"U_StageFail",J:"U_OfflineReward",K:"U_AspectEmpty",L:"U_ResourceHint",
+  M:"U_Stage",Q:"U_Hint",T:"U_Toast"
+};
+const UI_PANELS={
+  Panel_Top:"顶部",Panel_Bottom:"底栏",Panel_Title:"标题",Panel_Battle:"战斗",Panel_Hero:"主角",
+  Panel_Attribute:"属性",Panel_Weapon:"武器",Panel_Tab:"页签",Panel_Core:"金丹",Panel_Upgrade:"升级",
+  Panel_Affinity:"相性",Panel_Aspect:"法相",Panel_Info:"信息",Panel_Button:"操作",Panel_Talisman:"符箓",
+  Panel_Reward:"结算",Panel_Result:"战斗结果",Panel_Hint:"提示",Panel_HeroStatus:"角色状态",
+  Panel_Time:"计时",Panel_Progress:"进度",Panel_Intent:"剑意",Viewport:"列表视口",Content:"列表内容"
+};
+// 键是界面上的逻辑位置；替换模板、编辑中文名称均不改变该位置的外部引用。
+const UI_PLACEMENTS={
+  "A.enemy":"Panel_Battle/Item_EnemySpawn","A.hero":"Panel_Hero/Item_Hero",
+  "a-bar":"Panel_Progress/Item_CultivationBar","a-trib":"Panel_Button/Btn_Challenge",
+  "b-title":"Panel_Title/Item_Title","b-prev":"Panel_Weapon/Item_Preview",
+  "C.core":"Panel_Core/Item_Core","C.xw":"Panel_Core/Item_Cultivation",
+  "D.note":"Panel_Info/Item_Rule","L.balance":"Panel_Info/Item_Balance",
+  "E.head":"Panel_Title/Item_Title","E.hint":"Panel_Info/Item_Hint",
+  "f-main":"Panel_Talisman/Item_Talisman","H.result":"Panel_Reward/Item_Reward",
+  "I.result":"Panel_Result/Item_Result","J.result":"Panel_Reward/Item_OfflineReward",
+  "h-a":"Btn_Confirm","h-b":"Btn_Aspect","i-a":"Btn_Retry","i-b":"Btn_Home",
+  "j-xw":"Item_Cultivation","j-st":"Item_SpiritStone","j-ok":"Btn_Confirm",
+  "m-name":"Panel_Top/Item_Boss","M.field":"Panel_Battle/Item_Field",
+  "M.hero":"Panel_HeroStatus/Item_Hero","M.counter":"Panel_Intent/Item_Counter",
+  "M.clock":"Panel_Time/Item_Countdown","quit":"Panel_Hint/Item_Confirm",
+  "quit-continue":"Btn_Continue","quit-exit":"Btn_Exit","notice":"Panel_Hint/Item_Toast"
+};
+const UI_ITEMS={
+  "money-stone":"SpiritStone","money-yuanbao":"Ingot",dock:"Menu","btn-close":"Close",
+  "A.enemy":"EnemySpawn","A.hero":"Hero","a-bar":"CultivationBar","a-trib":"Challenge",
+  "b-title":"WeaponTitle","b-prev":"WeaponPreview","b-s1":"Attribute","b-card":"UpgradeCard",
+  "b-c1b":"Upgrade","b-tab1":"ForgeTab","c-tab":"CoreTab","c-title":"CoreTitle",
+  "C.core":"Core","C.xw":"Cultivation","c-r1":"CoreUpgrade","info-card":"InfoCard",
+  "d-tab":"AffinityTab","d-pts":"PointBar","d-0":"Affinity","d-buy":"BuyPoint","D.note":"Rule",
+  "E.head":"AspectTitle","E.hint":"AspectHint","xiang-card":"Aspect","xiang-card.locked":"AspectLocked",
+  "e-now":"AspectInfo","e-up":"AspectUpgrade","e-re":"Reroll","f-title":"TalismanTitle","f-main":"Talisman",
+  "H.result":"StageReward","h-a":"TakeReward","h-b":"ViewAspect","I.result":"StageFail",
+  "i-a":"Retry","i-b":"Home","J.result":"OfflineReward","j-xw":"Reward","j-ok":"ConfirmReward",
+  "L.balance":"Balance","m-name":"Boss","M.field":"BattleField","M.hero":"BattleHero",
+  "intent-slots":"IntentSlot","M.counter":"IntentCount","M.clock":"Countdown",
+  quit:"Confirm","quit-continue":"Continue","quit-exit":"Exit",toast:"Toast"
+};
+const UI_DEFAULT_ITEMS=new Set(["money-stone","money-yuanbao","btn-close","info-card","j-xw","j-ok","J.result","L.balance","quit","quit-continue","quit-exit","toast"]);
+function uiCategory(code){
+  if(["J","L","Q","T"].includes(code))return "Default";
+  return ["H","I","M"].includes(code)?"Stage":"Main";
+}
+function uiItemPath(key){
+  const category=UI_DEFAULT_ITEMS.has(key)?"Default":uiCategory(sampleScreens.get(key));
+  return "UIItems/"+category+"/Item_"+UI_ITEMS[key];
+}
+function uiPlacement(raw){
+  const id=raw.id.split("~").at(-1);
+  if(UI_PLACEMENTS[id])return UI_PLACEMENTS[id];
+  if(id.endsWith("-stone"))return "Panel_Top/Item_SpiritStone";
+  if(id.endsWith("-yb"))return "Panel_Top/Item_Ingot";
+  if(id.endsWith(".close"))return "Panel_Top/Btn_Close";
+  if(id.endsWith("-title"))return "Panel_Title/Item_Title";
+  if(id.endsWith(".tabs"))return "Panel_Tab/Item_Tab";
+  if(id.endsWith(".points"))return "Panel_Affinity/Item_PointBar";
+  if(id.endsWith(".buy"))return "Panel_Button/Btn_BuyPoint";
+  if(id.endsWith(".info"))return "Panel_Info/Item_Aspect";
+  if(id.endsWith(".up"))return "Panel_Button/Btn_Upgrade";
+  if(id.endsWith(".reroll"))return "Panel_Button/Btn_Reroll";
+  const index=Number(id.match(/\d+$/)?.[0]);
+  const stat=["Power","Range","Pressure"][index-1];
+  if(id.startsWith("dock-"))return "Panel_Bottom/Btn_"+["Forge","Home","Core","Talisman","Aspect"][index];
+  if(id.startsWith("b-s"))return "Panel_Attribute/Item_"+stat;
+  if(id.startsWith("b-c"))return id.endsWith("b")?"Btn_Upgrade":"Panel_Upgrade/Viewport/Content/Item_"+stat;
+  if(id.startsWith("c-r"))return "Panel_Upgrade/Viewport/Content/Item_"+["Core","Circulation","Inscription"][index-1];
+  if(id.includes(".row"))return "Panel_Affinity/Viewport/Content/Item_"+["Metal","Wood","Water","Fire","Earth"][index];
+  if(id.includes(".card"))return "Panel_Aspect/Viewport/Content/Item_Aspect"+(index+1);
+  if(id.startsWith("M.slot"))return "Panel_Intent/Item_Slot"+(index+1);
+  return "Item_"+UI_ITEMS[raw.key];
+}
+const UI_CONTROL_NAMES={
+  plate:"Bg",cross:"Close",amount:"Number",caption:"Name",circle:"Range",orb:"Core",
+  prefix:"LevelPrefix",description:"Des",desc:"Des",detail:"Des",heading:"Name",
+  currency:"CostIcon",price:"Cost",costPlate:"CostBg",extra:"InfoBg",line:"Selected",
+  hero:"Hero",lv:"Level",dot:"Dot",slash:"Slash",lit:"Fill",hp:"Hp",tip:"Hint",
+  totalLabel:"TotalTitle",elementTitle:"ElementTitle",extraLabel:"ExtraTitle",
+  left:"Left",right:"Right",have:"Count",max:"Max",plus:"Add",yb:"Ingot"
+};
+function uiControlName(c){
+  const suffix=UI_CONTROL_NAMES[c.id]||c.id.charAt(0).toUpperCase()+c.id.slice(1);
+  return (c.type==="text"?"Txt_":"Img_")+suffix;
+}
+function uiNodeRole(n){
+  if(n.structural)return n.kind==="form"?"UIForm":"RectTransform";
+  if(n.kind!=="unit")return n.type==="text"?"Text":"Image";
+  return n.uiName.startsWith("Btn_")?"Button":"UIItem";
+}
+// 显示坐标沿用左上原点。将布局转换为父级锚点、中心轴心和 Y 向上的偏移供 Unity 对照。
+function uiRect(n){
+  const pos=basePosition(n),w=n.owner?.w??1080,h=n.owner?.h??1920;
+  const stretch=n.structural||n.stretch;
+  const anchor=n.kind==="unit"?tplAnchorOf(n.key):n.anchor||"居中";
+  const [ax,ay]=stretch?[.5,.5]:tplAnchorFrac(anchor);
+  const round=v=>Math.round(v*10000)/10000;
+  return {
+    anchorMin:stretch?[0,0]:[ax,1-ay],anchorMax:stretch?[1,1]:[ax,1-ay],pivot:[.5,.5],
+    anchoredPosition:[round(pos.x+n.w/2-w*ax),round(h*ay-pos.y-n.h/2)],
+    sizeDelta:[round(n.w-(stretch?w:0)),round(n.h-(stretch?h:0))]
+  };
+}
+function uiNodeRecord(n){
+  return {name:n.uiName,path:n.path,role:uiNodeRole(n),id:n.id,parent:n.owner?.path||null,
+    label:tplLabelName("w:"+n.id,n.name),active:n.visible!==false,interactive:!!n.interactive,rectTransform:uiRect(n),
+    ...(n.kind==="form"?{prefab:"UIForms/"+uiCategory(n.code)+"/"+n.uiName}:{}),
+    ...(n.kind==="unit"?{prefab:uiItemPath(n.key),template:n.key}:{}),
+    ...(n.field?{field:n.field}:{}),...(n.slot?{slot:n.slot}:{}),
+    ...(n.type==="text"?{text:n.text}:n.asset?{image:n.asset}:{})};
+}
+
+function drawUnits(host,screen,plan,preview=false,code=screen){
+  const nodes=[],parents=new Map(),groups=new Map();
+  function mount(n,parent){
+    const asButton=host===$("mask")&&n.kind==="unit"&&parent?.kind==="unit";
+    const el=document.createElement(asButton?"button":"div");
+    if(asButton){el.type="button";n.interactive=true;}
+    n.unitNode=true;n.el=el;n.owner=parent;n.parent=parent?.id||null;
+    n.path=parent?parent.path+"/"+n.uiName:n.uiName;
+    el.className=n.structural?"ui-layer":n.kind==="unit"?"unit-root":"unit-part";
+    el.dataset.uiName=n.uiName;el.dataset.uiPath=n.path;el.dataset.uiRole=uiNodeRole(n);
+    el.dataset.part=n.id;
+    setRect(el,{...n,...(preview?{}:basePosition(n))});
+    if(!preview&&!n.structural)bindDrag(el,n.id);
+    (parent?.el||host).append(el);nodes.push(n);
+  }
+  function layer(parent,uiName,kind,name){
+    const id=parent?parent.path+"/"+uiName:uiName;
+    if(groups.has(id))return groups.get(id);
+    const n={id,code,uiName,name,kind,structural:true,x:0,y:0,
+      w:parent?.w??(code==="T"?effectiveUnit(plan[0]).w:1080),
+      h:parent?.h??(code==="T"?effectiveUnit(plan[0]).h:1920)};
+    mount(n,parent);groups.set(id,n);return n;
+  }
+  let frame=null;
+  if(code){
+    const name=code==="Q"?"退出确认":code==="T"?"提示条":SCREENS[code].name;
+    frame=layer(layer(null,UI_FORMS[code],"form",name),"Frame","frame","界面框架");
+  }
+  for(const raw of plan){
+    const u=effectiveUnit(raw,preview);
+    const segments=uiPlacement(raw).split("/"),uiName=segments.pop();
+    let parent=parents.get(raw.parent)||frame;
+    if(frame&&!raw.parent)for(const part of segments){
+      const kind=part==="Viewport"?"viewport":part==="Content"?"content":"panel";
+      parent=layer(parent,part,kind,UI_PANELS[part]);
+    }
+    const n={id:u.id,uiName,name:u.name,kind:"unit",key:u.key,x:u.x,y:u.y,w:u.w,h:u.h,raw};
+    mount(n,parent);
+    parents.set(n.id,n);
+    if(u.anim)tplApplyAnimClass(n.el,u.anim,"无");
+    if(u.key==="dock"&&dockCur(screen,+u.id.slice(-1)))n.el.classList.add("is-active");
+    for(const c of u.controls){
+      const part={...c,id:u.id+"/"+c.id,kind:c.type==="text"?"label":c.asset==="rect"?"plate":"symbol",fs:c.fontSize,key:u.key,slot:c.id};
+      part.uiName=uiControlName(c);
+      if(raw.origin)part.tuneId=screen+":"+u.id+"@"+u.key+"/"+c.id;
+      mount(part,n);
+      paintControl(part.el,c);
+      if(n.el.classList.contains("is-active")&&c.id!=="plate"&&(u.anim??"底栏选中上移")==="底栏选中上移"){
+        part.y-=14;
+        setRect(part.el,{...part,...(preview?{}:basePosition(part))});
+      }
+      if(n.el.classList.contains("is-active")&&c.id==="plate")part.el.style.boxShadow="inset 0 0 0 2px #e2bf81";
+    }
+  }
+  return nodes;
+}
+function buildDyn(id){
+  if(cur!==id)return;
+  layers.screen=id;
+  $("dyn").replaceChildren();
+  layers.dom=drawUnits($("dyn"),id,unitPlan(id));
+  if(document.body.classList.contains("tuning"))syncNodeOutline();
+}
+function previewStage(id,plan){
+  const st=document.createElement("div");st.className="tpl-stage";
+  drawUnits(st,id,plan||unitPlan(id),true,plan?null:id);
+  return st;
+}
+function isolatedPreview(pv,t){
+  const {screen,plan:s,source}=templateSample(t);
+  if(!source)return;
+  const group=[{...source,x:0,y:0,parent:""},...s.filter(u=>u.parent===source.id)];
+  const st=previewStage(screen,group);
+  const u=effectiveUnit(group[0],true);
+  st.firstChild.style.left="0px";st.firstChild.style.top="0px";
+  pv.dataset.box=[0,0,u.w,u.h].join(",");
+  pv.replaceChildren(st);
+  if(pv.closest("#tplCompTop")){
+    st.querySelectorAll(".unit-part").forEach(el=>el.onclick=ev=>{
+      ev.stopPropagation();
+      const [id,slot]=el.dataset.part.split("/");
+      const target=s.find(u=>u.id===id)||source;
+      partSelection.set(target.key,slot);
+      tplTextFoldOpen=true;
+      if(target.key!==selCompTpl){
+        const live=editorNodes(cur).find(n=>n.id===el.dataset.part&&n.key===target.key);
+        if(live)selectTemplateNode(live);
+        else tplPickComponent(COMP_TPL_BY_KEY[target.key].c);
+      }
+      else controlPanel(t);
+      $("tplTextSec").scrollIntoView({block:"nearest"});
+    });
+    markPreviewPart(t);
+  }
+}
+function unitAt(id){
+  return layers.dom.find(n=>n.id===id);
+}
+function positionHits(screen){
+  const hits=Array.from($("hot").querySelectorAll(".h"));
+  const set=(hit,id)=>{
+    const n=unitAt(id);
+    if(hit&&n){
+      setRect(hit,nodeBox(n));
+      hit.dataset.uiTarget=n.path;
+      n.interactive=true;
+    }else if(hit)hit.hidden=true;
+  };
+  if("BCDEFKL".includes(screen))set(hits[0],screen+".close");
+  if(screen==="A"){set(hits[0],"a-bar");set(hits[1],"a-trib");}
+  if(screen==="B"){
+    set(hits[1],"b-c1b");set(hits[2],"b-c2b");set(hits[3],"b-c1");hits[1].style.zIndex="1";
+  }
+  if(screen==="C"){set(hits[1],"C.tabs/right");set(hits[2],"c-r1");set(hits[3],"c-r2");}
+  if(screen==="D"){
+    set(hits[1],"D.tabs/left");
+    for(let i=0;i<5;i++){set(hits[2+i*2],"D.row"+i+"/icon");set(hits[3+i*2],"D.row"+i+"/plus");}
+    set(hits[12],"D.buy");
+  }
+  if(screen==="E"){
+    for(let i=0;i<10;i++)set(hits[i+1],"E.card"+i);
+    set(hits[11],"E.up");set(hits[12],"E.reroll");
+  }
+  if(screen==="F")set(hits[1],"f-main");
+  if(screen==="L")set(hits[1],"L.buy");
+  if(screen==="M"){for(let i=0;i<5;i++)set(hits[i],"M.slot"+i);set(hits[5],"M.counter");set(hits[6],"M.close");}
+  if(screen==="H"||screen==="I"){set(hits[0],screen.toLowerCase()+"-a");set(hits[1],screen.toLowerCase()+"-b");}
+  if(screen==="J")set(hits[0],"j-ok");
+  if(SCREENS[screen].dock)DOCK.forEach((d,i)=>{
+    const hit=mkH({...d});set(hit,"dock-"+i);$("hot").append(hit);
+  });
+}
+function syncNodeOutline(){
+  $("nodeOutline")?.remove();
+  if(!document.body.classList.contains("tuning"))return;
+  const nodes=editorNodes(cur);
+  let n=nodes.find(n=>n.id===selId);
+  if(!n)return;
+  if(tplModeActive()){
+    if(n.key!==selCompTpl)return;
+    const slot=partSelection.get(selCompTpl);
+    if(tplTextFoldOpen&&slot)n=nodes.find(p=>p.owner===n&&p.slot===slot&&p.visible!==false)||n;
+  }
+  const box=document.createElement("div");box.id="nodeOutline";
+  setRect(box,nodeBox(n));$("stage").append(box);
+}
+function syncDialogNodes(){
+  const mask=$("mask");
+  mask.replaceChildren();
+  layers.dialog=mask.classList.contains("show")?drawUnits(mask,"M",quitPlan(),false,"Q"):[];
+  if((selId?.startsWith("quit")||selId?.startsWith("U_Hint"))&&!layers.dialog.length)selId=null;
+  if(document.body.classList.contains("tuning")){renderUiTree();markSel();}
+}
+function placeNode(n){setRect(n.el,{...n,...basePosition(n)});}
+function patchWidget(id,key,val,skipSave){
+  const n=editorNodes(cur).find(w=>w.id===id);
+  if(!n||!["x","y"].includes(key))return;
+  (TUNE[n.tuneId||id]||={})[key==="x"?"localX":"localY"]=val;
+  if(!skipSave)saveTune();
+  placeNode(n);
+  if(!layers.dialog.includes(n))buildHot(cur);
+  refreshInspector();
+}
+
+
+const partSelection=new Map();
+function controlChange(key,id,patch){
+  const props=TPL_PROPS[key]||={};
+  const controls=props.controls||={};
+  controls[id]={...controls[id],...patch};
+  saveTplProps();tplAfterChange();
+}
+function addControl(key,type){
+  const o=TPL_PROPS[key]||={},id=tplNewTextId();
+  const u=effectiveUnit(unitSamples.get(key),true);
+  const ctrl=type==="image"?pic(id,"新图片","sword",0,0,64,64):txt(id,"新文字","文字",0,0,140,48,28);
+  ctrl.refW=u.w;ctrl.refH=u.h;ctrl.x=(u.w-ctrl.w)/2;ctrl.y=(u.h-ctrl.h)/2;
+  (o.added||=[]).push(ctrl);
+  partSelection.set(key,id);
+  saveTplProps();tplAfterChange();
+}
+function markPreviewPart(t){
+  const slot=partSelection.get(t.key);
+  document.querySelectorAll("#tplCompTop .unit-part").forEach(el=>{
+    el.classList.toggle("is-picked",tplTextFoldOpen&&el.dataset.part.endsWith("/"+slot)&&!el.parentElement.parentElement.classList.contains("unit-root"));
+  });
+}
+function controlPanel(t){
+  const key=t.key,box=$("tplTexts"),{plan,source:base}=templateSample(t);
+  if(!base)return;
+  const unit=effectiveUnit(base,true),list=unit.controls;
+  // null 表示明确选中整个组件；首次打开模板时仍采用默认控件。
+  const slot=partSelection.get(key);
+  const current=slot===null?null:list.find(c=>c.id===slot)||list.find(c=>c.id!=="plate")||list[0];
+  const sec=$("tplTextSec");sec.hidden=false;
+  if(current)partSelection.set(key,current.id);
+  markPreviewPart(t);
+  syncNodeOutline();
+  sec.querySelector("h4 span").textContent="组件控件 · "+list.length;
+  tplApplyTextFold();
+  const sig=JSON.stringify([key,base.id,current?.id,unit.w,unit.h,list]);
+  if(box.dataset.sig===sig)return;
+  box.dataset.sig=sig;box.replaceChildren();
+  const make=(host,tag,cls,content)=>{
+    const el=document.createElement(tag);el.className=cls;
+    if(content!=null)el.textContent=content;
+    host.append(el);return el;
+  };
+  const variants=tplSyncKeys(key);
+  if(variants.length>1){
+    const row=make(box,"label","uc-field uc-variant");make(row,"span","","样式");
+    const select=make(row,"select","tinp");select.id="unitVariant";
+    for(const k of variants)select.add(new Option(COMP_TPL_BY_KEY[k].c.name,k));
+    select.value=key;select.onchange=()=>tplPickComponent(COMP_TPL_BY_KEY[select.value].c);
+  }
+  const summary=make(box,"div","unit-list");
+  list.forEach(c=>{
+    const b=make(summary,"button","unit-row"+(c===current?" picked":""));
+    b.type="button";b.dataset.slot=c.id;
+    const ico=make(b,"span","unit-symbol");
+    ico.innerHTML=editorIcon(c.type==="text"?"label":c.asset==="rect"?"plate":c.asset,c.color);
+    make(b,"span","unit-label",c.name);
+    make(b,"small","",c.field?"数据":c.type==="image"?"图片":"文字");
+    b.onclick=()=>{partSelection.set(key,c.id);controlPanel(t);};
+  });
+  const picked=summary.querySelector(".picked");
+  if(picked)summary.scrollTop=Math.max(0,picked.offsetTop-summary.offsetTop-summary.clientHeight+picked.offsetHeight);
+  const children=plan.filter(u=>u.parent===base.id);
+  for(const child of children){
+    const link=make(box,"button","uc-link","编辑子组件 · "+child.name+" ›");
+    link.onclick=()=>{
+      const live=editorNodes(cur).find(n=>n.id===child.id&&n.key===child.key);
+      if(live)selectTemplateNode(live);
+      else tplPickComponent(COMP_TPL_BY_KEY[child.key].c);
+    };
+  }
+  if(!current)return;
+  const c=current,body=make(box,"div","unit-settings");
+  const set=delta=>controlChange(key,c.id,delta);
+  const field=(parent,name,k,value,options,type="text")=>{
+    const lb=make(parent,"label","uc-field");make(lb,"span","",name);
+    const input=make(lb,options?"select":"input","tinp");
+    if(options)for(const [v,n] of options)input.add(new Option(n,v));
+    else {input.type=type;if(type==="number")input.step="any";}
+    input.value=value;input.dataset.field=k;
+    input.onchange=()=>{
+      let v=input.value;
+      if(type==="number"){
+        v=parseFloat(v);
+        if(!Number.isFinite(v)||(["w","h","fontSize"].includes(k)&&v<=0)){input.value=value;return;}
+      }
+      const delta={[k]:v};
+      // 仅保存改动轴。不同实例的原始尺寸、锚点或位置可以不同。
+      if(["anchor","x","y","w","h"].includes(k)){
+        const ref=base.children.find(item=>item.id===c.id)||(TPL_PROPS[key]?.added||[]).find(item=>item.id===c.id);
+        const [ax,ay]=tplAnchorFrac(k==="anchor"?v:c.anchor||"居中");
+        const dw=unit.w-(ref.refW??base.w),dh=unit.h-(ref.refH??base.h);
+        if(!c.stretch){
+          if(k==="x"||k==="anchor")delta.x=(k==="x"?v:c.x)-dw*ax;
+          if(k==="y"||k==="anchor")delta.y=(k==="y"?v:c.y)-dh*ay;
+        }else if(k==="w")delta.w=v-dw;else if(k==="h")delta.h=v-dh;
+      }
+      if(k==="asset"||k==="text")delta.custom=true;
+      set(delta);
+    };
+    return input;
+  };
+  field(body,"名称","name",c.name);
+  make(body,"div","sub","相对组件左上角 · 设计像素");
+  for(const pair of [[["X","x"],["Y","y"]],[["宽","w"],["高","h"]]]){
+    const row=make(body,"div","uc-pair");
+    pair.forEach(([name,k])=>field(row,name,k,Math.round(c[k]*100)/100,null,"number"));
+  }
+  if(!c.stretch)field(body,"锚定","anchor",c.anchor||"居中",TPL_ANCHORS.map(a=>[a,a]));
+  else make(body,"div","sub","随组件宽高拉伸");
+  if(c.field){
+    const src=make(body,"div","uc-source",c.custom?"自定义内容":(c.field.startsWith("S.")?"状态 · ":"字段 · ")+c.field);
+    if(c.custom)make(src,"button","uc-link","恢复绑定").onclick=()=>{
+      const patch=TPL_PROPS[key].controls[c.id];
+      for(const k of ["text","asset","custom","src"])delete patch[k];
+      saveTplProps();tplAfterChange();
+    };
+  }
+  if(c.type==="text"){
+    field(body,"内容","text",c.text);
+    field(body,"字体","font",c.font,TPL_TEXT_FONTS.map(o=>[o.v,o.n]));
+    const row=make(body,"div","uc-pair");
+    field(row,"字号","fontSize",c.fontSize,null,"number");
+    field(row,"颜色","color",c.color,null,"color");
+    field(body,"对齐","align",c.align,[["left","左对齐"],["center","居中"],["right","右对齐"]]);
+    field(body,"换行","overflow",c.overflow,[["Wrap","自动换行"],["Overflow","溢出"],["Truncate","裁切"],["Ellipsis","省略号"]]);
+  }else{
+    const choices=[["rect","圆角矩形"],["ring","描边"],...Object.entries(glyphs).map(([k,g])=>[k,g[0]])];
+    if(c.src)choices.push(["file","导入的图片"]);
+    field(body,"图形","asset",c.asset,choices);
+    const row=make(body,"div","uc-pair");
+    field(row,"颜色","color",/^#[\da-f]{6}$/i.test(c.color)?c.color:"#ffffff",null,"color");
+    if(["rect","ring"].includes(c.asset))field(row,"圆角","radius",c.radius||0,null,"number");
+    const file=make(body,"input","uc-file");file.type="file";file.accept="image/png,image/jpeg,image/webp";
+    file.onchange=async()=>{
+      const f=file.files[0];if(!f)return;
+      if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>1024*1024){toast("请选择 1 MB 以内的 PNG、JPG 或 WebP");return;}
+      const reader=new FileReader();reader.onload=()=>set({asset:"file",src:reader.result,custom:true});reader.readAsDataURL(f);
+    };
+  }
+  const actions=make(body,"div","uc-pair");
+  make(actions,"button","uc-link","还原此项").onclick=()=>{
+    if(TPL_PROPS[key]?.controls)delete TPL_PROPS[key].controls[c.id];
+    saveTplProps();tplAfterChange();
+  };
+  make(actions,"button","uc-link danger","移除此项").onclick=()=>{
+    const props=TPL_PROPS[key]||={};
+    if(props.added?.some(x=>x.id===c.id)){
+      props.added=props.added.filter(x=>x.id!==c.id);
+      if(props.controls)delete props.controls[c.id];
+    }else ((props.controls||={})[c.id]||={}).removed=true;
+    saveTplProps();tplAfterChange();
+  };
+}
+function unitUsage(t){
+  const result=[];
+  for(const id of Object.keys(SCREENS)){
+    if(t.key==="toast")result.push({screen:id,value:id,label:SCREENS[id].name});
+    const add=(plan,dialog)=>plan.filter(u=>u.key===t.key).forEach(u=>result.push({
+      screen:id,wid:u.id,value:id+":"+u.id,dialog,
+      label:(dialog?"M 退出确认":SCREENS[id].name)+" · "+tplLabelId("w:"+u.id,u.id)
+    }));
+    add(unitPlan(id),false);
+    if(id==="M")add(quitPlan(),true);
+  }
+  return result;
+}
+
+
+const unitStartup=()=>{
+  $("mask").classList.remove("show");
+  new MutationObserver(()=>{if(!$("mask").classList.contains("show")&&layers.dialog.length)syncDialogNodes();})
+    .observe($("mask"),{attributes:true,attributeFilter:["class"]});
+  buildScreenSwitch();tplEnsureAnimStyle();fit();render("A");
+};
+function tplDefaults(t){
+  const u=unitSamples.get(t.key),bg=u?.children.find(c=>c.id==="plate");
+  return {w:u?.w,h:u?.h,color:bg?.color||"transparent",textColor:t.key==="btn-close"?PAPER:null,anim:t.key==="dock"?"底栏选中上移":"无",anchor:"左上"};
+}
+function tplValues(t){
+  const v={...tplDefaults(t),...tplOv(t.key)};
+  v.color=v.controls?.plate?.color??v.color;
+  v.textColor=v.controls?.cross?.color??v.textColor;
+  return v;
+}
+function tplKindOf(t){return t.key==="toast"?"dom":"widget";}
+function tplIsDock(t){return t.key==="dock";}
+function tplBaseWidget(t){const raw=unitSamples.get(t.key);return raw?{raw}:null;}
+function tplWidgetInstances(t){return unitUsage(t).map(it=>({screen:it.screen,id:it.wid}));}
+function tplKeyForWidget(screen,w){return w.key||null;}
+function tplPickComponent(c){
+  instanceAddress=null;
+  selCompTpl=compTplKeyOf(c);
+  const t=COMP_TPL_BY_KEY[selCompTpl];
+  const entries=unitUsage(t);
+  if(t.key==="toast")toast(toastExample(),4500);else $("toast").classList.remove("show");
+  const entry=entries.find(item=>item.screen===cur)||entries.find(item=>item.screen===c.screen)||entries[0];
+  if(entry&&entry.screen!==cur)render(entry.screen);
+  if(entry?.dialog)confirmQuit();else $("mask").classList.remove("show");
+  selId=entry?.wid||null;
+  markSel();markTplSelection();tplCompTopSync(true);
+}
+function showNodePath(n,t){
+  const box=$("nodePath");
+  box.hidden=!n&&!t;
+  if(box.hidden)return;
+  const summary=box.querySelector("summary"),details=box.querySelector("div");
+  if(!n){
+    summary.textContent="Item_"+UI_ITEMS[t.key];
+    details.textContent=uiItemPath(t.key);
+    return;
+  }
+  const item=uiNodeRecord(n),rect=item.rectTransform;
+  summary.textContent=item.name;
+  details.textContent=[item.path,item.prefab,
+    "Anchor Min  "+rect.anchorMin.join(", ")+"   Max  "+rect.anchorMax.join(", "),
+    "Pivot  "+rect.pivot.join(", "),"Anchored Position  "+rect.anchoredPosition.join(", "),
+    "Size Delta  "+rect.sizeDelta.join(", ")].filter(Boolean).join("\n");
+}
+function refreshPanelInfo(){
+  syncNodeOutline();
+  if(tplModeActive())return;
+  const n=editorNodes(cur).find(w=>w.id===selId);
+  if(!n)return;
+  const anchor=n.structural||n.stretch?"双向拉伸":n.kind==="unit"?tplAnchorOf(n.key):n.anchor||"居中";
+  $("insp").querySelector(".anc .an").textContent=anchor;
+  tplAnchorSvg(anchor);
+  $("iCol").textContent=n.structural?"透明容器":[n.fs?"字号 "+n.fs+" px":"",n.color,n.text,n.field?"数据 · "+n.field:""].filter(Boolean).join("  ");
+  $("iPos").textContent=n.owner?"相对「"+n.owner.name+"」左上角 · 设计像素":"画布位置 · 设计像素";
+}
+const priorCat=setLeftCat;
+setLeftCat=function(cat){
+  priorCat(cat);
+  if(leftCat==="screens"){
+    document.querySelectorAll("#tplScreens .tpl-card").forEach(card=>{
+      const pv=card.querySelector(".tpl-pv");
+      fillTplPreview(pv,card.dataset.ids.split(",")[0],[0,0,1080,1920],pv.dataset.kind);
+    });
+    renderUiTree();
+  }
+  refreshInspector();
+};
+$("bTune").addEventListener("click",syncNodeOutline);
+unitStartup();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+title: 竹林对对碰
+status: local-prototype
+source: Develop/GameEngine/packs/classics/garden.mjs
+inputs:
+  note: 麻将, 配对, 遮挡, 叠层
+flow:
+  version: classics-3

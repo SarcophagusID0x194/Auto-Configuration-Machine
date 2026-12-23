@@ -1,0 +1,7 @@
+title: 彩虹倒水
+status: local-prototype
+source: Develop/GameEngine/packs/classics/garden.mjs
+inputs:
+  note: 倒水, 液体, 颜色分类, 容量
+flow:
+  version: classics-3

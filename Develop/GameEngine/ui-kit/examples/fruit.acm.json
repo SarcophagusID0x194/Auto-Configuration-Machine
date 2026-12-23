@@ -1,0 +1,23 @@
+{
+  "recipe": {
+    "version": 1,
+    "game": "match",
+    "skin": "grove",
+    "title": "果味连消",
+    "cta": "开始消除",
+    "layout": "poster",
+    "levelStyle": "list",
+    "button": "solid",
+    "navigation": "icons",
+    "wallet": true,
+    "progress": true,
+    "enabled": ["U_Task", "U_Shop", "U_Aspect"],
+    "dim": true,
+    "muted": false,
+    "balance": 300,
+    "bonus": 50,
+    "variants": { "level": "accent" }
+  },
+  "custom": "",
+  "customName": ""
+}

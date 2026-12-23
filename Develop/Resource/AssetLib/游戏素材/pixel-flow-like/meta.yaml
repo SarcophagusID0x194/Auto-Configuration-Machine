@@ -1,0 +1,13 @@
+id: pixel-flow-like
+type: project-snapshot
+category: 游戏素材
+star: 0
+tags: [轨道消除, WebGL2, 像素画, Blender]
+version: "2026-12-18"
+source:
+  origin: 用户本机 Pixel Flow Like Web 工程
+  license: 内部复用，外发前核对所含依赖及素材
+location: Snapshot/
+meaning: |
+  经典版与立体版。八幅像素关卡、射线消除、候场队列、相机、Blender 发射器和模型脚本。
+used_by: [minigame-develop-flow]
