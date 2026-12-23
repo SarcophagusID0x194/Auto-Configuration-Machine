@@ -1,0 +1,946 @@
+﻿界面,模板,节点,父节点,名称,类型,局部X,局部Y,宽,高,字段,文本或图形,默认可见,规范节点名,路径,角色,逻辑预制体
+A,,U_Main,,A 主界面,界面,0,0,1080,1920,,,True,U_Main,U_Main,UIForm,UIForms/Main/U_Main
+A,,U_Main/Frame,U_Main,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Main/Frame,RectTransform,
+A,,U_Main/Frame/Panel_Top,U_Main/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_Main/Frame/Panel_Top,RectTransform,
+A,money-stone,A-stone,U_Main/Frame/Panel_Top,灵石,组件,42,43,196.875,90,,,True,Item_SpiritStone,U_Main/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+A,money-stone,A-stone/plate,A-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Main/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+A,money-stone,A-stone/icon,A-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_Main/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+A,money-stone,A-stone/amount,A-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_Main/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+A,money-yuanbao,A-yb,U_Main/Frame/Panel_Top,元宝,组件,256,43,196.875,90,,,True,Item_Ingot,U_Main/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+A,money-yuanbao,A-yb/plate,A-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Main/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+A,money-yuanbao,A-yb/icon,A-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_Main/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+A,money-yuanbao,A-yb/amount,A-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_Main/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+A,,U_Main/Frame/Panel_Bottom,U_Main/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_Main/Frame/Panel_Bottom,RectTransform,
+A,dock,dock-0,U_Main/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_Main/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+A,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Main/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+A,dock,dock-0/icon,dock-0,入口图标,图片,37,10,70,70,dock.icon,sword,True,Img_Icon,U_Main/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+A,dock,dock-0/caption,dock-0,入口标题,文字,0,88,144,43,dock.name,养剑,True,Txt_Name,U_Main/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+A,dock,dock-1,U_Main/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_Main/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+A,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Main/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+A,dock,dock-1/icon,dock-1,入口图标,图片,37,-4,70,70,dock.icon,home,True,Img_Icon,U_Main/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+A,dock,dock-1/caption,dock-1,入口标题,文字,0,74,144,43,dock.name,主,True,Txt_Name,U_Main/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+A,dock,dock-2,U_Main/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_Main/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+A,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Main/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+A,dock,dock-2/icon,dock-2,入口图标,图片,37,10,70,70,dock.icon,core,True,Img_Icon,U_Main/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+A,dock,dock-2/caption,dock-2,入口标题,文字,0,88,144,43,dock.name,金丹,True,Txt_Name,U_Main/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+A,dock,dock-3,U_Main/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_Main/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+A,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Main/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+A,dock,dock-3/icon,dock-3,入口图标,图片,37,10,70,70,dock.icon,fu,True,Img_Icon,U_Main/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+A,dock,dock-3/caption,dock-3,入口标题,文字,0,88,144,43,dock.name,符箓,True,Txt_Name,U_Main/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+A,dock,dock-4,U_Main/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_Main/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+A,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Main/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+A,dock,dock-4/icon,dock-4,入口图标,图片,37,10,70,70,dock.icon,xiang,True,Img_Icon,U_Main/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+A,dock,dock-4/caption,dock-4,入口标题,文字,0,88,144,43,dock.name,法相,True,Txt_Name,U_Main/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+A,,U_Main/Frame/Panel_Battle,U_Main/Frame,战斗,功能面板,0,0,1080,1920,,,True,Panel_Battle,U_Main/Frame/Panel_Battle,RectTransform,
+A,A.enemy,A.enemy,U_Main/Frame/Panel_Battle,敌人区域,组件,295,525,490,490,,,True,Item_EnemySpawn,U_Main/Frame/Panel_Battle/Item_EnemySpawn,UIItem,UIItems/Main/Item_EnemySpawn
+A,A.enemy,A.enemy/circle,A.enemy,范围,图片,0,0,490,490,,ring,True,Img_Range,U_Main/Frame/Panel_Battle/Item_EnemySpawn/Img_Range,Image,
+A,A.enemy,A.enemy/spawn,A.enemy,出现处,文字,0,174,490,140,,敌人出现处,True,Txt_Spawn,U_Main/Frame/Panel_Battle/Item_EnemySpawn/Txt_Spawn,Text,
+A,,U_Main/Frame/Panel_Hero,U_Main/Frame,主角,功能面板,0,0,1080,1920,,,True,Panel_Hero,U_Main/Frame/Panel_Hero,RectTransform,
+A,A.hero,A.hero,U_Main/Frame/Panel_Hero,主角区域,组件,182,1020,716,716,,,True,Item_Hero,U_Main/Frame/Panel_Hero/Item_Hero,UIItem,UIItems/Main/Item_Hero
+A,A.hero,A.hero/circle,A.hero,范围,图片,0,0,716,716,,ring,True,Img_Range,U_Main/Frame/Panel_Hero/Item_Hero/Img_Range,Image,
+A,A.hero,A.hero/hero,A.hero,主角,文字,0,64,716,160,,主角,True,Txt_Hero,U_Main/Frame/Panel_Hero/Item_Hero/Txt_Hero,Text,
+A,A.hero,A.hero/realm,A.hero,境界,文字,151,300,136,76,hero.realm,炼气,True,Txt_Realm,U_Main/Frame/Panel_Hero/Item_Hero/Txt_Realm,Text,
+A,A.hero,A.hero/dot,A.hero,分隔,文字,289,300,64,76,,·,True,Txt_Dot,U_Main/Frame/Panel_Hero/Item_Hero/Txt_Dot,Text,
+A,A.hero,A.hero/rank,A.hero,重数,文字,357,300,186,76,hero.rank,第一重,True,Txt_Rank,U_Main/Frame/Panel_Hero/Item_Hero/Txt_Rank,Text,
+A,,U_Main/Frame/Panel_Progress,U_Main/Frame,进度,功能面板,0,0,1080,1920,,,True,Panel_Progress,U_Main/Frame/Panel_Progress,RectTransform,
+A,a-bar,a-bar,U_Main/Frame/Panel_Progress,修为条,组件,111,1414,919,62,,,True,Item_CultivationBar,U_Main/Frame/Panel_Progress/Item_CultivationBar,UIItem,UIItems/Main/Item_CultivationBar
+A,a-bar,a-bar/plate,a-bar,底板,图片 · 底板,0,7,854,48,,rect,True,Img_Bg,U_Main/Frame/Panel_Progress/Item_CultivationBar/Img_Bg,Image,
+A,a-bar,a-bar/fill,a-bar,当前进度,图片 · 底板,4,11,846,40,S.xiuwei / S.xiuweiMax,rect,True,Img_Fill,U_Main/Frame/Panel_Progress/Item_CultivationBar/Img_Fill,Image,
+A,a-bar,a-bar/percent,a-bar,修为百分比,文字,854,0,46,62,progress.percent,62,True,Txt_Percent,U_Main/Frame/Panel_Progress/Item_CultivationBar/Txt_Percent,Text,
+A,a-bar,a-bar/unit,a-bar,百分号,文字,900,0,19,62,,%,True,Txt_Unit,U_Main/Frame/Panel_Progress/Item_CultivationBar/Txt_Unit,Text,
+A,,U_Main/Frame/Panel_Button,U_Main/Frame,操作,功能面板,0,0,1080,1920,,,True,Panel_Button,U_Main/Frame/Panel_Button,RectTransform,
+A,a-trib,a-trib,U_Main/Frame/Panel_Button,渡劫,组件,296,1543,478,114,,,True,Btn_Challenge,U_Main/Frame/Panel_Button/Btn_Challenge,Button,UIItems/Main/Item_Challenge
+A,a-trib,a-trib/plate,a-trib,底板,图片 · 底板,0,0,478,114,,rect,True,Img_Bg,U_Main/Frame/Panel_Button/Btn_Challenge/Img_Bg,Image,
+A,a-trib,a-trib/caption,a-trib,按钮文字,文字,0,0,478,114,,渡劫,True,Txt_Name,U_Main/Frame/Panel_Button/Btn_Challenge/Txt_Name,Text,
+B,,U_Forge,,B 锻造,界面,0,0,1080,1920,,,True,U_Forge,U_Forge,UIForm,UIForms/Main/U_Forge
+B,,U_Forge/Frame,U_Forge,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Forge/Frame,RectTransform,
+B,,U_Forge/Frame/Panel_Top,U_Forge/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_Forge/Frame/Panel_Top,RectTransform,
+B,money-stone,B-stone,U_Forge/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_Forge/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+B,money-stone,B-stone/plate,B-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Forge/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+B,money-stone,B-stone/icon,B-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_Forge/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+B,money-stone,B-stone/amount,B-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_Forge/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+B,money-yuanbao,B-yb,U_Forge/Frame/Panel_Top,元宝,组件,256,32,196.875,90,,,True,Item_Ingot,U_Forge/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+B,money-yuanbao,B-yb/plate,B-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Forge/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+B,money-yuanbao,B-yb/icon,B-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_Forge/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+B,money-yuanbao,B-yb/amount,B-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_Forge/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+B,btn-close,B.close,U_Forge/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_Forge/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+B,btn-close,B.close/plate,B.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_Forge/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+B,btn-close,B.close/cross,B.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_Forge/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+B,,U_Forge/Frame/Panel_Bottom,U_Forge/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_Forge/Frame/Panel_Bottom,RectTransform,
+B,dock,dock-0,U_Forge/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_Forge/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+B,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Forge/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+B,dock,dock-0/icon,dock-0,入口图标,图片,37,-4,70,70,dock.icon,sword,True,Img_Icon,U_Forge/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+B,dock,dock-0/caption,dock-0,入口标题,文字,0,74,144,43,dock.name,养剑,True,Txt_Name,U_Forge/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+B,dock,dock-1,U_Forge/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_Forge/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+B,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Forge/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+B,dock,dock-1/icon,dock-1,入口图标,图片,37,10,70,70,dock.icon,home,True,Img_Icon,U_Forge/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+B,dock,dock-1/caption,dock-1,入口标题,文字,0,88,144,43,dock.name,主,True,Txt_Name,U_Forge/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+B,dock,dock-2,U_Forge/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_Forge/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+B,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Forge/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+B,dock,dock-2/icon,dock-2,入口图标,图片,37,10,70,70,dock.icon,core,True,Img_Icon,U_Forge/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+B,dock,dock-2/caption,dock-2,入口标题,文字,0,88,144,43,dock.name,金丹,True,Txt_Name,U_Forge/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+B,dock,dock-3,U_Forge/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_Forge/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+B,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Forge/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+B,dock,dock-3/icon,dock-3,入口图标,图片,37,10,70,70,dock.icon,fu,True,Img_Icon,U_Forge/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+B,dock,dock-3/caption,dock-3,入口标题,文字,0,88,144,43,dock.name,符箓,True,Txt_Name,U_Forge/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+B,dock,dock-4,U_Forge/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_Forge/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+B,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Forge/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+B,dock,dock-4/icon,dock-4,入口图标,图片,37,10,70,70,dock.icon,xiang,True,Img_Icon,U_Forge/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+B,dock,dock-4/caption,dock-4,入口标题,文字,0,88,144,43,dock.name,法相,True,Txt_Name,U_Forge/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+B,,U_Forge/Frame/Panel_Title,U_Forge/Frame,标题,功能面板,0,0,1080,1920,,,True,Panel_Title,U_Forge/Frame/Panel_Title,RectTransform,
+B,b-title,b-title,U_Forge/Frame/Panel_Title,标题,组件,356,124,450,94,,,True,Item_Title,U_Forge/Frame/Panel_Title/Item_Title,UIItem,UIItems/Main/Item_WeaponTitle
+B,b-title,b-title/plate,b-title,底板,图片 · 底板,0,0,450,94,,rect,True,Img_Bg,U_Forge/Frame/Panel_Title/Item_Title/Img_Bg,Image,
+B,b-title,b-title/title,b-title,界面标题,文字,0,0,450,94,screen.title,养剑,True,Txt_Title,U_Forge/Frame/Panel_Title/Item_Title/Txt_Title,Text,
+B,,U_Forge/Frame/Panel_Weapon,U_Forge/Frame,武器,功能面板,0,0,1080,1920,,,True,Panel_Weapon,U_Forge/Frame/Panel_Weapon,RectTransform,
+B,b-prev,b-prev,U_Forge/Frame/Panel_Weapon,预览框,组件,51,281,978,327,,,True,Item_Preview,U_Forge/Frame/Panel_Weapon/Item_Preview,UIItem,UIItems/Main/Item_WeaponPreview
+B,b-prev,b-prev/plate,b-prev,底板,图片 · 底板,0,0,978,327,,rect,True,Img_Bg,U_Forge/Frame/Panel_Weapon/Item_Preview/Img_Bg,Image,
+B,b-prev,b-prev/weapon,b-prev,武器立绘,图片,359,21,260,278,weapon.icon,sword,True,Img_Weapon,U_Forge/Frame/Panel_Weapon/Item_Preview/Img_Weapon,Image,
+B,,U_Forge/Frame/Panel_Attribute,U_Forge/Frame,属性,功能面板,0,0,1080,1920,,,True,Panel_Attribute,U_Forge/Frame/Panel_Attribute,RectTransform,
+B,b-s1,b-s1,U_Forge/Frame/Panel_Attribute,力量统计,组件,147,627,262,103,,,True,Item_Power,U_Forge/Frame/Panel_Attribute/Item_Power,UIItem,UIItems/Main/Item_Attribute
+B,b-s1,b-s1/icon,b-s1,属性图标,图片,26,17,67,67,stat.icon,power,True,Img_Icon,U_Forge/Frame/Panel_Attribute/Item_Power/Img_Icon,Image,
+B,b-s1,b-s1/value,b-s1,属性值,文字,102,0,118,52,stat.value,1.0,True,Txt_Value,U_Forge/Frame/Panel_Attribute/Item_Power/Txt_Value,Text,
+B,b-s1,b-s1/name,b-s1,属性名,文字,102,52,118,48,stat.name,力量,True,Txt_Name,U_Forge/Frame/Panel_Attribute/Item_Power/Txt_Name,Text,
+B,,U_Forge/Frame/Panel_Upgrade,U_Forge/Frame,升级,功能面板,0,0,1080,1920,,,True,Panel_Upgrade,U_Forge/Frame/Panel_Upgrade,RectTransform,
+B,,U_Forge/Frame/Panel_Upgrade/Viewport,U_Forge/Frame/Panel_Upgrade,列表视口,列表视口,0,0,1080,1920,,,True,Viewport,U_Forge/Frame/Panel_Upgrade/Viewport,RectTransform,
+B,,U_Forge/Frame/Panel_Upgrade/Viewport/Content,U_Forge/Frame/Panel_Upgrade/Viewport,列表内容,列表内容,0,0,1080,1920,,,True,Content,U_Forge/Frame/Panel_Upgrade/Viewport/Content,RectTransform,
+B,b-card,b-c1,U_Forge/Frame/Panel_Upgrade/Viewport/Content,力量升级卡,组件,50,844,980,182,,,True,Item_Power,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power,UIItem,UIItems/Main/Item_UpgradeCard
+B,b-card,b-c1/plate,b-c1,底板,图片 · 底板,0,0,980,182,,rect,True,Img_Bg,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Img_Bg,Image,
+B,b-card,b-c1/name,b-c1,属性名,文字,26,13,106,61,stat.name,力量,True,Txt_Name,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Txt_Name,Text,
+B,b-card,b-c1/prefix,b-c1,等级前缀,文字,160,16,64,56,,Lv.,True,Txt_LevelPrefix,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Txt_LevelPrefix,Text,
+B,b-card,b-c1/level,b-c1,等级,文字,226,16,70,56,S.statLevels[0],01,True,Txt_Level,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Txt_Level,Text,
+B,b-card,b-c1/description,b-c1,属性说明,文字,26,79,747,72,stat.description,同化附近灵气时消耗，耗尽则飞回。,True,Txt_Des,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Txt_Des,Text,
+B,b-c1b,b-c1b,b-c1,力量升级,组件,793,16,170,150,,,True,Btn_Upgrade,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Btn_Upgrade,Button,UIItems/Main/Item_Upgrade
+B,b-c1b,b-c1b/plate,b-c1b,底板,图片 · 底板,0,0,170,150,,rect,True,Img_Bg,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Btn_Upgrade/Img_Bg,Image,
+B,b-c1b,b-c1b/caption,b-c1b,按钮文字,文字,0,13,170,56,,升级,True,Txt_Name,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Btn_Upgrade/Txt_Name,Text,
+B,b-c1b,b-c1b/currency,b-c1b,消耗图标,图片,28,86,36,36,,stone,True,Img_CostIcon,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Btn_Upgrade/Img_CostIcon,Image,
+B,b-c1b,b-c1b/price,b-c1b,升级费用,文字,70,70,82,66,stat.cost,100,True,Txt_Cost,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Power/Btn_Upgrade/Txt_Cost,Text,
+B,b-s1,b-s2,U_Forge/Frame/Panel_Attribute,范围统计,组件,432,627,262,103,,,True,Item_Range,U_Forge/Frame/Panel_Attribute/Item_Range,UIItem,UIItems/Main/Item_Attribute
+B,b-s1,b-s2/icon,b-s2,属性图标,图片,26,17,67,67,stat.icon,range,True,Img_Icon,U_Forge/Frame/Panel_Attribute/Item_Range/Img_Icon,Image,
+B,b-s1,b-s2/value,b-s2,属性值,文字,102,0,118,52,stat.value,18,True,Txt_Value,U_Forge/Frame/Panel_Attribute/Item_Range/Txt_Value,Text,
+B,b-s1,b-s2/name,b-s2,属性名,文字,102,52,118,48,stat.name,范围,True,Txt_Name,U_Forge/Frame/Panel_Attribute/Item_Range/Txt_Name,Text,
+B,b-card,b-c2,U_Forge/Frame/Panel_Upgrade/Viewport/Content,范围升级卡,组件,50,1046.5,980,182,,,True,Item_Range,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range,UIItem,UIItems/Main/Item_UpgradeCard
+B,b-card,b-c2/plate,b-c2,底板,图片 · 底板,0,0,980,182,,rect,True,Img_Bg,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Img_Bg,Image,
+B,b-card,b-c2/name,b-c2,属性名,文字,26,13,106,61,stat.name,范围,True,Txt_Name,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Txt_Name,Text,
+B,b-card,b-c2/prefix,b-c2,等级前缀,文字,160,16,64,56,,Lv.,True,Txt_LevelPrefix,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Txt_LevelPrefix,Text,
+B,b-card,b-c2/level,b-c2,等级,文字,226,16,70,56,S.statLevels[1],01,True,Txt_Level,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Txt_Level,Text,
+B,b-card,b-c2/description,b-c2,属性说明,文字,26,79,747,72,stat.description,剑丸飞行时，可同化周围灵气的距离。,True,Txt_Des,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Txt_Des,Text,
+B,b-c1b,b-c2b,b-c2,范围升级,组件,793,16,170,150,,,True,Btn_Upgrade,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Btn_Upgrade,Button,UIItems/Main/Item_Upgrade
+B,b-c1b,b-c2b/plate,b-c2b,底板,图片 · 底板,0,0,170,150,,rect,True,Img_Bg,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Btn_Upgrade/Img_Bg,Image,
+B,b-c1b,b-c2b/caption,b-c2b,按钮文字,文字,0,13,170,56,,升级,True,Txt_Name,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Btn_Upgrade/Txt_Name,Text,
+B,b-c1b,b-c2b/currency,b-c2b,消耗图标,图片,28,86,36,36,,stone,True,Img_CostIcon,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Btn_Upgrade/Img_CostIcon,Image,
+B,b-c1b,b-c2b/price,b-c2b,升级费用,文字,70,70,82,66,stat.cost,150,True,Txt_Cost,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Range/Btn_Upgrade/Txt_Cost,Text,
+B,b-s1,b-s3,U_Forge/Frame/Panel_Attribute,压强统计,组件,717,627,262,103,,,True,Item_Pressure,U_Forge/Frame/Panel_Attribute/Item_Pressure,UIItem,UIItems/Main/Item_Attribute
+B,b-s1,b-s3/icon,b-s3,属性图标,图片,26,17,67,67,stat.icon,press,True,Img_Icon,U_Forge/Frame/Panel_Attribute/Item_Pressure/Img_Icon,Image,
+B,b-s1,b-s3/value,b-s3,属性值,文字,102,0,118,52,stat.value,1,True,Txt_Value,U_Forge/Frame/Panel_Attribute/Item_Pressure/Txt_Value,Text,
+B,b-s1,b-s3/name,b-s3,属性名,文字,102,52,118,48,stat.name,压强,True,Txt_Name,U_Forge/Frame/Panel_Attribute/Item_Pressure/Txt_Name,Text,
+B,b-card,b-c3,U_Forge/Frame/Panel_Upgrade/Viewport/Content,压强升级卡,组件,50,1249,980,182,,,True,Item_Pressure,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure,UIItem,UIItems/Main/Item_UpgradeCard
+B,b-card,b-c3/plate,b-c3,底板,图片 · 底板,0,0,980,182,,rect,True,Img_Bg,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Img_Bg,Image,
+B,b-card,b-c3/name,b-c3,属性名,文字,26,13,106,61,stat.name,压强,True,Txt_Name,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Txt_Name,Text,
+B,b-card,b-c3/prefix,b-c3,等级前缀,文字,160,16,64,56,,Lv.,True,Txt_LevelPrefix,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Txt_LevelPrefix,Text,
+B,b-card,b-c3/level,b-c3,等级,文字,226,16,70,56,S.statLevels[2],01,True,Txt_Level,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Txt_Level,Text,
+B,b-card,b-c3/description,b-c3,属性说明,文字,26,79,747,72,stat.description,为 1 时打 1 块，再升可贯穿相应块数。,True,Txt_Des,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Txt_Des,Text,
+B,b-c1b,b-c3b,b-c3,压强升级,组件,793,16,170,150,,,True,Btn_Upgrade,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Btn_Upgrade,Button,UIItems/Main/Item_Upgrade
+B,b-c1b,b-c3b/plate,b-c3b,底板,图片 · 底板,0,0,170,150,,rect,True,Img_Bg,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Btn_Upgrade/Img_Bg,Image,
+B,b-c1b,b-c3b/caption,b-c3b,按钮文字,文字,0,13,170,56,,升级,True,Txt_Name,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Btn_Upgrade/Txt_Name,Text,
+B,b-c1b,b-c3b/currency,b-c3b,消耗图标,图片,28,86,36,36,,stone,True,Img_CostIcon,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Btn_Upgrade/Img_CostIcon,Image,
+B,b-c1b,b-c3b/price,b-c3b,升级费用,文字,70,70,82,66,stat.cost,200,True,Txt_Cost,U_Forge/Frame/Panel_Upgrade/Viewport/Content/Item_Pressure/Btn_Upgrade/Txt_Cost,Text,
+B,,U_Forge/Frame/Panel_Tab,U_Forge/Frame,页签,功能面板,0,0,1080,1920,,,True,Panel_Tab,U_Forge/Frame/Panel_Tab,RectTransform,
+B,b-tab1,B.tabs,U_Forge/Frame/Panel_Tab,页签,组件,335,750,410,74,,,True,Item_Tab,U_Forge/Frame/Panel_Tab/Item_Tab,UIItem,UIItems/Main/Item_ForgeTab
+B,b-tab1,B.tabs/left,B.tabs,左页签,文字,0,0,193,61,,升级,True,Txt_Left,U_Forge/Frame/Panel_Tab/Item_Tab/Txt_Left,Text,
+B,b-tab1,B.tabs/right,B.tabs,右页签,文字,217,0,193,61,tabs.secondary,洗练,True,Txt_Right,U_Forge/Frame/Panel_Tab/Item_Tab/Txt_Right,Text,
+B,b-tab1,B.tabs/line,B.tabs,选中线,图片 · 底板,43,66,108,5,tabs.active,rect,True,Img_Selected,U_Forge/Frame/Panel_Tab/Item_Tab/Img_Selected,Image,
+C,,U_GoldenCore,,C 金丹·本命,界面,0,0,1080,1920,,,True,U_GoldenCore,U_GoldenCore,UIForm,UIForms/Main/U_GoldenCore
+C,,U_GoldenCore/Frame,U_GoldenCore,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_GoldenCore/Frame,RectTransform,
+C,,U_GoldenCore/Frame/Panel_Top,U_GoldenCore/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_GoldenCore/Frame/Panel_Top,RectTransform,
+C,money-stone,C-stone,U_GoldenCore/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_GoldenCore/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+C,money-stone,C-stone/plate,C-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+C,money-stone,C-stone/icon,C-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_GoldenCore/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+C,money-stone,C-stone/amount,C-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_GoldenCore/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+C,money-yuanbao,C-yb,U_GoldenCore/Frame/Panel_Top,元宝,组件,256,32,196.875,90,,,True,Item_Ingot,U_GoldenCore/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+C,money-yuanbao,C-yb/plate,C-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+C,money-yuanbao,C-yb/icon,C-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_GoldenCore/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+C,money-yuanbao,C-yb/amount,C-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_GoldenCore/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+C,btn-close,C.close,U_GoldenCore/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_GoldenCore/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+C,btn-close,C.close/plate,C.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+C,btn-close,C.close/cross,C.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_GoldenCore/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+C,,U_GoldenCore/Frame/Panel_Bottom,U_GoldenCore/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_GoldenCore/Frame/Panel_Bottom,RectTransform,
+C,dock,dock-0,U_GoldenCore/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_GoldenCore/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+C,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+C,dock,dock-0/icon,dock-0,入口图标,图片,37,10,70,70,dock.icon,sword,True,Img_Icon,U_GoldenCore/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+C,dock,dock-0/caption,dock-0,入口标题,文字,0,88,144,43,dock.name,养剑,True,Txt_Name,U_GoldenCore/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+C,dock,dock-1,U_GoldenCore/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_GoldenCore/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+C,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+C,dock,dock-1/icon,dock-1,入口图标,图片,37,10,70,70,dock.icon,home,True,Img_Icon,U_GoldenCore/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+C,dock,dock-1/caption,dock-1,入口标题,文字,0,88,144,43,dock.name,主,True,Txt_Name,U_GoldenCore/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+C,dock,dock-2,U_GoldenCore/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_GoldenCore/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+C,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+C,dock,dock-2/icon,dock-2,入口图标,图片,37,-4,70,70,dock.icon,core,True,Img_Icon,U_GoldenCore/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+C,dock,dock-2/caption,dock-2,入口标题,文字,0,74,144,43,dock.name,金丹,True,Txt_Name,U_GoldenCore/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+C,dock,dock-3,U_GoldenCore/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_GoldenCore/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+C,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+C,dock,dock-3/icon,dock-3,入口图标,图片,37,10,70,70,dock.icon,fu,True,Img_Icon,U_GoldenCore/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+C,dock,dock-3/caption,dock-3,入口标题,文字,0,88,144,43,dock.name,符箓,True,Txt_Name,U_GoldenCore/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+C,dock,dock-4,U_GoldenCore/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_GoldenCore/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+C,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+C,dock,dock-4/icon,dock-4,入口图标,图片,37,10,70,70,dock.icon,xiang,True,Img_Icon,U_GoldenCore/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+C,dock,dock-4/caption,dock-4,入口标题,文字,0,88,144,43,dock.name,法相,True,Txt_Name,U_GoldenCore/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+C,,U_GoldenCore/Frame/Panel_Tab,U_GoldenCore/Frame,页签,功能面板,0,0,1080,1920,,,True,Panel_Tab,U_GoldenCore/Frame/Panel_Tab,RectTransform,
+C,c-tab,C.tabs,U_GoldenCore/Frame/Panel_Tab,页签,组件,335,893,410,74,,,True,Item_Tab,U_GoldenCore/Frame/Panel_Tab/Item_Tab,UIItem,UIItems/Main/Item_CoreTab
+C,c-tab,C.tabs/left,C.tabs,左页签,文字,0,0,193,61,,升级,True,Txt_Left,U_GoldenCore/Frame/Panel_Tab/Item_Tab/Txt_Left,Text,
+C,c-tab,C.tabs/right,C.tabs,右页签,文字,217,0,193,61,tabs.secondary,相性,True,Txt_Right,U_GoldenCore/Frame/Panel_Tab/Item_Tab/Txt_Right,Text,
+C,c-tab,C.tabs/line,C.tabs,选中线,图片 · 底板,43,66,108,5,tabs.active,rect,True,Img_Selected,U_GoldenCore/Frame/Panel_Tab/Item_Tab/Img_Selected,Image,
+C,,U_GoldenCore/Frame/Panel_Title,U_GoldenCore/Frame,标题,功能面板,0,0,1080,1920,,,True,Panel_Title,U_GoldenCore/Frame/Panel_Title,RectTransform,
+C,c-title,c-title,U_GoldenCore/Frame/Panel_Title,金丹标题,组件,486,42,300,64,,,True,Item_Title,U_GoldenCore/Frame/Panel_Title/Item_Title,UIItem,UIItems/Main/Item_CoreTitle
+C,c-title,c-title/title,c-title,主标题,文字,2,0,104,64,,金丹,True,Txt_Title,U_GoldenCore/Frame/Panel_Title/Item_Title/Txt_Title,Text,
+C,c-title,c-title/dot,c-title,分隔,文字,106,0,46,64,,·,True,Txt_Dot,U_GoldenCore/Frame/Panel_Title/Item_Title/Txt_Dot,Text,
+C,c-title,c-title/variant,c-title,子页名,文字,150,0,112,64,screen.variant,本命,True,Txt_Variant,U_GoldenCore/Frame/Panel_Title/Item_Title/Txt_Variant,Text,
+C,,U_GoldenCore/Frame/Panel_Core,U_GoldenCore/Frame,金丹,功能面板,0,0,1080,1920,,,True,Panel_Core,U_GoldenCore/Frame/Panel_Core,RectTransform,
+C,C.core,C.core,U_GoldenCore/Frame/Panel_Core,金丹,组件,296,234,488,488,,,True,Item_Core,U_GoldenCore/Frame/Panel_Core/Item_Core,UIItem,UIItems/Main/Item_Core
+C,C.core,C.core/plate,C.core,底板,图片 · 底板,0,0,488,488,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Core/Item_Core/Img_Bg,Image,
+C,C.core,C.core/orb,C.core,金丹图标,图片,95,95,298,298,,core,True,Img_Core,U_GoldenCore/Frame/Panel_Core/Item_Core/Img_Core,Image,
+C,C.xw,C.xw,U_GoldenCore/Frame/Panel_Core,修为数值,组件,360,730,360,121,,,True,Item_Cultivation,U_GoldenCore/Frame/Panel_Core/Item_Cultivation,UIItem,UIItems/Main/Item_Cultivation
+C,C.xw,C.xw/name,C.xw,名称,文字,0,0,360,46,,修为,True,Txt_Name,U_GoldenCore/Frame/Panel_Core/Item_Cultivation/Txt_Name,Text,
+C,C.xw,C.xw/value,C.xw,当前修为,文字,0,43,139,74,S.xiuwei,1240,True,Txt_Value,U_GoldenCore/Frame/Panel_Core/Item_Cultivation/Txt_Value,Text,
+C,C.xw,C.xw/slash,C.xw,分隔,文字,139,43,51,74,,/,True,Txt_Slash,U_GoldenCore/Frame/Panel_Core/Item_Cultivation/Txt_Slash,Text,
+C,C.xw,C.xw/max,C.xw,修为上限,文字,190,43,150,74,S.xiuweiMax,2000,True,Txt_Max,U_GoldenCore/Frame/Panel_Core/Item_Cultivation/Txt_Max,Text,
+C,,U_GoldenCore/Frame/Panel_Upgrade,U_GoldenCore/Frame,升级,功能面板,0,0,1080,1920,,,True,Panel_Upgrade,U_GoldenCore/Frame/Panel_Upgrade,RectTransform,
+C,,U_GoldenCore/Frame/Panel_Upgrade/Viewport,U_GoldenCore/Frame/Panel_Upgrade,列表视口,列表视口,0,0,1080,1920,,,True,Viewport,U_GoldenCore/Frame/Panel_Upgrade/Viewport,RectTransform,
+C,,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content,U_GoldenCore/Frame/Panel_Upgrade/Viewport,列表内容,列表内容,0,0,1080,1920,,,True,Content,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content,RectTransform,
+C,info-card,c-r1,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content,本命金丹,组件,50,1003,980,128,,,True,Item_Core,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core,UIItem,UIItems/Default/Item_InfoCard
+C,info-card,c-r1/plate,c-r1,底板,图片 · 底板,0,0,980,128,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core/Img_Bg,Image,
+C,info-card,c-r1/accent,c-r1,装饰线,图片 · 底板,16,24,4,80,,rect,True,Img_Accent,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core/Img_Accent,Image,
+C,info-card,c-r1/heading,c-r1,项目名,文字,44,9,660,58,core.name,本命金丹,True,Txt_Name,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core/Txt_Name,Text,
+C,info-card,c-r1/detail,c-r1,说明,文字,44,65,660,52,core.description,承载修为上限,True,Txt_Des,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core/Txt_Des,Text,
+C,info-card,c-r1/costPlate,c-r1,费用底板,图片 · 底板,742,28,212,72,,rect,True,Img_CostBg,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core/Img_CostBg,Image,
+C,info-card,c-r1/currency,c-r1,费用图标,图片,761,39,50,50,core.icon,stone,True,Img_CostIcon,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core/Img_CostIcon,Image,
+C,info-card,c-r1/price,c-r1,费用,文字,820,28,112,72,core.price,500,True,Txt_Cost,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Core/Txt_Cost,Text,
+C,c-r1,c-r2,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content,周天运转,组件,50,1148,980,128,,,True,Item_Circulation,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Circulation,UIItem,UIItems/Main/Item_CoreUpgrade
+C,c-r1,c-r2/plate,c-r2,底板,图片 · 底板,0,0,980,128,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Circulation/Img_Bg,Image,
+C,c-r1,c-r2/name,c-r2,项目名,文字,28,0,202,128,core.name,周天运转,True,Txt_Name,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Circulation/Txt_Name,Text,
+C,c-r1,c-r2/desc,c-r2,说明,文字,255,0,460,128,core.description,提升同化速率,True,Txt_Des,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Circulation/Txt_Des,Text,
+C,c-r1,c-r2/icon,c-r2,费用图标,图片,772,42,44,44,core.icon,stone,True,Img_Icon,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Circulation/Img_Icon,Image,
+C,c-r1,c-r2/value,c-r2,费用,文字,820,0,120,128,core.price,800,True,Txt_Value,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Circulation/Txt_Value,Text,
+C,c-r1,c-r3,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content,丹纹凝练,组件,50,1293,980,128,,,True,Item_Inscription,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Inscription,UIItem,UIItems/Main/Item_CoreUpgrade
+C,c-r1,c-r3/plate,c-r3,底板,图片 · 底板,0,0,980,128,,rect,True,Img_Bg,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Inscription/Img_Bg,Image,
+C,c-r1,c-r3/name,c-r3,项目名,文字,28,0,202,128,core.name,丹纹凝练,True,Txt_Name,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Inscription/Txt_Name,Text,
+C,c-r1,c-r3/desc,c-r3,说明,文字,255,0,460,128,core.description,需先完成一次渡劫,True,Txt_Des,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Inscription/Txt_Des,Text,
+C,c-r1,c-r3/icon,c-r3,费用图标,图片,772,42,44,44,core.icon,lock,True,Img_Icon,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Inscription/Img_Icon,Image,
+C,c-r1,c-r3/value,c-r3,费用,文字,820,0,120,128,core.price,—,True,Txt_Value,U_GoldenCore/Frame/Panel_Upgrade/Viewport/Content/Item_Inscription/Txt_Value,Text,
+D,,U_Affinity,,D 金丹·相性,界面,0,0,1080,1920,,,True,U_Affinity,U_Affinity,UIForm,UIForms/Main/U_Affinity
+D,,U_Affinity/Frame,U_Affinity,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Affinity/Frame,RectTransform,
+D,,U_Affinity/Frame/Panel_Top,U_Affinity/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_Affinity/Frame/Panel_Top,RectTransform,
+D,money-stone,D-stone,U_Affinity/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_Affinity/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+D,money-stone,D-stone/plate,D-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+D,money-stone,D-stone/icon,D-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_Affinity/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+D,money-stone,D-stone/amount,D-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_Affinity/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+D,money-yuanbao,D-yb,U_Affinity/Frame/Panel_Top,元宝,组件,256,32,196.875,90,,,True,Item_Ingot,U_Affinity/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+D,money-yuanbao,D-yb/plate,D-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+D,money-yuanbao,D-yb/icon,D-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_Affinity/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+D,money-yuanbao,D-yb/amount,D-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_Affinity/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+D,btn-close,D.close,U_Affinity/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_Affinity/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+D,btn-close,D.close/plate,D.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+D,btn-close,D.close/cross,D.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_Affinity/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+D,,U_Affinity/Frame/Panel_Bottom,U_Affinity/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_Affinity/Frame/Panel_Bottom,RectTransform,
+D,dock,dock-0,U_Affinity/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_Affinity/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+D,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+D,dock,dock-0/icon,dock-0,入口图标,图片,37,10,70,70,dock.icon,sword,True,Img_Icon,U_Affinity/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+D,dock,dock-0/caption,dock-0,入口标题,文字,0,88,144,43,dock.name,养剑,True,Txt_Name,U_Affinity/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+D,dock,dock-1,U_Affinity/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_Affinity/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+D,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+D,dock,dock-1/icon,dock-1,入口图标,图片,37,10,70,70,dock.icon,home,True,Img_Icon,U_Affinity/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+D,dock,dock-1/caption,dock-1,入口标题,文字,0,88,144,43,dock.name,主,True,Txt_Name,U_Affinity/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+D,dock,dock-2,U_Affinity/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_Affinity/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+D,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+D,dock,dock-2/icon,dock-2,入口图标,图片,37,-4,70,70,dock.icon,core,True,Img_Icon,U_Affinity/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+D,dock,dock-2/caption,dock-2,入口标题,文字,0,74,144,43,dock.name,金丹,True,Txt_Name,U_Affinity/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+D,dock,dock-3,U_Affinity/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_Affinity/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+D,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+D,dock,dock-3/icon,dock-3,入口图标,图片,37,10,70,70,dock.icon,fu,True,Img_Icon,U_Affinity/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+D,dock,dock-3/caption,dock-3,入口标题,文字,0,88,144,43,dock.name,符箓,True,Txt_Name,U_Affinity/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+D,dock,dock-4,U_Affinity/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_Affinity/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+D,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+D,dock,dock-4/icon,dock-4,入口图标,图片,37,10,70,70,dock.icon,xiang,True,Img_Icon,U_Affinity/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+D,dock,dock-4/caption,dock-4,入口标题,文字,0,88,144,43,dock.name,法相,True,Txt_Name,U_Affinity/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+D,,U_Affinity/Frame/Panel_Tab,U_Affinity/Frame,页签,功能面板,0,0,1080,1920,,,True,Panel_Tab,U_Affinity/Frame/Panel_Tab,RectTransform,
+D,d-tab,D.tabs,U_Affinity/Frame/Panel_Tab,页签,组件,335,234,410,74,,,True,Item_Tab,U_Affinity/Frame/Panel_Tab/Item_Tab,UIItem,UIItems/Main/Item_AffinityTab
+D,d-tab,D.tabs/left,D.tabs,左页签,文字,0,0,193,61,,升级,True,Txt_Left,U_Affinity/Frame/Panel_Tab/Item_Tab/Txt_Left,Text,
+D,d-tab,D.tabs/right,D.tabs,右页签,文字,217,0,193,61,tabs.secondary,相性,True,Txt_Right,U_Affinity/Frame/Panel_Tab/Item_Tab/Txt_Right,Text,
+D,d-tab,D.tabs/line,D.tabs,选中线,图片 · 底板,260,66,108,5,tabs.active,rect,True,Img_Selected,U_Affinity/Frame/Panel_Tab/Item_Tab/Img_Selected,Image,
+D,,U_Affinity/Frame/Panel_Title,U_Affinity/Frame,标题,功能面板,0,0,1080,1920,,,True,Panel_Title,U_Affinity/Frame/Panel_Title,RectTransform,
+D,c-title,d-title,U_Affinity/Frame/Panel_Title,金丹标题,组件,486,42,300,64,,,True,Item_Title,U_Affinity/Frame/Panel_Title/Item_Title,UIItem,UIItems/Main/Item_CoreTitle
+D,c-title,d-title/title,d-title,主标题,文字,2,0,104,64,,金丹,True,Txt_Title,U_Affinity/Frame/Panel_Title/Item_Title/Txt_Title,Text,
+D,c-title,d-title/dot,d-title,分隔,文字,106,0,46,64,,·,True,Txt_Dot,U_Affinity/Frame/Panel_Title/Item_Title/Txt_Dot,Text,
+D,c-title,d-title/variant,d-title,子页名,文字,150,0,112,64,screen.variant,相性,True,Txt_Variant,U_Affinity/Frame/Panel_Title/Item_Title/Txt_Variant,Text,
+D,,U_Affinity/Frame/Panel_Affinity,U_Affinity/Frame,相性,功能面板,0,0,1080,1920,,,True,Panel_Affinity,U_Affinity/Frame/Panel_Affinity,RectTransform,
+D,d-pts,D.points,U_Affinity/Frame/Panel_Affinity,相性点,组件,50,337,980,125,,,True,Item_PointBar,U_Affinity/Frame/Panel_Affinity/Item_PointBar,UIItem,UIItems/Main/Item_PointBar
+D,d-pts,D.points/plate,D.points,底板,图片 · 底板,0,0,980,125,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Img_Bg,Image,
+D,d-pts,D.points/title,D.points,名称,文字,32,0,190,125,,可分配,True,Txt_Title,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_Title,Text,
+D,d-pts,D.points/available,D.points,可用点数,文字,486,0,92,125,S.affPts,2,True,Txt_Available,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_Available,Text,
+D,d-pts,D.points/suffix,D.points,单位,文字,579,0,42,125,,点,True,Txt_Suffix,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_Suffix,Text,
+D,d-pts,D.points/dot,D.points,分隔,文字,629,0,34,125,,·,True,Txt_Dot,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_Dot,Text,
+D,d-pts,D.points/totalLabel,D.points,累计提示,文字,664,0,101,125,,已获,True,Txt_TotalTitle,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_TotalTitle,Text,
+D,d-pts,D.points/total,D.points,已获点数,文字,767,0,62,125,S.affTotal,2,True,Txt_Total,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_Total,Text,
+D,d-pts,D.points/slash,D.points,分隔,文字,827,0,40,125,,/,True,Txt_Slash,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_Slash,Text,
+D,d-pts,D.points/limit,D.points,上限,文字,868,0,78,125,affinity.limit,10,True,Txt_Limit,U_Affinity/Frame/Panel_Affinity/Item_PointBar/Txt_Limit,Text,
+D,,U_Affinity/Frame/Panel_Affinity/Viewport,U_Affinity/Frame/Panel_Affinity,列表视口,列表视口,0,0,1080,1920,,,True,Viewport,U_Affinity/Frame/Panel_Affinity/Viewport,RectTransform,
+D,,U_Affinity/Frame/Panel_Affinity/Viewport/Content,U_Affinity/Frame/Panel_Affinity/Viewport,列表内容,列表内容,0,0,1080,1920,,,True,Content,U_Affinity/Frame/Panel_Affinity/Viewport/Content,RectTransform,
+D,d-0,D.row0,U_Affinity/Frame/Panel_Affinity/Viewport/Content,金相性,组件,50,497,980,144,,,True,Item_Metal,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal,UIItem,UIItems/Main/Item_Affinity
+D,d-0,D.row0/plate,D.row0,底板,图片 · 底板,0,0,980,144,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Img_Bg,Image,
+D,d-0,D.row0/icon,D.row0,五行图标,图片,34,31,78,78,element.icon,metal,True,Img_Icon,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Img_Icon,Image,
+D,d-0,D.row0/name,D.row0,五行名,文字,123,0,70,138,element.name,金,True,Txt_Name,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Name,Text,
+D,d-0,D.row0/prefix,D.row0,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_LevelPrefix,Text,
+D,d-0,D.row0/level,D.row0,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Level,Text,
+D,d-0,D.row0/description,D.row0,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Des,Text,
+D,d-0,D.row0/value,D.row0,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Value,Text,
+D,d-0,D.row0/plus,D.row0,增加,图片,855,40,60,60,,plus,True,Img_Add,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Img_Add,Image,
+D,d-0,D.row1,U_Affinity/Frame/Panel_Affinity/Viewport/Content,木相性,组件,50,656,980,144,,,True,Item_Wood,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood,UIItem,UIItems/Main/Item_Affinity
+D,d-0,D.row1/plate,D.row1,底板,图片 · 底板,0,0,980,144,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Img_Bg,Image,
+D,d-0,D.row1/icon,D.row1,五行图标,图片,34,31,78,78,element.icon,wood,True,Img_Icon,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Img_Icon,Image,
+D,d-0,D.row1/name,D.row1,五行名,文字,123,0,70,138,element.name,木,True,Txt_Name,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Name,Text,
+D,d-0,D.row1/prefix,D.row1,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_LevelPrefix,Text,
+D,d-0,D.row1/level,D.row1,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Level,Text,
+D,d-0,D.row1/description,D.row1,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Des,Text,
+D,d-0,D.row1/value,D.row1,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Value,Text,
+D,d-0,D.row1/plus,D.row1,增加,图片,855,40,60,60,,plus,True,Img_Add,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Img_Add,Image,
+D,d-0,D.row2,U_Affinity/Frame/Panel_Affinity/Viewport/Content,水相性,组件,50,815,980,144,,,True,Item_Water,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water,UIItem,UIItems/Main/Item_Affinity
+D,d-0,D.row2/plate,D.row2,底板,图片 · 底板,0,0,980,144,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Img_Bg,Image,
+D,d-0,D.row2/icon,D.row2,五行图标,图片,34,31,78,78,element.icon,water,True,Img_Icon,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Img_Icon,Image,
+D,d-0,D.row2/name,D.row2,五行名,文字,123,0,70,138,element.name,水,True,Txt_Name,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Name,Text,
+D,d-0,D.row2/prefix,D.row2,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_LevelPrefix,Text,
+D,d-0,D.row2/level,D.row2,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Level,Text,
+D,d-0,D.row2/description,D.row2,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Des,Text,
+D,d-0,D.row2/value,D.row2,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Value,Text,
+D,d-0,D.row2/plus,D.row2,增加,图片,855,40,60,60,,plus,True,Img_Add,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Water/Img_Add,Image,
+D,d-0,D.row3,U_Affinity/Frame/Panel_Affinity/Viewport/Content,火相性,组件,50,974,980,144,,,True,Item_Fire,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire,UIItem,UIItems/Main/Item_Affinity
+D,d-0,D.row3/plate,D.row3,底板,图片 · 底板,0,0,980,144,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Img_Bg,Image,
+D,d-0,D.row3/icon,D.row3,五行图标,图片,34,31,78,78,element.icon,fire,True,Img_Icon,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Img_Icon,Image,
+D,d-0,D.row3/name,D.row3,五行名,文字,123,0,70,138,element.name,火,True,Txt_Name,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Name,Text,
+D,d-0,D.row3/prefix,D.row3,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_LevelPrefix,Text,
+D,d-0,D.row3/level,D.row3,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Level,Text,
+D,d-0,D.row3/description,D.row3,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Des,Text,
+D,d-0,D.row3/value,D.row3,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Value,Text,
+D,d-0,D.row3/plus,D.row3,增加,图片,855,40,60,60,,plus,True,Img_Add,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Img_Add,Image,
+D,d-0,D.row4,U_Affinity/Frame/Panel_Affinity/Viewport/Content,土相性,组件,50,1133,980,144,,,True,Item_Earth,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth,UIItem,UIItems/Main/Item_Affinity
+D,d-0,D.row4/plate,D.row4,底板,图片 · 底板,0,0,980,144,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Img_Bg,Image,
+D,d-0,D.row4/icon,D.row4,五行图标,图片,34,31,78,78,element.icon,earth,True,Img_Icon,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Img_Icon,Image,
+D,d-0,D.row4/name,D.row4,五行名,文字,123,0,70,138,element.name,土,True,Txt_Name,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Name,Text,
+D,d-0,D.row4/prefix,D.row4,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_LevelPrefix,Text,
+D,d-0,D.row4/level,D.row4,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Level,Text,
+D,d-0,D.row4/description,D.row4,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Des,Text,
+D,d-0,D.row4/value,D.row4,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Value,Text,
+D,d-0,D.row4/plus,D.row4,增加,图片,855,40,60,60,,plus,True,Img_Add,U_Affinity/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Img_Add,Image,
+D,,U_Affinity/Frame/Panel_Button,U_Affinity/Frame,操作,功能面板,0,0,1080,1920,,,True,Panel_Button,U_Affinity/Frame/Panel_Button,RectTransform,
+D,d-buy,D.buy,U_Affinity/Frame/Panel_Button,买点,组件,69,1499,942,94,,,True,Btn_BuyPoint,U_Affinity/Frame/Panel_Button/Btn_BuyPoint,Button,UIItems/Main/Item_BuyPoint
+D,d-buy,D.buy/plate,D.buy,底板,图片 · 底板,0,0,942,94,,rect,True,Img_Bg,U_Affinity/Frame/Panel_Button/Btn_BuyPoint/Img_Bg,Image,
+D,d-buy,D.buy/caption,D.buy,按钮文字,文字,306,12,150,68,,买点,True,Txt_Name,U_Affinity/Frame/Panel_Button/Btn_BuyPoint/Txt_Name,Text,
+D,d-buy,D.buy/coin,D.buy,消耗图标,图片,466,24,43,43,,stone,True,Img_Coin,U_Affinity/Frame/Panel_Button/Btn_BuyPoint/Img_Coin,Image,
+D,d-buy,D.buy/price,D.buy,价格,文字,518,12,111,68,affinity.price,500,True,Txt_Cost,U_Affinity/Frame/Panel_Button/Btn_BuyPoint/Txt_Cost,Text,
+D,,U_Affinity/Frame/Panel_Info,U_Affinity/Frame,信息,功能面板,0,0,1080,1920,,,True,Panel_Info,U_Affinity/Frame/Panel_Info,RectTransform,
+D,D.note,D.note,U_Affinity/Frame/Panel_Info,相性说明,组件,51,1358,960,90,,,True,Item_Rule,U_Affinity/Frame/Panel_Info/Item_Rule,UIItem,UIItems/Main/Item_Rule
+D,D.note,D.note/note,D.note,规则,文字,0,0,960,90,,"相性只改一件事：该系同化耗力
+阶梯 ±0.1（同化最多 2 / 最少 -2）· 触底再加无效",True,Txt_Note,U_Affinity/Frame/Panel_Info/Item_Rule/Txt_Note,Text,
+E,,U_Aspect,,E 法相,界面,0,0,1080,1920,,,True,U_Aspect,U_Aspect,UIForm,UIForms/Main/U_Aspect
+E,,U_Aspect/Frame,U_Aspect,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Aspect/Frame,RectTransform,
+E,,U_Aspect/Frame/Panel_Top,U_Aspect/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_Aspect/Frame/Panel_Top,RectTransform,
+E,money-stone,E-stone,U_Aspect/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_Aspect/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+E,money-stone,E-stone/plate,E-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+E,money-stone,E-stone/icon,E-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_Aspect/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+E,money-stone,E-stone/amount,E-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_Aspect/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+E,money-yuanbao,E-yb,U_Aspect/Frame/Panel_Top,元宝,组件,256,32,196.875,90,,,True,Item_Ingot,U_Aspect/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+E,money-yuanbao,E-yb/plate,E-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+E,money-yuanbao,E-yb/icon,E-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_Aspect/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+E,money-yuanbao,E-yb/amount,E-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_Aspect/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+E,btn-close,E.close,U_Aspect/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_Aspect/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+E,btn-close,E.close/plate,E.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+E,btn-close,E.close/cross,E.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_Aspect/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+E,,U_Aspect/Frame/Panel_Bottom,U_Aspect/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_Aspect/Frame/Panel_Bottom,RectTransform,
+E,dock,dock-0,U_Aspect/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_Aspect/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+E,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+E,dock,dock-0/icon,dock-0,入口图标,图片,37,10,70,70,dock.icon,sword,True,Img_Icon,U_Aspect/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+E,dock,dock-0/caption,dock-0,入口标题,文字,0,88,144,43,dock.name,养剑,True,Txt_Name,U_Aspect/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+E,dock,dock-1,U_Aspect/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_Aspect/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+E,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+E,dock,dock-1/icon,dock-1,入口图标,图片,37,10,70,70,dock.icon,home,True,Img_Icon,U_Aspect/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+E,dock,dock-1/caption,dock-1,入口标题,文字,0,88,144,43,dock.name,主,True,Txt_Name,U_Aspect/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+E,dock,dock-2,U_Aspect/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_Aspect/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+E,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+E,dock,dock-2/icon,dock-2,入口图标,图片,37,10,70,70,dock.icon,core,True,Img_Icon,U_Aspect/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+E,dock,dock-2/caption,dock-2,入口标题,文字,0,88,144,43,dock.name,金丹,True,Txt_Name,U_Aspect/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+E,dock,dock-3,U_Aspect/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_Aspect/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+E,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+E,dock,dock-3/icon,dock-3,入口图标,图片,37,10,70,70,dock.icon,fu,True,Img_Icon,U_Aspect/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+E,dock,dock-3/caption,dock-3,入口标题,文字,0,88,144,43,dock.name,符箓,True,Txt_Name,U_Aspect/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+E,dock,dock-4,U_Aspect/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_Aspect/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+E,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+E,dock,dock-4/icon,dock-4,入口图标,图片,37,-4,70,70,dock.icon,xiang,True,Img_Icon,U_Aspect/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+E,dock,dock-4/caption,dock-4,入口标题,文字,0,74,144,43,dock.name,法相,True,Txt_Name,U_Aspect/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+E,,U_Aspect/Frame/Panel_Title,U_Aspect/Frame,标题,功能面板,0,0,1080,1920,,,True,Panel_Title,U_Aspect/Frame/Panel_Title,RectTransform,
+E,E.head,E.head,U_Aspect/Frame/Panel_Title,法相标题,组件,485,44,220,70,,,True,Item_Title,U_Aspect/Frame/Panel_Title/Item_Title,UIItem,UIItems/Main/Item_AspectTitle
+E,E.head,E.head/title,E.head,标题,文字,0,0,220,70,,法相,True,Txt_Title,U_Aspect/Frame/Panel_Title/Item_Title/Txt_Title,Text,
+E,,U_Aspect/Frame/Panel_Info,U_Aspect/Frame,信息,功能面板,0,0,1080,1920,,,True,Panel_Info,U_Aspect/Frame/Panel_Info,RectTransform,
+E,E.hint,E.hint,U_Aspect/Frame/Panel_Info,法相说明,组件,52,207,960,87,,,True,Item_Hint,U_Aspect/Frame/Panel_Info/Item_Hint,UIItem,UIItems/Main/Item_AspectHint
+E,E.hint,E.hint/tip,E.hint,说明,文字,0,0,960,87,,"击败后收服。选中后第 5 劫起
+在渡劫缩小完成后现身，体型随等级。",True,Txt_Hint,U_Aspect/Frame/Panel_Info/Item_Hint/Txt_Hint,Text,
+E,,U_Aspect/Frame/Panel_Aspect,U_Aspect/Frame,法相,功能面板,0,0,1080,1920,,,True,Panel_Aspect,U_Aspect/Frame/Panel_Aspect,RectTransform,
+E,,U_Aspect/Frame/Panel_Aspect/Viewport,U_Aspect/Frame/Panel_Aspect,列表视口,列表视口,0,0,1080,1920,,,True,Viewport,U_Aspect/Frame/Panel_Aspect/Viewport,RectTransform,
+E,,U_Aspect/Frame/Panel_Aspect/Viewport/Content,U_Aspect/Frame/Panel_Aspect/Viewport,列表内容,列表内容,0,0,1080,1920,,,True,Content,U_Aspect/Frame/Panel_Aspect/Viewport/Content,RectTransform,
+E,xiang-card,E.card0,U_Aspect/Frame/Panel_Aspect/Viewport/Content,斧劫,组件,51,309,181,224,,,True,Item_Aspect1,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1,UIItem,UIItems/Main/Item_Aspect
+E,xiang-card,E.card0/plate,E.card0,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Img_Bg,Image,
+E,xiang-card,E.card0/icon,E.card0,法相图标,图片,36,14,109,109,aspect.icon,axe,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Img_Icon,Image,
+E,xiang-card,E.card0/name,E.card0,法相名称,文字,0,126,181,43,aspect.name,斧劫,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Txt_Name,Text,
+E,xiang-card,E.card0/prefix,E.card0,等级前缀,文字,42,170,56,38,aspect.levelLabel,Lv.,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Txt_LevelPrefix,Text,
+E,xiang-card,E.card0/level,E.card0,法相等级,文字,100,170,50,38,S.dharmaLv,1,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Txt_Level,Text,
+E,xiang-card,E.card0/state,E.card0,收服状态,图片,74,172,33,33,aspect.state,check,False,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Img_State,Image,
+E,xiang-card.locked,E.card1,U_Aspect/Frame/Panel_Aspect/Viewport/Content,枪劫,组件,250.3,309,181,224,,,True,Item_Aspect2,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card1/plate,E.card1,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Img_Bg,Image,
+E,xiang-card.locked,E.card1/icon,E.card1,法相图标,图片,36,14,109,109,aspect.icon,spear,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Img_Icon,Image,
+E,xiang-card.locked,E.card1/name,E.card1,法相名称,文字,0,126,181,43,aspect.name,枪劫,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Txt_Name,Text,
+E,xiang-card.locked,E.card1/prefix,E.card1,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card1/level,E.card1,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Txt_Level,Text,
+E,xiang-card.locked,E.card1/state,E.card1,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Img_State,Image,
+E,xiang-card.locked,E.card2,U_Aspect/Frame/Panel_Aspect/Viewport/Content,剑劫,组件,449.6,309,181,224,,,True,Item_Aspect3,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card2/plate,E.card2,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Img_Bg,Image,
+E,xiang-card.locked,E.card2/icon,E.card2,法相图标,图片,36,14,109,109,aspect.icon,blade,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Img_Icon,Image,
+E,xiang-card.locked,E.card2/name,E.card2,法相名称,文字,0,126,181,43,aspect.name,剑劫,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Txt_Name,Text,
+E,xiang-card.locked,E.card2/prefix,E.card2,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card2/level,E.card2,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Txt_Level,Text,
+E,xiang-card.locked,E.card2/state,E.card2,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Img_State,Image,
+E,xiang-card.locked,E.card3,U_Aspect/Frame/Panel_Aspect/Viewport/Content,鹿角,组件,648.9000000000001,309,181,224,,,True,Item_Aspect4,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card3/plate,E.card3,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Img_Bg,Image,
+E,xiang-card.locked,E.card3/icon,E.card3,法相图标,图片,36,14,109,109,aspect.icon,stag,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Img_Icon,Image,
+E,xiang-card.locked,E.card3/name,E.card3,法相名称,文字,0,126,181,43,aspect.name,鹿角,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Txt_Name,Text,
+E,xiang-card.locked,E.card3/prefix,E.card3,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card3/level,E.card3,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Txt_Level,Text,
+E,xiang-card.locked,E.card3/state,E.card3,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Img_State,Image,
+E,xiang-card.locked,E.card4,U_Aspect/Frame/Panel_Aspect/Viewport/Content,金杖,组件,848.2,309,181,224,,,True,Item_Aspect5,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card4/plate,E.card4,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Img_Bg,Image,
+E,xiang-card.locked,E.card4/icon,E.card4,法相图标,图片,36,14,109,109,aspect.icon,staff,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Img_Icon,Image,
+E,xiang-card.locked,E.card4/name,E.card4,法相名称,文字,0,126,181,43,aspect.name,金杖,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Txt_Name,Text,
+E,xiang-card.locked,E.card4/prefix,E.card4,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card4/level,E.card4,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Txt_Level,Text,
+E,xiang-card.locked,E.card4/state,E.card4,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Img_State,Image,
+E,xiang-card.locked,E.card5,U_Aspect/Frame/Panel_Aspect/Viewport/Content,土印,组件,51,551,181,224,,,True,Item_Aspect6,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card5/plate,E.card5,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Img_Bg,Image,
+E,xiang-card.locked,E.card5/icon,E.card5,法相图标,图片,36,14,109,109,aspect.icon,seal,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Img_Icon,Image,
+E,xiang-card.locked,E.card5/name,E.card5,法相名称,文字,0,126,181,43,aspect.name,土印,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Txt_Name,Text,
+E,xiang-card.locked,E.card5/prefix,E.card5,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card5/level,E.card5,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Txt_Level,Text,
+E,xiang-card.locked,E.card5/state,E.card5,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Img_State,Image,
+E,xiang-card.locked,E.card6,U_Aspect/Frame/Panel_Aspect/Viewport/Content,灯笼,组件,250.3,551,181,224,,,True,Item_Aspect7,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card6/plate,E.card6,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Img_Bg,Image,
+E,xiang-card.locked,E.card6/icon,E.card6,法相图标,图片,36,14,109,109,aspect.icon,lamp,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Img_Icon,Image,
+E,xiang-card.locked,E.card6/name,E.card6,法相名称,文字,0,126,181,43,aspect.name,灯笼,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Txt_Name,Text,
+E,xiang-card.locked,E.card6/prefix,E.card6,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card6/level,E.card6,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Txt_Level,Text,
+E,xiang-card.locked,E.card6/state,E.card6,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Img_State,Image,
+E,xiang-card.locked,E.card7,U_Aspect/Frame/Panel_Aspect/Viewport/Content,星球,组件,449.6,551,181,224,,,True,Item_Aspect8,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card7/plate,E.card7,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Img_Bg,Image,
+E,xiang-card.locked,E.card7/icon,E.card7,法相图标,图片,36,14,109,109,aspect.icon,star,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Img_Icon,Image,
+E,xiang-card.locked,E.card7/name,E.card7,法相名称,文字,0,126,181,43,aspect.name,星球,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Txt_Name,Text,
+E,xiang-card.locked,E.card7/prefix,E.card7,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card7/level,E.card7,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Txt_Level,Text,
+E,xiang-card.locked,E.card7/state,E.card7,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Img_State,Image,
+E,xiang-card.locked,E.card8,U_Aspect/Frame/Panel_Aspect/Viewport/Content,锯劫,组件,648.9000000000001,551,181,224,,,True,Item_Aspect9,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card8/plate,E.card8,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Img_Bg,Image,
+E,xiang-card.locked,E.card8/icon,E.card8,法相图标,图片,36,14,109,109,aspect.icon,saw,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Img_Icon,Image,
+E,xiang-card.locked,E.card8/name,E.card8,法相名称,文字,0,126,181,43,aspect.name,锯劫,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Txt_Name,Text,
+E,xiang-card.locked,E.card8/prefix,E.card8,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card8/level,E.card8,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Txt_Level,Text,
+E,xiang-card.locked,E.card8/state,E.card8,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Img_State,Image,
+E,xiang-card.locked,E.card9,U_Aspect/Frame/Panel_Aspect/Viewport/Content,琵琶,组件,848.2,551,181,224,,,True,Item_Aspect10,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10,UIItem,UIItems/Main/Item_AspectLocked
+E,xiang-card.locked,E.card9/plate,E.card9,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Img_Bg,Image,
+E,xiang-card.locked,E.card9/icon,E.card9,法相图标,图片,36,14,109,109,aspect.icon,lute,True,Img_Icon,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Img_Icon,Image,
+E,xiang-card.locked,E.card9/name,E.card9,法相名称,文字,0,126,181,43,aspect.name,琵琶,True,Txt_Name,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Txt_Name,Text,
+E,xiang-card.locked,E.card9/prefix,E.card9,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Txt_LevelPrefix,Text,
+E,xiang-card.locked,E.card9/level,E.card9,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Txt_Level,Text,
+E,xiang-card.locked,E.card9/state,E.card9,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_Aspect/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Img_State,Image,
+E,e-now,E.info,U_Aspect/Frame/Panel_Info,当前法相,组件,50,1188,980,146,,,True,Item_Aspect,U_Aspect/Frame/Panel_Info/Item_Aspect,UIItem,UIItems/Main/Item_AspectInfo
+E,e-now,E.info/plate,E.info,底板,图片 · 底板,0,0,980,146,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Info/Item_Aspect/Img_Bg,Image,
+E,e-now,E.info/state,E.info,状态提示,文字,26,16,326,54,aspect.status,尚未选中法相,True,Txt_State,U_Aspect/Frame/Panel_Info/Item_Aspect/Txt_State,Text,
+E,e-now,E.info/name,E.info,选中法相,文字,356,16,190,54,S.dharma,,True,Txt_Name,U_Aspect/Frame/Panel_Info/Item_Aspect/Txt_Name,Text,
+E,e-now,E.info/prefix,E.info,等级前缀,文字,553,16,71,54,aspect.levelLabel,,True,Txt_LevelPrefix,U_Aspect/Frame/Panel_Info/Item_Aspect/Txt_LevelPrefix,Text,
+E,e-now,E.info/level,E.info,当前等级,文字,623,16,76,54,S.dharmaLv,,True,Txt_Level,U_Aspect/Frame/Panel_Info/Item_Aspect/Txt_Level,Text,
+E,e-now,E.info/elementTitle,E.info,归属提示,文字,26,74,168,49,,五行归属,True,Txt_ElementTitle,U_Aspect/Frame/Panel_Info/Item_Aspect/Txt_ElementTitle,Text,
+E,e-now,E.info/element,E.info,归属,文字,199,74,680,49,aspect.element,规则未定,True,Txt_Element,U_Aspect/Frame/Panel_Info/Item_Aspect/Txt_Element,Text,
+E,,U_Aspect/Frame/Panel_Button,U_Aspect/Frame,操作,功能面板,0,0,1080,1920,,,True,Panel_Button,U_Aspect/Frame/Panel_Button,RectTransform,
+E,e-up,E.up,U_Aspect/Frame/Panel_Button,升级,组件,52,1358,476,123,,,True,Btn_Upgrade,U_Aspect/Frame/Panel_Button/Btn_Upgrade,Button,UIItems/Main/Item_AspectUpgrade
+E,e-up,E.up/plate,E.up,底板,图片 · 底板,0,0,476,123,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Button/Btn_Upgrade/Img_Bg,Image,
+E,e-up,E.up/caption,E.up,按钮文字,文字,62,0,122,123,,升级,True,Txt_Name,U_Aspect/Frame/Panel_Button/Btn_Upgrade/Txt_Name,Text,
+E,e-up,E.up/hint,E.up,操作说明,文字,183,0,215,123,,（选祝福）,True,Txt_Hint,U_Aspect/Frame/Panel_Button/Btn_Upgrade/Txt_Hint,Text,
+E,e-re,E.reroll,U_Aspect/Frame/Panel_Button,洗练,组件,549,1358,478,123,,,True,Btn_Reroll,U_Aspect/Frame/Panel_Button/Btn_Reroll,Button,UIItems/Main/Item_Reroll
+E,e-re,E.reroll/plate,E.reroll,底板,图片 · 底板,0,0,478,123,,rect,True,Img_Bg,U_Aspect/Frame/Panel_Button/Btn_Reroll/Img_Bg,Image,
+E,e-re,E.reroll/caption,E.reroll,按钮文字,文字,83,0,142,123,,洗练,True,Txt_Name,U_Aspect/Frame/Panel_Button/Btn_Reroll/Txt_Name,Text,
+E,e-re,E.reroll/coin,E.reroll,消耗图标,图片,230,40,43,43,,stone,True,Img_Coin,U_Aspect/Frame/Panel_Button/Btn_Reroll/Img_Coin,Image,
+E,e-re,E.reroll/price,E.reroll,洗练费用,文字,280,0,103,123,aspect.price,200,True,Txt_Cost,U_Aspect/Frame/Panel_Button/Btn_Reroll/Txt_Cost,Text,
+F,,U_Talisman,,F 符箓,界面,0,0,1080,1920,,,True,U_Talisman,U_Talisman,UIForm,UIForms/Main/U_Talisman
+F,,U_Talisman/Frame,U_Talisman,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Talisman/Frame,RectTransform,
+F,,U_Talisman/Frame/Panel_Top,U_Talisman/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_Talisman/Frame/Panel_Top,RectTransform,
+F,money-stone,F-stone,U_Talisman/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_Talisman/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+F,money-stone,F-stone/plate,F-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+F,money-stone,F-stone/icon,F-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_Talisman/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+F,money-stone,F-stone/amount,F-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_Talisman/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+F,money-yuanbao,F-yb,U_Talisman/Frame/Panel_Top,元宝,组件,256,32,196.875,90,,,True,Item_Ingot,U_Talisman/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+F,money-yuanbao,F-yb/plate,F-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+F,money-yuanbao,F-yb/icon,F-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_Talisman/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+F,money-yuanbao,F-yb/amount,F-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_Talisman/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+F,btn-close,F.close,U_Talisman/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_Talisman/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+F,btn-close,F.close/plate,F.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+F,btn-close,F.close/cross,F.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_Talisman/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+F,,U_Talisman/Frame/Panel_Bottom,U_Talisman/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_Talisman/Frame/Panel_Bottom,RectTransform,
+F,dock,dock-0,U_Talisman/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_Talisman/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+F,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+F,dock,dock-0/icon,dock-0,入口图标,图片,37,10,70,70,dock.icon,sword,True,Img_Icon,U_Talisman/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+F,dock,dock-0/caption,dock-0,入口标题,文字,0,88,144,43,dock.name,养剑,True,Txt_Name,U_Talisman/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+F,dock,dock-1,U_Talisman/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_Talisman/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+F,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+F,dock,dock-1/icon,dock-1,入口图标,图片,37,10,70,70,dock.icon,home,True,Img_Icon,U_Talisman/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+F,dock,dock-1/caption,dock-1,入口标题,文字,0,88,144,43,dock.name,主,True,Txt_Name,U_Talisman/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+F,dock,dock-2,U_Talisman/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_Talisman/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+F,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+F,dock,dock-2/icon,dock-2,入口图标,图片,37,10,70,70,dock.icon,core,True,Img_Icon,U_Talisman/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+F,dock,dock-2/caption,dock-2,入口标题,文字,0,88,144,43,dock.name,金丹,True,Txt_Name,U_Talisman/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+F,dock,dock-3,U_Talisman/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_Talisman/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+F,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+F,dock,dock-3/icon,dock-3,入口图标,图片,37,-4,70,70,dock.icon,fu,True,Img_Icon,U_Talisman/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+F,dock,dock-3/caption,dock-3,入口标题,文字,0,74,144,43,dock.name,符箓,True,Txt_Name,U_Talisman/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+F,dock,dock-4,U_Talisman/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_Talisman/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+F,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+F,dock,dock-4/icon,dock-4,入口图标,图片,37,10,70,70,dock.icon,xiang,True,Img_Icon,U_Talisman/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+F,dock,dock-4/caption,dock-4,入口标题,文字,0,88,144,43,dock.name,法相,True,Txt_Name,U_Talisman/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+F,,U_Talisman/Frame/Panel_Title,U_Talisman/Frame,标题,功能面板,0,0,1080,1920,,,True,Panel_Title,U_Talisman/Frame/Panel_Title,RectTransform,
+F,f-title,f-title,U_Talisman/Frame/Panel_Title,符箓标题,组件,480,33,263,68,,,True,Item_Title,U_Talisman/Frame/Panel_Title/Item_Title,UIItem,UIItems/Main/Item_TalismanTitle
+F,f-title,f-title/title,f-title,标题,文字,0,0,263,68,,符 箓,True,Txt_Title,U_Talisman/Frame/Panel_Title/Item_Title/Txt_Title,Text,
+F,,U_Talisman/Frame/Panel_Talisman,U_Talisman/Frame,符箓,功能面板,0,0,1080,1920,,,True,Panel_Talisman,U_Talisman/Frame/Panel_Talisman,RectTransform,
+F,f-main,f-main,U_Talisman/Frame/Panel_Talisman,符箓面板,组件,51,487,978,586,,,True,Item_Talisman,U_Talisman/Frame/Panel_Talisman/Item_Talisman,UIItem,UIItems/Main/Item_Talisman
+F,f-main,f-main/plate,f-main,底板,图片 · 底板,0,0,978,586,,rect,True,Img_Bg,U_Talisman/Frame/Panel_Talisman/Item_Talisman/Img_Bg,Image,
+F,f-main,f-main/icon,f-main,符箓图案,图片,368,74,242,242,,fu,True,Img_Icon,U_Talisman/Frame/Panel_Talisman/Item_Talisman/Img_Icon,Image,
+F,f-main,f-main/state,f-main,状态,文字,0,360,978,72,,符箓建设中,True,Txt_State,U_Talisman/Frame/Panel_Talisman/Item_Talisman/Txt_State,Text,
+F,f-main,f-main/hint,f-main,说明,文字,0,450,978,51,,功法尚未开启，先留此席。,True,Txt_Hint,U_Talisman/Frame/Panel_Talisman/Item_Talisman/Txt_Hint,Text,
+H,,U_StageReward,,H 渡劫成功,界面,0,0,1080,1920,,,True,U_StageReward,U_StageReward,UIForm,UIForms/Stage/U_StageReward
+H,,U_StageReward/Frame,U_StageReward,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_StageReward/Frame,RectTransform,
+H,,U_StageReward/Frame/Panel_Reward,U_StageReward/Frame,结算,功能面板,0,0,1080,1920,,,True,Panel_Reward,U_StageReward/Frame/Panel_Reward,RectTransform,
+H,H.result,H.result,U_StageReward/Frame/Panel_Reward,渡劫成功,组件,118,524,844,873,,,True,Item_Reward,U_StageReward/Frame/Panel_Reward/Item_Reward,UIItem,UIItems/Stage/Item_StageReward
+H,H.result,H.result/plate,H.result,底板,图片 · 底板,0,0,844,873,,rect,True,Img_Bg,U_StageReward/Frame/Panel_Reward/Item_Reward/Img_Bg,Image,
+H,H.result,H.result/title,H.result,结果,文字,0,165,844,80,,渡 劫 成 功,True,Txt_Title,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Title,Text,
+H,H.result,H.result/reward,H.result,奖励来源,文字,176,287,220,68,,获得法相,True,Txt_Reward,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Reward,Text,
+H,H.result,H.result/dot,H.result,分隔,文字,396,287,49,68,,·,True,Txt_Dot,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Dot,Text,
+H,H.result,H.result/name,H.result,法相名,文字,445,287,220,68,reward.name,斧劫法相,True,Txt_Name,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Name,Text,
+H,H.result,H.result/first,H.result,首次收服,文字,265,358,155,52,,首次收服,True,Txt_First,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_First,Text,
+H,H.result,H.result/prefix,H.result,等级前缀,文字,437,358,55,52,,Lv.,True,Txt_LevelPrefix,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_LevelPrefix,Text,
+H,H.result,H.result/lv,H.result,等级,文字,494,358,55,52,reward.level,1,True,Txt_Level,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Level,Text,
+H,H.result,H.result/blessing,H.result,祝福标题,文字,56,422,204,62,,初始祝福,True,Txt_Blessing,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Blessing,Text,
+H,H.result,H.result/attribute,H.result,属性,文字,559,422,119,62,reward.stat,力量,True,Txt_Attribute,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Attribute,Text,
+H,H.result,H.result/value,H.result,属性值,文字,681,422,96,62,reward.value,0.2,True,Txt_Value,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Value,Text,
+H,H.result,H.result/element,H.result,归属标题,文字,56,510,204,62,,五行归属,True,Txt_Element,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Element,Text,
+H,H.result,H.result/elementValue,H.result,五行,文字,672,510,112,62,reward.element,待定,True,Txt_ElementValue,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_ElementValue,Text,
+H,H.result,H.result/hint,H.result,收服说明,文字,0,596,844,90,,"首次收服固定给默认祝福
+复刷同一劫才弹「等级 ↑ · 二选一祝福」",True,Txt_Hint,U_StageReward/Frame/Panel_Reward/Item_Reward/Txt_Hint,Text,
+H,h-a,h-a,H.result,收下,组件,44,714,365,108,,,True,Btn_Confirm,U_StageReward/Frame/Panel_Reward/Item_Reward/Btn_Confirm,Button,UIItems/Stage/Item_TakeReward
+H,h-a,h-a/plate,h-a,底板,图片 · 底板,0,0,365,108,,rect,True,Img_Bg,U_StageReward/Frame/Panel_Reward/Item_Reward/Btn_Confirm/Img_Bg,Image,
+H,h-a,h-a/caption,h-a,按钮文字,文字,0,0,365,108,,收下,True,Txt_Name,U_StageReward/Frame/Panel_Reward/Item_Reward/Btn_Confirm/Txt_Name,Text,
+H,h-b,h-b,H.result,看法相,组件,426,714,365,108,,,True,Btn_Aspect,U_StageReward/Frame/Panel_Reward/Item_Reward/Btn_Aspect,Button,UIItems/Stage/Item_ViewAspect
+H,h-b,h-b/plate,h-b,底板,图片 · 底板,0,0,365,108,,rect,True,Img_Bg,U_StageReward/Frame/Panel_Reward/Item_Reward/Btn_Aspect/Img_Bg,Image,
+H,h-b,h-b/caption,h-b,按钮文字,文字,0,0,365,108,,看法相,True,Txt_Name,U_StageReward/Frame/Panel_Reward/Item_Reward/Btn_Aspect/Txt_Name,Text,
+I,,U_StageFail,,I 渡劫失败,界面,0,0,1080,1920,,,True,U_StageFail,U_StageFail,UIForm,UIForms/Stage/U_StageFail
+I,,U_StageFail/Frame,U_StageFail,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_StageFail/Frame,RectTransform,
+I,,U_StageFail/Frame/Panel_Result,U_StageFail/Frame,战斗结果,功能面板,0,0,1080,1920,,,True,Panel_Result,U_StageFail/Frame/Panel_Result,RectTransform,
+I,I.result,I.result,U_StageFail/Frame/Panel_Result,渡劫失败,组件,118,643,844,634,,,True,Item_Result,U_StageFail/Frame/Panel_Result/Item_Result,UIItem,UIItems/Stage/Item_StageFail
+I,I.result,I.result/plate,I.result,底板,图片 · 底板,0,0,844,634,,rect,True,Img_Bg,U_StageFail/Frame/Panel_Result/Item_Result/Img_Bg,Image,
+I,I.result,I.result/title,I.result,结果,文字,0,40,844,80,,渡 劫 失 败,True,Txt_Title,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Title,Text,
+I,I.result,I.result/reason,I.result,失败原因,文字,169,126,107,44,battle.reason,超时,True,Txt_Reason,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Reason,Text,
+I,I.result,I.result/dot,I.result,分隔,文字,277,126,30,44,,·,True,Txt_Dot,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Dot,Text,
+I,I.result,I.result/left,I.result,剩余提示,文字,307,126,145,44,,法相还剩,True,Txt_Left,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Left,Text,
+I,I.result,I.result/percent,I.result,剩余值,文字,452,126,48,44,battle.remaining,42,True,Txt_Percent,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Percent,Text,
+I,I.result,I.result/percentUnit,I.result,单位,文字,500,126,30,44,,%,True,Txt_PercentUnit,U_StageFail/Frame/Panel_Result/Item_Result/Txt_PercentUnit,Text,
+I,I.result,I.result/right,I.result,后缀,文字,535,126,98,44,,未拆,True,Txt_Right,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Right,Text,
+I,I.result,I.result/label0,I.result,方块,文字,64,221,135,61,,方块,True,Txt_Label0,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Label0,Text,
+I,I.result,I.result/value0,I.result,方块结算,文字,270,221,507,61,result.0,已复原到入场状态,True,Txt_Value0,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Value0,Text,
+I,I.result,I.result/label1,I.result,修为,文字,64,297,135,61,,修为,True,Txt_Label1,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Label1,Text,
+I,I.result,I.result/value1,I.result,修为结算,文字,270,297,507,61,result.1,不扣,True,Txt_Value1,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Value1,Text,
+I,I.result,I.result/label2,I.result,剑意,文字,64,373,135,61,,剑意,True,Txt_Label2,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Label2,Text,
+I,I.result,I.result/value2,I.result,剑意结算,文字,270,373,507,61,result.2,清零 · 跨局不保留,True,Txt_Value2,U_StageFail/Frame/Panel_Result/Item_Result/Txt_Value2,Text,
+I,i-a,i-a,I.result,再试一次,组件,44,473,365,108,,,True,Btn_Retry,U_StageFail/Frame/Panel_Result/Item_Result/Btn_Retry,Button,UIItems/Stage/Item_Retry
+I,i-a,i-a/plate,i-a,底板,图片 · 底板,0,0,365,108,,rect,True,Img_Bg,U_StageFail/Frame/Panel_Result/Item_Result/Btn_Retry/Img_Bg,Image,
+I,i-a,i-a/caption,i-a,按钮文字,文字,0,0,365,108,,再试一次,True,Txt_Name,U_StageFail/Frame/Panel_Result/Item_Result/Btn_Retry/Txt_Name,Text,
+I,i-b,i-b,I.result,回主界面,组件,426,473,365,108,,,True,Btn_Home,U_StageFail/Frame/Panel_Result/Item_Result/Btn_Home,Button,UIItems/Stage/Item_Home
+I,i-b,i-b/plate,i-b,底板,图片 · 底板,0,0,365,108,,rect,True,Img_Bg,U_StageFail/Frame/Panel_Result/Item_Result/Btn_Home/Img_Bg,Image,
+I,i-b,i-b/caption,i-b,按钮文字,文字,0,0,365,108,,回主界面,True,Txt_Name,U_StageFail/Frame/Panel_Result/Item_Result/Btn_Home/Txt_Name,Text,
+J,,U_OfflineReward,,J 离线归来,界面,0,0,1080,1920,,,True,U_OfflineReward,U_OfflineReward,UIForm,UIForms/Default/U_OfflineReward
+J,,U_OfflineReward/Frame,U_OfflineReward,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_OfflineReward/Frame,RectTransform,
+J,,U_OfflineReward/Frame/Panel_Reward,U_OfflineReward/Frame,结算,功能面板,0,0,1080,1920,,,True,Panel_Reward,U_OfflineReward/Frame/Panel_Reward,RectTransform,
+J,J.result,J.result,U_OfflineReward/Frame/Panel_Reward,离线归来,组件,118,566,844,788,,,True,Item_OfflineReward,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward,UIItem,UIItems/Default/Item_OfflineReward
+J,J.result,J.result/plate,J.result,底板,图片 · 底板,0,0,844,788,,rect,True,Img_Bg,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Img_Bg,Image,
+J,J.result,J.result/title,J.result,标题,文字,0,35,844,75,,离 线 归 来,True,Txt_Title,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_Title,Text,
+J,J.result,J.result/left,J.result,提示,文字,125,112,85,48,,离开,True,Txt_Left,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_Left,Text,
+J,J.result,J.result/hour,J.result,小时,文字,209,112,35,48,away.hours,6,True,Txt_Hour,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_Hour,Text,
+J,J.result,J.result/hourUnit,J.result,单位,文字,244,112,65,48,,小时,True,Txt_HourUnit,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_HourUnit,Text,
+J,J.result,J.result/minute,J.result,分钟,文字,309,112,50,48,away.minutes,12,True,Txt_Minute,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_Minute,Text,
+J,J.result,J.result/minuteUnit,J.result,单位,文字,359,112,37,48,,分,True,Txt_MinuteUnit,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_MinuteUnit,Text,
+J,J.result,J.result/dot,J.result,分隔,文字,401,112,35,48,,·,True,Txt_Dot,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_Dot,Text,
+J,J.result,J.result/note,J.result,说明,文字,440,112,223,48,,剑丸自行外出,True,Txt_Note,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_Note,Text,
+J,J.result,J.result/extra,J.result,信息底板,图片 · 底板,50,404,744,117,,rect,True,Img_InfoBg,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Img_InfoBg,Image,
+J,J.result,J.result/extraLabel,J.result,项目,文字,190,416,253,90,,剑意 / 印记,True,Txt_ExtraTitle,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_ExtraTitle,Text,
+J,J.result,J.result/extraValue,J.result,结算方式,文字,444,416,190,90,away.rule,不结算,True,Txt_ExtraValue,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_ExtraValue,Text,
+J,J.result,J.result/limitLabel,J.result,上限提示,文字,236,560,72,52,,上限,True,Txt_LimitLabel,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_LimitLabel,Text,
+J,J.result,J.result/maxHour,J.result,收益上限,文字,308,560,30,52,away.limit,8,True,Txt_MaxHour,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_MaxHour,Text,
+J,J.result,J.result/limit,J.result,收益说明,文字,338,560,269,52,,小时，超出部分不计,True,Txt_Limit,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Txt_Limit,Text,
+J,j-xw,j-xw,J.result,修为收益,组件,50,205,362,181,,,True,Item_Cultivation,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_Cultivation,UIItem,UIItems/Default/Item_Reward
+J,j-xw,j-xw/plate,j-xw,底板,图片 · 底板,0,0,362,181,,rect,True,Img_Bg,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_Cultivation/Img_Bg,Image,
+J,j-xw,j-xw/title,j-xw,奖励种类,文字,0,19,362,61,reward.name,修为,True,Txt_Title,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_Cultivation/Txt_Title,Text,
+J,j-xw,j-xw/amount,j-xw,奖励数量,文字,0,81,362,79,reward.amount,+2240,True,Txt_Number,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_Cultivation/Txt_Number,Text,
+J,j-xw,j-st,J.result,灵石收益,组件,432,205,362,181,,,True,Item_SpiritStone,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_SpiritStone,UIItem,UIItems/Default/Item_Reward
+J,j-xw,j-st/plate,j-st,底板,图片 · 底板,0,0,362,181,,rect,True,Img_Bg,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_SpiritStone/Img_Bg,Image,
+J,j-xw,j-st/title,j-st,奖励种类,文字,0,19,362,61,reward.name,灵石,True,Txt_Title,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_SpiritStone/Txt_Title,Text,
+J,j-xw,j-st/amount,j-st,奖励数量,文字,0,81,362,79,reward.amount,+48,True,Txt_Number,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Item_SpiritStone/Txt_Number,Text,
+J,j-ok,j-ok,J.result,收下,组件,0,630,844,117,,,True,Btn_Confirm,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Btn_Confirm,Button,UIItems/Default/Item_ConfirmReward
+J,j-ok,j-ok/plate,j-ok,底板,图片 · 底板,0,0,844,117,,rect,True,Img_Bg,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Btn_Confirm/Img_Bg,Image,
+J,j-ok,j-ok/caption,j-ok,按钮文字,文字,0,0,844,117,,收下,True,Txt_Name,U_OfflineReward/Frame/Panel_Reward/Item_OfflineReward/Btn_Confirm/Txt_Name,Text,
+K,,U_AspectEmpty,,K 法相·空态,界面,0,0,1080,1920,,,True,U_AspectEmpty,U_AspectEmpty,UIForm,UIForms/Main/U_AspectEmpty
+K,,U_AspectEmpty/Frame,U_AspectEmpty,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_AspectEmpty/Frame,RectTransform,
+K,,U_AspectEmpty/Frame/Panel_Top,U_AspectEmpty/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_AspectEmpty/Frame/Panel_Top,RectTransform,
+K,money-stone,K-stone,U_AspectEmpty/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_AspectEmpty/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+K,money-stone,K-stone/plate,K-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+K,money-stone,K-stone/icon,K-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_AspectEmpty/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+K,money-stone,K-stone/amount,K-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_AspectEmpty/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+K,money-yuanbao,K-yb,U_AspectEmpty/Frame/Panel_Top,元宝,组件,256,32,196.875,90,,,True,Item_Ingot,U_AspectEmpty/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+K,money-yuanbao,K-yb/plate,K-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+K,money-yuanbao,K-yb/icon,K-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_AspectEmpty/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+K,money-yuanbao,K-yb/amount,K-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_AspectEmpty/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+K,btn-close,K.close,U_AspectEmpty/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_AspectEmpty/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+K,btn-close,K.close/plate,K.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+K,btn-close,K.close/cross,K.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_AspectEmpty/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+K,,U_AspectEmpty/Frame/Panel_Bottom,U_AspectEmpty/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_AspectEmpty/Frame/Panel_Bottom,RectTransform,
+K,dock,dock-0,U_AspectEmpty/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_AspectEmpty/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+K,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+K,dock,dock-0/icon,dock-0,入口图标,图片,37,10,70,70,dock.icon,sword,True,Img_Icon,U_AspectEmpty/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+K,dock,dock-0/caption,dock-0,入口标题,文字,0,88,144,43,dock.name,养剑,True,Txt_Name,U_AspectEmpty/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+K,dock,dock-1,U_AspectEmpty/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_AspectEmpty/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+K,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+K,dock,dock-1/icon,dock-1,入口图标,图片,37,10,70,70,dock.icon,home,True,Img_Icon,U_AspectEmpty/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+K,dock,dock-1/caption,dock-1,入口标题,文字,0,88,144,43,dock.name,主,True,Txt_Name,U_AspectEmpty/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+K,dock,dock-2,U_AspectEmpty/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_AspectEmpty/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+K,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+K,dock,dock-2/icon,dock-2,入口图标,图片,37,10,70,70,dock.icon,core,True,Img_Icon,U_AspectEmpty/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+K,dock,dock-2/caption,dock-2,入口标题,文字,0,88,144,43,dock.name,金丹,True,Txt_Name,U_AspectEmpty/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+K,dock,dock-3,U_AspectEmpty/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_AspectEmpty/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+K,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+K,dock,dock-3/icon,dock-3,入口图标,图片,37,10,70,70,dock.icon,fu,True,Img_Icon,U_AspectEmpty/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+K,dock,dock-3/caption,dock-3,入口标题,文字,0,88,144,43,dock.name,符箓,True,Txt_Name,U_AspectEmpty/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+K,dock,dock-4,U_AspectEmpty/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_AspectEmpty/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+K,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+K,dock,dock-4/icon,dock-4,入口图标,图片,37,-4,70,70,dock.icon,xiang,True,Img_Icon,U_AspectEmpty/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+K,dock,dock-4/caption,dock-4,入口标题,文字,0,74,144,43,dock.name,法相,True,Txt_Name,U_AspectEmpty/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+K,,U_AspectEmpty/Frame/Panel_Title,U_AspectEmpty/Frame,标题,功能面板,0,0,1080,1920,,,True,Panel_Title,U_AspectEmpty/Frame/Panel_Title,RectTransform,
+K,E.head,E.head,U_AspectEmpty/Frame/Panel_Title,法相标题,组件,485,44,220,70,,,True,Item_Title,U_AspectEmpty/Frame/Panel_Title/Item_Title,UIItem,UIItems/Main/Item_AspectTitle
+K,E.head,E.head/title,E.head,标题,文字,0,0,220,70,,法相,True,Txt_Title,U_AspectEmpty/Frame/Panel_Title/Item_Title/Txt_Title,Text,
+K,,U_AspectEmpty/Frame/Panel_Info,U_AspectEmpty/Frame,信息,功能面板,0,0,1080,1920,,,True,Panel_Info,U_AspectEmpty/Frame/Panel_Info,RectTransform,
+K,E.hint,E.hint,U_AspectEmpty/Frame/Panel_Info,法相说明,组件,52,207,960,87,,,True,Item_Hint,U_AspectEmpty/Frame/Panel_Info/Item_Hint,UIItem,UIItems/Main/Item_AspectHint
+K,E.hint,E.hint/tip,E.hint,说明,文字,0,0,960,87,,"击败后收服。选中后第 5 劫起
+在渡劫缩小完成后现身，体型随等级。",True,Txt_Hint,U_AspectEmpty/Frame/Panel_Info/Item_Hint/Txt_Hint,Text,
+K,,U_AspectEmpty/Frame/Panel_Aspect,U_AspectEmpty/Frame,法相,功能面板,0,0,1080,1920,,,True,Panel_Aspect,U_AspectEmpty/Frame/Panel_Aspect,RectTransform,
+K,,U_AspectEmpty/Frame/Panel_Aspect/Viewport,U_AspectEmpty/Frame/Panel_Aspect,列表视口,列表视口,0,0,1080,1920,,,True,Viewport,U_AspectEmpty/Frame/Panel_Aspect/Viewport,RectTransform,
+K,,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,U_AspectEmpty/Frame/Panel_Aspect/Viewport,列表内容,列表内容,0,0,1080,1920,,,True,Content,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,RectTransform,
+K,xiang-card.locked,K.card0,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,斧劫,组件,51,309,181,224,,,True,Item_Aspect1,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card0/plate,K.card0,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Img_Bg,Image,
+K,xiang-card.locked,K.card0/icon,K.card0,法相图标,图片,36,14,109,109,aspect.icon,axe,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Img_Icon,Image,
+K,xiang-card.locked,K.card0/name,K.card0,法相名称,文字,0,126,181,43,aspect.name,斧劫,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Txt_Name,Text,
+K,xiang-card.locked,K.card0/prefix,K.card0,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card0/level,K.card0,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Txt_Level,Text,
+K,xiang-card.locked,K.card0/state,K.card0,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect1/Img_State,Image,
+K,xiang-card.locked,K.card1,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,枪劫,组件,250.3,309,181,224,,,True,Item_Aspect2,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card1/plate,K.card1,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Img_Bg,Image,
+K,xiang-card.locked,K.card1/icon,K.card1,法相图标,图片,36,14,109,109,aspect.icon,spear,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Img_Icon,Image,
+K,xiang-card.locked,K.card1/name,K.card1,法相名称,文字,0,126,181,43,aspect.name,枪劫,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Txt_Name,Text,
+K,xiang-card.locked,K.card1/prefix,K.card1,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card1/level,K.card1,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Txt_Level,Text,
+K,xiang-card.locked,K.card1/state,K.card1,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect2/Img_State,Image,
+K,xiang-card.locked,K.card2,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,剑劫,组件,449.6,309,181,224,,,True,Item_Aspect3,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card2/plate,K.card2,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Img_Bg,Image,
+K,xiang-card.locked,K.card2/icon,K.card2,法相图标,图片,36,14,109,109,aspect.icon,blade,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Img_Icon,Image,
+K,xiang-card.locked,K.card2/name,K.card2,法相名称,文字,0,126,181,43,aspect.name,剑劫,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Txt_Name,Text,
+K,xiang-card.locked,K.card2/prefix,K.card2,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card2/level,K.card2,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Txt_Level,Text,
+K,xiang-card.locked,K.card2/state,K.card2,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect3/Img_State,Image,
+K,xiang-card.locked,K.card3,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,鹿角,组件,648.9000000000001,309,181,224,,,True,Item_Aspect4,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card3/plate,K.card3,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Img_Bg,Image,
+K,xiang-card.locked,K.card3/icon,K.card3,法相图标,图片,36,14,109,109,aspect.icon,stag,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Img_Icon,Image,
+K,xiang-card.locked,K.card3/name,K.card3,法相名称,文字,0,126,181,43,aspect.name,鹿角,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Txt_Name,Text,
+K,xiang-card.locked,K.card3/prefix,K.card3,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card3/level,K.card3,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Txt_Level,Text,
+K,xiang-card.locked,K.card3/state,K.card3,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect4/Img_State,Image,
+K,xiang-card.locked,K.card4,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,金杖,组件,848.2,309,181,224,,,True,Item_Aspect5,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card4/plate,K.card4,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Img_Bg,Image,
+K,xiang-card.locked,K.card4/icon,K.card4,法相图标,图片,36,14,109,109,aspect.icon,staff,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Img_Icon,Image,
+K,xiang-card.locked,K.card4/name,K.card4,法相名称,文字,0,126,181,43,aspect.name,金杖,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Txt_Name,Text,
+K,xiang-card.locked,K.card4/prefix,K.card4,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card4/level,K.card4,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Txt_Level,Text,
+K,xiang-card.locked,K.card4/state,K.card4,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect5/Img_State,Image,
+K,xiang-card.locked,K.card5,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,土印,组件,51,551,181,224,,,True,Item_Aspect6,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card5/plate,K.card5,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Img_Bg,Image,
+K,xiang-card.locked,K.card5/icon,K.card5,法相图标,图片,36,14,109,109,aspect.icon,seal,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Img_Icon,Image,
+K,xiang-card.locked,K.card5/name,K.card5,法相名称,文字,0,126,181,43,aspect.name,土印,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Txt_Name,Text,
+K,xiang-card.locked,K.card5/prefix,K.card5,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card5/level,K.card5,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Txt_Level,Text,
+K,xiang-card.locked,K.card5/state,K.card5,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect6/Img_State,Image,
+K,xiang-card.locked,K.card6,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,灯笼,组件,250.3,551,181,224,,,True,Item_Aspect7,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card6/plate,K.card6,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Img_Bg,Image,
+K,xiang-card.locked,K.card6/icon,K.card6,法相图标,图片,36,14,109,109,aspect.icon,lamp,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Img_Icon,Image,
+K,xiang-card.locked,K.card6/name,K.card6,法相名称,文字,0,126,181,43,aspect.name,灯笼,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Txt_Name,Text,
+K,xiang-card.locked,K.card6/prefix,K.card6,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card6/level,K.card6,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Txt_Level,Text,
+K,xiang-card.locked,K.card6/state,K.card6,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect7/Img_State,Image,
+K,xiang-card.locked,K.card7,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,星球,组件,449.6,551,181,224,,,True,Item_Aspect8,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card7/plate,K.card7,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Img_Bg,Image,
+K,xiang-card.locked,K.card7/icon,K.card7,法相图标,图片,36,14,109,109,aspect.icon,star,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Img_Icon,Image,
+K,xiang-card.locked,K.card7/name,K.card7,法相名称,文字,0,126,181,43,aspect.name,星球,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Txt_Name,Text,
+K,xiang-card.locked,K.card7/prefix,K.card7,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card7/level,K.card7,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Txt_Level,Text,
+K,xiang-card.locked,K.card7/state,K.card7,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect8/Img_State,Image,
+K,xiang-card.locked,K.card8,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,锯劫,组件,648.9000000000001,551,181,224,,,True,Item_Aspect9,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card8/plate,K.card8,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Img_Bg,Image,
+K,xiang-card.locked,K.card8/icon,K.card8,法相图标,图片,36,14,109,109,aspect.icon,saw,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Img_Icon,Image,
+K,xiang-card.locked,K.card8/name,K.card8,法相名称,文字,0,126,181,43,aspect.name,锯劫,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Txt_Name,Text,
+K,xiang-card.locked,K.card8/prefix,K.card8,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card8/level,K.card8,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Txt_Level,Text,
+K,xiang-card.locked,K.card8/state,K.card8,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect9/Img_State,Image,
+K,xiang-card.locked,K.card9,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content,琵琶,组件,848.2,551,181,224,,,True,Item_Aspect10,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10,UIItem,UIItems/Main/Item_AspectLocked
+K,xiang-card.locked,K.card9/plate,K.card9,底板,图片 · 底板,0,0,181,224,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Img_Bg,Image,
+K,xiang-card.locked,K.card9/icon,K.card9,法相图标,图片,36,14,109,109,aspect.icon,lute,True,Img_Icon,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Img_Icon,Image,
+K,xiang-card.locked,K.card9/name,K.card9,法相名称,文字,0,126,181,43,aspect.name,琵琶,True,Txt_Name,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Txt_Name,Text,
+K,xiang-card.locked,K.card9/prefix,K.card9,等级前缀,文字,42,170,56,38,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Txt_LevelPrefix,Text,
+K,xiang-card.locked,K.card9/level,K.card9,法相等级,文字,100,170,50,38,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Txt_Level,Text,
+K,xiang-card.locked,K.card9/state,K.card9,收服状态,图片,74,172,33,33,aspect.state,lock,True,Img_State,U_AspectEmpty/Frame/Panel_Aspect/Viewport/Content/Item_Aspect10/Img_State,Image,
+K,e-now,K.info,U_AspectEmpty/Frame/Panel_Info,当前法相,组件,50,1188,980,146,,,True,Item_Aspect,U_AspectEmpty/Frame/Panel_Info/Item_Aspect,UIItem,UIItems/Main/Item_AspectInfo
+K,e-now,K.info/plate,K.info,底板,图片 · 底板,0,0,980,146,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Info/Item_Aspect/Img_Bg,Image,
+K,e-now,K.info/state,K.info,状态提示,文字,26,16,326,54,aspect.status,尚未收获任何法相,True,Txt_State,U_AspectEmpty/Frame/Panel_Info/Item_Aspect/Txt_State,Text,
+K,e-now,K.info/name,K.info,选中法相,文字,356,16,190,54,S.dharma,,True,Txt_Name,U_AspectEmpty/Frame/Panel_Info/Item_Aspect/Txt_Name,Text,
+K,e-now,K.info/prefix,K.info,等级前缀,文字,553,16,71,54,aspect.levelLabel,,True,Txt_LevelPrefix,U_AspectEmpty/Frame/Panel_Info/Item_Aspect/Txt_LevelPrefix,Text,
+K,e-now,K.info/level,K.info,当前等级,文字,623,16,76,54,S.dharmaLv,,True,Txt_Level,U_AspectEmpty/Frame/Panel_Info/Item_Aspect/Txt_Level,Text,
+K,e-now,K.info/elementTitle,K.info,归属提示,文字,26,74,168,49,,五行归属,True,Txt_ElementTitle,U_AspectEmpty/Frame/Panel_Info/Item_Aspect/Txt_ElementTitle,Text,
+K,e-now,K.info/element,K.info,归属,文字,199,74,680,49,aspect.element,击败劫体后可收服,True,Txt_Element,U_AspectEmpty/Frame/Panel_Info/Item_Aspect/Txt_Element,Text,
+K,,U_AspectEmpty/Frame/Panel_Button,U_AspectEmpty/Frame,操作,功能面板,0,0,1080,1920,,,True,Panel_Button,U_AspectEmpty/Frame/Panel_Button,RectTransform,
+K,e-up,K.up,U_AspectEmpty/Frame/Panel_Button,升级,组件,52,1358,476,123,,,True,Btn_Upgrade,U_AspectEmpty/Frame/Panel_Button/Btn_Upgrade,Button,UIItems/Main/Item_AspectUpgrade
+K,e-up,K.up/plate,K.up,底板,图片 · 底板,0,0,476,123,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Button/Btn_Upgrade/Img_Bg,Image,
+K,e-up,K.up/caption,K.up,按钮文字,文字,62,0,122,123,,升级,True,Txt_Name,U_AspectEmpty/Frame/Panel_Button/Btn_Upgrade/Txt_Name,Text,
+K,e-up,K.up/hint,K.up,操作说明,文字,183,0,215,123,,（选祝福）,True,Txt_Hint,U_AspectEmpty/Frame/Panel_Button/Btn_Upgrade/Txt_Hint,Text,
+K,e-re,K.reroll,U_AspectEmpty/Frame/Panel_Button,洗练,组件,549,1358,478,123,,,True,Btn_Reroll,U_AspectEmpty/Frame/Panel_Button/Btn_Reroll,Button,UIItems/Main/Item_Reroll
+K,e-re,K.reroll/plate,K.reroll,底板,图片 · 底板,0,0,478,123,,rect,True,Img_Bg,U_AspectEmpty/Frame/Panel_Button/Btn_Reroll/Img_Bg,Image,
+K,e-re,K.reroll/caption,K.reroll,按钮文字,文字,83,0,142,123,,洗练,True,Txt_Name,U_AspectEmpty/Frame/Panel_Button/Btn_Reroll/Txt_Name,Text,
+K,e-re,K.reroll/coin,K.reroll,消耗图标,图片,230,40,43,43,,stone,True,Img_Coin,U_AspectEmpty/Frame/Panel_Button/Btn_Reroll/Img_Coin,Image,
+K,e-re,K.reroll/price,K.reroll,洗练费用,文字,280,0,103,123,aspect.price,200,True,Txt_Cost,U_AspectEmpty/Frame/Panel_Button/Btn_Reroll/Txt_Cost,Text,
+L,,U_ResourceHint,,L 灵石不足,界面,0,0,1080,1920,,,True,U_ResourceHint,U_ResourceHint,UIForm,UIForms/Default/U_ResourceHint
+L,,U_ResourceHint/Frame,U_ResourceHint,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_ResourceHint/Frame,RectTransform,
+L,,U_ResourceHint/Frame/Panel_Top,U_ResourceHint/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_ResourceHint/Frame/Panel_Top,RectTransform,
+L,money-stone,L-stone,U_ResourceHint/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_ResourceHint/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+L,money-stone,L-stone/plate,L-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+L,money-stone,L-stone/icon,L-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_ResourceHint/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+L,money-stone,L-stone/amount,L-stone,余额,文字,72,0,111,90,example.balance,480,True,Txt_Number,U_ResourceHint/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+L,money-yuanbao,L-yb,U_ResourceHint/Frame/Panel_Top,元宝,组件,256,32,196.875,90,,,True,Item_Ingot,U_ResourceHint/Frame/Panel_Top/Item_Ingot,UIItem,UIItems/Default/Item_Ingot
+L,money-yuanbao,L-yb/plate,L-yb,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Top/Item_Ingot/Img_Bg,Image,
+L,money-yuanbao,L-yb/icon,L-yb,元宝图标,图片,16,18,54,54,currency.icon,ingot,True,Img_Icon,U_ResourceHint/Frame/Panel_Top/Item_Ingot/Img_Icon,Image,
+L,money-yuanbao,L-yb/amount,L-yb,余额,文字,72,0,111,90,S.yuanbao,36,True,Txt_Number,U_ResourceHint/Frame/Panel_Top/Item_Ingot/Txt_Number,Text,
+L,btn-close,L.close,U_ResourceHint/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_ResourceHint/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+L,btn-close,L.close/plate,L.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+L,btn-close,L.close/cross,L.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_ResourceHint/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+L,,U_ResourceHint/Frame/Panel_Bottom,U_ResourceHint/Frame,底栏,功能面板,0,0,1080,1920,,,True,Panel_Bottom,U_ResourceHint/Frame/Panel_Bottom,RectTransform,
+L,dock,dock-0,U_ResourceHint/Frame/Panel_Bottom,底栏 · 养剑,组件,30,1723,144.375,142.5,,,True,Btn_Forge,U_ResourceHint/Frame/Panel_Bottom/Btn_Forge,Button,UIItems/Main/Item_Menu
+L,dock,dock-0/plate,dock-0,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Bottom/Btn_Forge/Img_Bg,Image,
+L,dock,dock-0/icon,dock-0,入口图标,图片,37,10,70,70,dock.icon,sword,True,Img_Icon,U_ResourceHint/Frame/Panel_Bottom/Btn_Forge/Img_Icon,Image,
+L,dock,dock-0/caption,dock-0,入口标题,文字,0,88,144,43,dock.name,养剑,True,Txt_Name,U_ResourceHint/Frame/Panel_Bottom/Btn_Forge/Txt_Name,Text,
+L,dock,dock-1,U_ResourceHint/Frame/Panel_Bottom,底栏 · 主,组件,248.4375,1723,144.375,142.5,,,True,Btn_Home,U_ResourceHint/Frame/Panel_Bottom/Btn_Home,Button,UIItems/Main/Item_Menu
+L,dock,dock-1/plate,dock-1,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Bottom/Btn_Home/Img_Bg,Image,
+L,dock,dock-1/icon,dock-1,入口图标,图片,37,10,70,70,dock.icon,home,True,Img_Icon,U_ResourceHint/Frame/Panel_Bottom/Btn_Home/Img_Icon,Image,
+L,dock,dock-1/caption,dock-1,入口标题,文字,0,88,144,43,dock.name,主,True,Txt_Name,U_ResourceHint/Frame/Panel_Bottom/Btn_Home/Txt_Name,Text,
+L,dock,dock-2,U_ResourceHint/Frame/Panel_Bottom,底栏 · 金丹,组件,466.875,1723,144.375,142.5,,,True,Btn_Core,U_ResourceHint/Frame/Panel_Bottom/Btn_Core,Button,UIItems/Main/Item_Menu
+L,dock,dock-2/plate,dock-2,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Bottom/Btn_Core/Img_Bg,Image,
+L,dock,dock-2/icon,dock-2,入口图标,图片,37,-4,70,70,dock.icon,core,True,Img_Icon,U_ResourceHint/Frame/Panel_Bottom/Btn_Core/Img_Icon,Image,
+L,dock,dock-2/caption,dock-2,入口标题,文字,0,74,144,43,dock.name,金丹,True,Txt_Name,U_ResourceHint/Frame/Panel_Bottom/Btn_Core/Txt_Name,Text,
+L,dock,dock-3,U_ResourceHint/Frame/Panel_Bottom,底栏 · 符箓,组件,686.25,1723,144.375,142.5,,,True,Btn_Talisman,U_ResourceHint/Frame/Panel_Bottom/Btn_Talisman,Button,UIItems/Main/Item_Menu
+L,dock,dock-3/plate,dock-3,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Bottom/Btn_Talisman/Img_Bg,Image,
+L,dock,dock-3/icon,dock-3,入口图标,图片,37,10,70,70,dock.icon,fu,True,Img_Icon,U_ResourceHint/Frame/Panel_Bottom/Btn_Talisman/Img_Icon,Image,
+L,dock,dock-3/caption,dock-3,入口标题,文字,0,88,144,43,dock.name,符箓,True,Txt_Name,U_ResourceHint/Frame/Panel_Bottom/Btn_Talisman/Txt_Name,Text,
+L,dock,dock-4,U_ResourceHint/Frame/Panel_Bottom,底栏 · 法相,组件,905.625,1723,144.375,142.5,,,True,Btn_Aspect,U_ResourceHint/Frame/Panel_Bottom/Btn_Aspect,Button,UIItems/Main/Item_Menu
+L,dock,dock-4/plate,dock-4,底板,图片 · 底板,0,0,144.375,142.5,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Bottom/Btn_Aspect/Img_Bg,Image,
+L,dock,dock-4/icon,dock-4,入口图标,图片,37,10,70,70,dock.icon,xiang,True,Img_Icon,U_ResourceHint/Frame/Panel_Bottom/Btn_Aspect/Img_Icon,Image,
+L,dock,dock-4/caption,dock-4,入口标题,文字,0,88,144,43,dock.name,法相,True,Txt_Name,U_ResourceHint/Frame/Panel_Bottom/Btn_Aspect/Txt_Name,Text,
+L,,U_ResourceHint/Frame/Panel_Title,U_ResourceHint/Frame,标题,功能面板,0,0,1080,1920,,,True,Panel_Title,U_ResourceHint/Frame/Panel_Title,RectTransform,
+L,c-title,l-title,U_ResourceHint/Frame/Panel_Title,金丹标题,组件,486,42,300,64,,,True,Item_Title,U_ResourceHint/Frame/Panel_Title/Item_Title,UIItem,UIItems/Main/Item_CoreTitle
+L,c-title,l-title/title,l-title,主标题,文字,2,0,104,64,,金丹,True,Txt_Title,U_ResourceHint/Frame/Panel_Title/Item_Title/Txt_Title,Text,
+L,c-title,l-title/dot,l-title,分隔,文字,106,0,46,64,,·,True,Txt_Dot,U_ResourceHint/Frame/Panel_Title/Item_Title/Txt_Dot,Text,
+L,c-title,l-title/variant,l-title,子页名,文字,150,0,112,64,screen.variant,相性,True,Txt_Variant,U_ResourceHint/Frame/Panel_Title/Item_Title/Txt_Variant,Text,
+L,,U_ResourceHint/Frame/Panel_Affinity,U_ResourceHint/Frame,相性,功能面板,0,0,1080,1920,,,True,Panel_Affinity,U_ResourceHint/Frame/Panel_Affinity,RectTransform,
+L,d-pts,L.points,U_ResourceHint/Frame/Panel_Affinity,相性点,组件,50,234,980,125,,,True,Item_PointBar,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar,UIItem,UIItems/Main/Item_PointBar
+L,d-pts,L.points/plate,L.points,底板,图片 · 底板,0,0,980,125,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Img_Bg,Image,
+L,d-pts,L.points/title,L.points,名称,文字,32,0,190,125,,相性点,True,Txt_Title,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_Title,Text,
+L,d-pts,L.points/available,L.points,可用点数,文字,486,0,92,125,example.available,0,True,Txt_Available,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_Available,Text,
+L,d-pts,L.points/suffix,L.points,单位,文字,579,0,42,125,,点,True,Txt_Suffix,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_Suffix,Text,
+L,d-pts,L.points/dot,L.points,分隔,文字,629,0,34,125,,·,True,Txt_Dot,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_Dot,Text,
+L,d-pts,L.points/totalLabel,L.points,累计提示,文字,664,0,101,125,,已获,True,Txt_TotalTitle,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_TotalTitle,Text,
+L,d-pts,L.points/total,L.points,已获点数,文字,767,0,62,125,S.affTotal,2,True,Txt_Total,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_Total,Text,
+L,d-pts,L.points/slash,L.points,分隔,文字,827,0,40,125,,/,True,Txt_Slash,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_Slash,Text,
+L,d-pts,L.points/limit,L.points,上限,文字,868,0,78,125,affinity.limit,10,True,Txt_Limit,U_ResourceHint/Frame/Panel_Affinity/Item_PointBar/Txt_Limit,Text,
+L,,U_ResourceHint/Frame/Panel_Affinity/Viewport,U_ResourceHint/Frame/Panel_Affinity,列表视口,列表视口,0,0,1080,1920,,,True,Viewport,U_ResourceHint/Frame/Panel_Affinity/Viewport,RectTransform,
+L,,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content,U_ResourceHint/Frame/Panel_Affinity/Viewport,列表内容,列表内容,0,0,1080,1920,,,True,Content,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content,RectTransform,
+L,d-0,L.row0,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content,金相性,组件,50,378,980,135,,,True,Item_Metal,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal,UIItem,UIItems/Main/Item_Affinity
+L,d-0,L.row0/plate,L.row0,底板,图片 · 底板,0,0,980,135,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Img_Bg,Image,
+L,d-0,L.row0/icon,L.row0,五行图标,图片,34,31,78,78,element.icon,metal,True,Img_Icon,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Img_Icon,Image,
+L,d-0,L.row0/name,L.row0,五行名,文字,123,0,70,138,element.name,金,True,Txt_Name,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Name,Text,
+L,d-0,L.row0/prefix,L.row0,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_LevelPrefix,Text,
+L,d-0,L.row0/level,L.row0,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Level,Text,
+L,d-0,L.row0/description,L.row0,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Des,Text,
+L,d-0,L.row0/value,L.row0,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Metal/Txt_Value,Text,
+L,d-0,L.row1,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content,木相性,组件,50,528,980,135,,,True,Item_Wood,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood,UIItem,UIItems/Main/Item_Affinity
+L,d-0,L.row1/plate,L.row1,底板,图片 · 底板,0,0,980,135,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Img_Bg,Image,
+L,d-0,L.row1/icon,L.row1,五行图标,图片,34,31,78,78,element.icon,wood,True,Img_Icon,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Img_Icon,Image,
+L,d-0,L.row1/name,L.row1,五行名,文字,123,0,70,138,element.name,木,True,Txt_Name,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Name,Text,
+L,d-0,L.row1/prefix,L.row1,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_LevelPrefix,Text,
+L,d-0,L.row1/level,L.row1,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Level,Text,
+L,d-0,L.row1/description,L.row1,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Des,Text,
+L,d-0,L.row1/value,L.row1,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Wood/Txt_Value,Text,
+L,d-0,L.row2,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content,水相性,组件,50,678,980,135,,,True,Item_Water,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water,UIItem,UIItems/Main/Item_Affinity
+L,d-0,L.row2/plate,L.row2,底板,图片 · 底板,0,0,980,135,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water/Img_Bg,Image,
+L,d-0,L.row2/icon,L.row2,五行图标,图片,34,31,78,78,element.icon,water,True,Img_Icon,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water/Img_Icon,Image,
+L,d-0,L.row2/name,L.row2,五行名,文字,123,0,70,138,element.name,水,True,Txt_Name,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Name,Text,
+L,d-0,L.row2/prefix,L.row2,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_LevelPrefix,Text,
+L,d-0,L.row2/level,L.row2,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Level,Text,
+L,d-0,L.row2/description,L.row2,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Des,Text,
+L,d-0,L.row2/value,L.row2,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Water/Txt_Value,Text,
+L,d-0,L.row3,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content,火相性,组件,50,828,980,135,,,True,Item_Fire,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire,UIItem,UIItems/Main/Item_Affinity
+L,d-0,L.row3/plate,L.row3,底板,图片 · 底板,0,0,980,135,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Img_Bg,Image,
+L,d-0,L.row3/icon,L.row3,五行图标,图片,34,31,78,78,element.icon,fire,True,Img_Icon,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Img_Icon,Image,
+L,d-0,L.row3/name,L.row3,五行名,文字,123,0,70,138,element.name,火,True,Txt_Name,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Name,Text,
+L,d-0,L.row3/prefix,L.row3,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_LevelPrefix,Text,
+L,d-0,L.row3/level,L.row3,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Level,Text,
+L,d-0,L.row3/description,L.row3,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Des,Text,
+L,d-0,L.row3/value,L.row3,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Fire/Txt_Value,Text,
+L,d-0,L.row4,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content,土相性,组件,50,978,980,135,,,True,Item_Earth,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth,UIItem,UIItems/Main/Item_Affinity
+L,d-0,L.row4/plate,L.row4,底板,图片 · 底板,0,0,980,135,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Img_Bg,Image,
+L,d-0,L.row4/icon,L.row4,五行图标,图片,34,31,78,78,element.icon,earth,True,Img_Icon,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Img_Icon,Image,
+L,d-0,L.row4/name,L.row4,五行名,文字,123,0,70,138,element.name,土,True,Txt_Name,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Name,Text,
+L,d-0,L.row4/prefix,L.row4,等级前缀,文字,199,0,72,138,,Lv.,True,Txt_LevelPrefix,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_LevelPrefix,Text,
+L,d-0,L.row4/level,L.row4,等级,文字,273,0,50,138,element.level,0,True,Txt_Level,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Level,Text,
+L,d-0,L.row4/description,L.row4,说明,文字,352,0,345,138,element.description,未分配,True,Txt_Des,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Des,Text,
+L,d-0,L.row4/value,L.row4,耗力变化,文字,704,0,124,138,element.cost,—,True,Txt_Value,U_ResourceHint/Frame/Panel_Affinity/Viewport/Content/Item_Earth/Txt_Value,Text,
+L,,U_ResourceHint/Frame/Panel_Button,U_ResourceHint/Frame,操作,功能面板,0,0,1080,1920,,,True,Panel_Button,U_ResourceHint/Frame/Panel_Button,RectTransform,
+L,d-buy,L.buy,U_ResourceHint/Frame/Panel_Button,买点,组件,69,1244,942,128,,,True,Btn_BuyPoint,U_ResourceHint/Frame/Panel_Button/Btn_BuyPoint,Button,UIItems/Main/Item_BuyPoint
+L,d-buy,L.buy/plate,L.buy,底板,图片 · 底板,0,0,942,128,,rect,True,Img_Bg,U_ResourceHint/Frame/Panel_Button/Btn_BuyPoint/Img_Bg,Image,
+L,d-buy,L.buy/caption,L.buy,按钮文字,文字,306,12,150,68,,买点,True,Txt_Name,U_ResourceHint/Frame/Panel_Button/Btn_BuyPoint/Txt_Name,Text,
+L,d-buy,L.buy/coin,L.buy,消耗图标,图片,466,24,43,43,,stone,True,Img_Coin,U_ResourceHint/Frame/Panel_Button/Btn_BuyPoint/Img_Coin,Image,
+L,d-buy,L.buy/price,L.buy,价格,文字,518,12,111,68,affinity.price,500,True,Txt_Cost,U_ResourceHint/Frame/Panel_Button/Btn_BuyPoint/Txt_Cost,Text,
+L,,U_ResourceHint/Frame/Panel_Info,U_ResourceHint/Frame,信息,功能面板,0,0,1080,1920,,,True,Panel_Info,U_ResourceHint/Frame/Panel_Info,RectTransform,
+L,L.balance,L.balance,U_ResourceHint/Frame/Panel_Info,灵石不足,组件,215,1390,650,112,,,True,Item_Balance,U_ResourceHint/Frame/Panel_Info/Item_Balance,UIItem,UIItems/Default/Item_Balance
+L,L.balance,L.balance/hint,L.balance,提示,文字,0,0,650,48,,灵石不足,True,Txt_Hint,U_ResourceHint/Frame/Panel_Info/Item_Balance/Txt_Hint,Text,
+L,L.balance,L.balance/left,L.balance,余额提示,文字,104,54,80,45,,余额,True,Txt_Left,U_ResourceHint/Frame/Panel_Info/Item_Balance/Txt_Left,Text,
+L,L.balance,L.balance/balance,L.balance,余额,文字,184,54,102,45,example.balance,480,True,Txt_Balance,U_ResourceHint/Frame/Panel_Info/Item_Balance/Txt_Balance,Text,
+L,L.balance,L.balance/slash,L.balance,分隔,文字,286,54,55,45,,/,True,Txt_Slash,U_ResourceHint/Frame/Panel_Info/Item_Balance/Txt_Slash,Text,
+L,L.balance,L.balance/right,L.balance,所需提示,文字,341,54,88,45,,需要,True,Txt_Right,U_ResourceHint/Frame/Panel_Info/Item_Balance/Txt_Right,Text,
+L,L.balance,L.balance/required,L.balance,需要,文字,429,54,101,45,affinity.price,500,True,Txt_Required,U_ResourceHint/Frame/Panel_Info/Item_Balance/Txt_Required,Text,
+M,,U_Stage,,M 雷劫战斗,界面,0,0,1080,1920,,,True,U_Stage,U_Stage,UIForm,UIForms/Stage/U_Stage
+M,,U_Stage/Frame,U_Stage,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Stage/Frame,RectTransform,
+M,,U_Stage/Frame/Panel_Top,U_Stage/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_Stage/Frame/Panel_Top,RectTransform,
+M,money-stone,M-stone,U_Stage/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_Stage/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+M,money-stone,M-stone/plate,M-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Stage/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+M,money-stone,M-stone/icon,M-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_Stage/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+M,money-stone,M-stone/amount,M-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_Stage/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+M,btn-close,M.close,U_Stage/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_Stage/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+M,btn-close,M.close/plate,M.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_Stage/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+M,btn-close,M.close/cross,M.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_Stage/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+M,m-name,m-name,U_Stage/Frame/Panel_Top,劫名标题,组件,264,32,548,76,,,True,Item_Boss,U_Stage/Frame/Panel_Top/Item_Boss,UIItem,UIItems/Stage/Item_Boss
+M,m-name,m-name/name,m-name,劫名,文字,40,0,278,76,battle.name,贪劫法相,True,Txt_Name,U_Stage/Frame/Panel_Top/Item_Boss/Txt_Name,Text,
+M,m-name,m-name/hp,m-name,剩余生命,文字,321,0,88,76,battle.hp,78,True,Txt_Hp,U_Stage/Frame/Panel_Top/Item_Boss/Txt_Hp,Text,
+M,m-name,m-name/unit,m-name,百分号,文字,412,0,51,76,,%,True,Txt_Unit,U_Stage/Frame/Panel_Top/Item_Boss/Txt_Unit,Text,
+M,,U_Stage/Frame/Panel_Battle,U_Stage/Frame,战斗,功能面板,0,0,1080,1920,,,True,Panel_Battle,U_Stage/Frame/Panel_Battle,RectTransform,
+M,M.field,M.field,U_Stage/Frame/Panel_Battle,战斗区域,组件,183,168,714,844,,,True,Item_Field,U_Stage/Frame/Panel_Battle/Item_Field,UIItem,UIItems/Stage/Item_BattleField
+M,M.field,M.field/outline,M.field,边框,图片,0,0,714,844,,ring,True,Img_Outline,U_Stage/Frame/Panel_Battle/Item_Field/Img_Outline,Image,
+M,M.field,M.field/placeholder,M.field,占位文字,文字,0,380,714,80,,方块 / 劫体,True,Txt_Placeholder,U_Stage/Frame/Panel_Battle/Item_Field/Txt_Placeholder,Text,
+M,,U_Stage/Frame/Panel_HeroStatus,U_Stage/Frame,角色状态,功能面板,0,0,1080,1920,,,True,Panel_HeroStatus,U_Stage/Frame/Panel_HeroStatus,RectTransform,
+M,M.hero,M.hero,U_Stage/Frame/Panel_HeroStatus,主角区域,组件,399,1059,282,282,,,True,Item_Hero,U_Stage/Frame/Panel_HeroStatus/Item_Hero,UIItem,UIItems/Stage/Item_BattleHero
+M,M.hero,M.hero/ring,M.hero,范围,图片,0,0,282,282,,ring,True,Img_Ring,U_Stage/Frame/Panel_HeroStatus/Item_Hero/Img_Ring,Image,
+M,M.hero,M.hero/hero,M.hero,剑修标志,图片,85,22,112,112,,sword,True,Img_Hero,U_Stage/Frame/Panel_HeroStatus/Item_Hero/Img_Hero,Image,
+M,,U_Stage/Frame/Panel_Intent,U_Stage/Frame,剑意,功能面板,0,0,1080,1920,,,True,Panel_Intent,U_Stage/Frame/Panel_Intent,RectTransform,
+M,intent-slots,M.slot0,U_Stage/Frame/Panel_Intent,剑意格 1,组件,386,1221,60,25,,,True,Item_Slot1,U_Stage/Frame/Panel_Intent/Item_Slot1,UIItem,UIItems/Stage/Item_IntentSlot
+M,intent-slots,M.slot0/plate,M.slot0,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot1/Img_Bg,Image,
+M,intent-slots,M.slot0/lit,M.slot0,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,True,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot1/Img_Fill,Image,
+M,intent-slots,M.slot1,U_Stage/Frame/Panel_Intent,剑意格 2,组件,456,1221,60,25,,,True,Item_Slot2,U_Stage/Frame/Panel_Intent/Item_Slot2,UIItem,UIItems/Stage/Item_IntentSlot
+M,intent-slots,M.slot1/plate,M.slot1,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot2/Img_Bg,Image,
+M,intent-slots,M.slot1/lit,M.slot1,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,True,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot2/Img_Fill,Image,
+M,intent-slots,M.slot2,U_Stage/Frame/Panel_Intent,剑意格 3,组件,526,1221,60,25,,,True,Item_Slot3,U_Stage/Frame/Panel_Intent/Item_Slot3,UIItem,UIItems/Stage/Item_IntentSlot
+M,intent-slots,M.slot2/plate,M.slot2,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot3/Img_Bg,Image,
+M,intent-slots,M.slot2/lit,M.slot2,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,False,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot3/Img_Fill,Image,
+M,intent-slots,M.slot3,U_Stage/Frame/Panel_Intent,剑意格 4,组件,596,1221,60,25,,,True,Item_Slot4,U_Stage/Frame/Panel_Intent/Item_Slot4,UIItem,UIItems/Stage/Item_IntentSlot
+M,intent-slots,M.slot3/plate,M.slot3,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot4/Img_Bg,Image,
+M,intent-slots,M.slot3/lit,M.slot3,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,False,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot4/Img_Fill,Image,
+M,intent-slots,M.slot4,U_Stage/Frame/Panel_Intent,剑意格 5,组件,666,1221,60,25,,,True,Item_Slot5,U_Stage/Frame/Panel_Intent/Item_Slot5,UIItem,UIItems/Stage/Item_IntentSlot
+M,intent-slots,M.slot4/plate,M.slot4,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot5/Img_Bg,Image,
+M,intent-slots,M.slot4/lit,M.slot4,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,False,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot5/Img_Fill,Image,
+M,M.counter,M.counter,U_Stage/Frame/Panel_Intent,剑意计数,组件,730,1203,140,61,,,True,Item_Counter,U_Stage/Frame/Panel_Intent/Item_Counter,UIItem,UIItems/Stage/Item_IntentCount
+M,M.counter,M.counter/have,M.counter,当前剑意,文字,0,0,41,61,S.intent,2,True,Txt_Count,U_Stage/Frame/Panel_Intent/Item_Counter/Txt_Count,Text,
+M,M.counter,M.counter/split,M.counter,分隔,文字,41,0,32,61,,/,True,Txt_Split,U_Stage/Frame/Panel_Intent/Item_Counter/Txt_Split,Text,
+M,M.counter,M.counter/max,M.counter,上限,文字,73,0,39,61,intent.max,5,True,Txt_Max,U_Stage/Frame/Panel_Intent/Item_Counter/Txt_Max,Text,
+M,,U_Stage/Frame/Panel_Time,U_Stage/Frame,计时,功能面板,0,0,1080,1920,,,True,Panel_Time,U_Stage/Frame/Panel_Time,RectTransform,
+M,M.clock,M.clock,U_Stage/Frame/Panel_Time,倒计时,组件,377,1265,326,172,,,True,Item_Countdown,U_Stage/Frame/Panel_Time/Item_Countdown,UIItem,UIItems/Stage/Item_Countdown
+M,M.clock,M.clock/name,M.clock,说明,文字,0,0,326,45,,剩余时间,True,Txt_Name,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Name,Text,
+M,M.clock,M.clock/minutes,M.clock,剩余分钟,文字,22,60,114,110,S.tribLeft.minutes,00,True,Txt_Minutes,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Minutes,Text,
+M,M.clock,M.clock/separator,M.clock,分隔,文字,136,60,54,110,,:,True,Txt_Separator,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Separator,Text,
+M,M.clock,M.clock/seconds,M.clock,剩余秒数,文字,190,60,114,110,S.tribLeft.seconds,10,True,Txt_Seconds,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Seconds,Text,
+Q,,U_Hint,,退出确认,界面,0,0,1080,1920,,,True,U_Hint,U_Hint,UIForm,UIForms/Default/U_Hint
+Q,,U_Hint/Frame,U_Hint,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Hint/Frame,RectTransform,
+Q,,U_Hint/Frame/Panel_Hint,U_Hint/Frame,提示,功能面板,0,0,1080,1920,,,True,Panel_Hint,U_Hint/Frame/Panel_Hint,RectTransform,
+Q,quit,quit,U_Hint/Frame/Panel_Hint,退出渡劫确认框,组件,180,786,720,348,,,True,Item_Confirm,U_Hint/Frame/Panel_Hint/Item_Confirm,UIItem,UIItems/Default/Item_Confirm
+Q,quit,quit/plate,quit,底板,图片 · 底板,0,0,720,348,,rect,True,Img_Bg,U_Hint/Frame/Panel_Hint/Item_Confirm/Img_Bg,Image,
+Q,quit,quit/title,quit,标题,文字,36,27,648,68,,退出渡劫？,True,Txt_Title,U_Hint/Frame/Panel_Hint/Item_Confirm/Txt_Title,Text,
+Q,quit,quit/message,quit,说明,文字,36,96,648,106,,本局剑意清零（跨局不保留），方块复原，修为不扣。可立刻再闯。,True,Txt_Message,U_Hint/Frame/Panel_Hint/Item_Confirm/Txt_Message,Text,
+Q,quit-continue,quit-continue,quit,继续打,组件,36,224,312,88,,,True,Btn_Continue,U_Hint/Frame/Panel_Hint/Item_Confirm/Btn_Continue,Button,UIItems/Default/Item_Continue
+Q,quit-continue,quit-continue/plate,quit-continue,底板,图片 · 底板,0,0,312,88,,rect,True,Img_Bg,U_Hint/Frame/Panel_Hint/Item_Confirm/Btn_Continue/Img_Bg,Image,
+Q,quit-continue,quit-continue/caption,quit-continue,按钮文字,文字,0,0,312,88,,继续打,True,Txt_Name,U_Hint/Frame/Panel_Hint/Item_Confirm/Btn_Continue/Txt_Name,Text,
+Q,quit-exit,quit-exit,quit,确认退出,组件,372,224,312,88,,,True,Btn_Exit,U_Hint/Frame/Panel_Hint/Item_Confirm/Btn_Exit,Button,UIItems/Default/Item_Exit
+Q,quit-exit,quit-exit/plate,quit-exit,底板,图片 · 底板,0,0,312,88,,rect,True,Img_Bg,U_Hint/Frame/Panel_Hint/Item_Confirm/Btn_Exit/Img_Bg,Image,
+Q,quit-exit,quit-exit/caption,quit-exit,按钮文字,文字,0,0,312,88,,确认退出,True,Txt_Name,U_Hint/Frame/Panel_Hint/Item_Confirm/Btn_Exit/Txt_Name,Text,
+Q,,U_Stage,,M 雷劫战斗,界面,0,0,1080,1920,,,True,U_Stage,U_Stage,UIForm,UIForms/Stage/U_Stage
+Q,,U_Stage/Frame,U_Stage,界面框架,界面框架,0,0,1080,1920,,,True,Frame,U_Stage/Frame,RectTransform,
+Q,,U_Stage/Frame/Panel_Top,U_Stage/Frame,顶部,功能面板,0,0,1080,1920,,,True,Panel_Top,U_Stage/Frame/Panel_Top,RectTransform,
+Q,money-stone,M-stone,U_Stage/Frame/Panel_Top,灵石,组件,42,32,196.875,90,,,True,Item_SpiritStone,U_Stage/Frame/Panel_Top/Item_SpiritStone,UIItem,UIItems/Default/Item_SpiritStone
+Q,money-stone,M-stone/plate,M-stone,底板,图片 · 底板,0,0,196.875,90,,rect,True,Img_Bg,U_Stage/Frame/Panel_Top/Item_SpiritStone/Img_Bg,Image,
+Q,money-stone,M-stone/icon,M-stone,灵石图标,图片,16,18,54,54,currency.icon,stone,True,Img_Icon,U_Stage/Frame/Panel_Top/Item_SpiritStone/Img_Icon,Image,
+Q,money-stone,M-stone/amount,M-stone,余额,文字,72,0,111,90,S.stone,1280,True,Txt_Number,U_Stage/Frame/Panel_Top/Item_SpiritStone/Txt_Number,Text,
+Q,btn-close,M.close,U_Stage/Frame/Panel_Top,关闭,组件,960,47,64,64,,,True,Btn_Close,U_Stage/Frame/Panel_Top/Btn_Close,Button,UIItems/Default/Item_Close
+Q,btn-close,M.close/plate,M.close,底板,图片 · 底板,0,0,64,64,,rect,True,Img_Bg,U_Stage/Frame/Panel_Top/Btn_Close/Img_Bg,Image,
+Q,btn-close,M.close/cross,M.close,关闭图标,图片,7,7,50,50,,close,True,Img_Close,U_Stage/Frame/Panel_Top/Btn_Close/Img_Close,Image,
+Q,m-name,m-name,U_Stage/Frame/Panel_Top,劫名标题,组件,264,32,548,76,,,True,Item_Boss,U_Stage/Frame/Panel_Top/Item_Boss,UIItem,UIItems/Stage/Item_Boss
+Q,m-name,m-name/name,m-name,劫名,文字,40,0,278,76,battle.name,贪劫法相,True,Txt_Name,U_Stage/Frame/Panel_Top/Item_Boss/Txt_Name,Text,
+Q,m-name,m-name/hp,m-name,剩余生命,文字,321,0,88,76,battle.hp,78,True,Txt_Hp,U_Stage/Frame/Panel_Top/Item_Boss/Txt_Hp,Text,
+Q,m-name,m-name/unit,m-name,百分号,文字,412,0,51,76,,%,True,Txt_Unit,U_Stage/Frame/Panel_Top/Item_Boss/Txt_Unit,Text,
+Q,,U_Stage/Frame/Panel_Battle,U_Stage/Frame,战斗,功能面板,0,0,1080,1920,,,True,Panel_Battle,U_Stage/Frame/Panel_Battle,RectTransform,
+Q,M.field,M.field,U_Stage/Frame/Panel_Battle,战斗区域,组件,183,168,714,844,,,True,Item_Field,U_Stage/Frame/Panel_Battle/Item_Field,UIItem,UIItems/Stage/Item_BattleField
+Q,M.field,M.field/outline,M.field,边框,图片,0,0,714,844,,ring,True,Img_Outline,U_Stage/Frame/Panel_Battle/Item_Field/Img_Outline,Image,
+Q,M.field,M.field/placeholder,M.field,占位文字,文字,0,380,714,80,,方块 / 劫体,True,Txt_Placeholder,U_Stage/Frame/Panel_Battle/Item_Field/Txt_Placeholder,Text,
+Q,,U_Stage/Frame/Panel_HeroStatus,U_Stage/Frame,角色状态,功能面板,0,0,1080,1920,,,True,Panel_HeroStatus,U_Stage/Frame/Panel_HeroStatus,RectTransform,
+Q,M.hero,M.hero,U_Stage/Frame/Panel_HeroStatus,主角区域,组件,399,1059,282,282,,,True,Item_Hero,U_Stage/Frame/Panel_HeroStatus/Item_Hero,UIItem,UIItems/Stage/Item_BattleHero
+Q,M.hero,M.hero/ring,M.hero,范围,图片,0,0,282,282,,ring,True,Img_Ring,U_Stage/Frame/Panel_HeroStatus/Item_Hero/Img_Ring,Image,
+Q,M.hero,M.hero/hero,M.hero,剑修标志,图片,85,22,112,112,,sword,True,Img_Hero,U_Stage/Frame/Panel_HeroStatus/Item_Hero/Img_Hero,Image,
+Q,,U_Stage/Frame/Panel_Intent,U_Stage/Frame,剑意,功能面板,0,0,1080,1920,,,True,Panel_Intent,U_Stage/Frame/Panel_Intent,RectTransform,
+Q,intent-slots,M.slot0,U_Stage/Frame/Panel_Intent,剑意格 1,组件,386,1221,60,25,,,True,Item_Slot1,U_Stage/Frame/Panel_Intent/Item_Slot1,UIItem,UIItems/Stage/Item_IntentSlot
+Q,intent-slots,M.slot0/plate,M.slot0,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot1/Img_Bg,Image,
+Q,intent-slots,M.slot0/lit,M.slot0,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,True,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot1/Img_Fill,Image,
+Q,intent-slots,M.slot1,U_Stage/Frame/Panel_Intent,剑意格 2,组件,456,1221,60,25,,,True,Item_Slot2,U_Stage/Frame/Panel_Intent/Item_Slot2,UIItem,UIItems/Stage/Item_IntentSlot
+Q,intent-slots,M.slot1/plate,M.slot1,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot2/Img_Bg,Image,
+Q,intent-slots,M.slot1/lit,M.slot1,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,True,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot2/Img_Fill,Image,
+Q,intent-slots,M.slot2,U_Stage/Frame/Panel_Intent,剑意格 3,组件,526,1221,60,25,,,True,Item_Slot3,U_Stage/Frame/Panel_Intent/Item_Slot3,UIItem,UIItems/Stage/Item_IntentSlot
+Q,intent-slots,M.slot2/plate,M.slot2,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot3/Img_Bg,Image,
+Q,intent-slots,M.slot2/lit,M.slot2,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,False,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot3/Img_Fill,Image,
+Q,intent-slots,M.slot3,U_Stage/Frame/Panel_Intent,剑意格 4,组件,596,1221,60,25,,,True,Item_Slot4,U_Stage/Frame/Panel_Intent/Item_Slot4,UIItem,UIItems/Stage/Item_IntentSlot
+Q,intent-slots,M.slot3/plate,M.slot3,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot4/Img_Bg,Image,
+Q,intent-slots,M.slot3/lit,M.slot3,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,False,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot4/Img_Fill,Image,
+Q,intent-slots,M.slot4,U_Stage/Frame/Panel_Intent,剑意格 5,组件,666,1221,60,25,,,True,Item_Slot5,U_Stage/Frame/Panel_Intent/Item_Slot5,UIItem,UIItems/Stage/Item_IntentSlot
+Q,intent-slots,M.slot4/plate,M.slot4,底板,图片 · 底板,0,0,60,25,,rect,True,Img_Bg,U_Stage/Frame/Panel_Intent/Item_Slot5/Img_Bg,Image,
+Q,intent-slots,M.slot4/lit,M.slot4,积累状态,图片 · 底板,2,2,56,21,S.intent,rect,False,Img_Fill,U_Stage/Frame/Panel_Intent/Item_Slot5/Img_Fill,Image,
+Q,M.counter,M.counter,U_Stage/Frame/Panel_Intent,剑意计数,组件,730,1203,140,61,,,True,Item_Counter,U_Stage/Frame/Panel_Intent/Item_Counter,UIItem,UIItems/Stage/Item_IntentCount
+Q,M.counter,M.counter/have,M.counter,当前剑意,文字,0,0,41,61,S.intent,2,True,Txt_Count,U_Stage/Frame/Panel_Intent/Item_Counter/Txt_Count,Text,
+Q,M.counter,M.counter/split,M.counter,分隔,文字,41,0,32,61,,/,True,Txt_Split,U_Stage/Frame/Panel_Intent/Item_Counter/Txt_Split,Text,
+Q,M.counter,M.counter/max,M.counter,上限,文字,73,0,39,61,intent.max,5,True,Txt_Max,U_Stage/Frame/Panel_Intent/Item_Counter/Txt_Max,Text,
+Q,,U_Stage/Frame/Panel_Time,U_Stage/Frame,计时,功能面板,0,0,1080,1920,,,True,Panel_Time,U_Stage/Frame/Panel_Time,RectTransform,
+Q,M.clock,M.clock,U_Stage/Frame/Panel_Time,倒计时,组件,377,1265,326,172,,,True,Item_Countdown,U_Stage/Frame/Panel_Time/Item_Countdown,UIItem,UIItems/Stage/Item_Countdown
+Q,M.clock,M.clock/name,M.clock,说明,文字,0,0,326,45,,剩余时间,True,Txt_Name,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Name,Text,
+Q,M.clock,M.clock/minutes,M.clock,剩余分钟,文字,22,60,114,110,S.tribLeft.minutes,00,True,Txt_Minutes,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Minutes,Text,
+Q,M.clock,M.clock/separator,M.clock,分隔,文字,136,60,54,110,,:,True,Txt_Separator,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Separator,Text,
+Q,M.clock,M.clock/seconds,M.clock,剩余秒数,文字,190,60,114,110,S.tribLeft.seconds,10,True,Txt_Seconds,U_Stage/Frame/Panel_Time/Item_Countdown/Txt_Seconds,Text,

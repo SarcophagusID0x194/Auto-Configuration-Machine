@@ -50,6 +50,7 @@ function home(){
   snowStop();stage.clear();drag?.ghost?.remove();drag=null;modal.close();s=null;main.className=''
   main.innerHTML=`<div class="eyebrow">MINIGAME 02</div><h1>果园游乐社</h1>
   <div id="view" role="group" aria-label="游戏视图"></div>
+  <a href="ui-studio.html" class="studio-link">界面工坊 · 组装 Demo ↗</a>
   <div class="grid">${Object.entries(modes).map(([key,[name,tag,tint]])=>`
   <button class="card" data-id="${key}" style="--tint:${tint}"><div class="poster">${illustration(key)}</div>
   <div class="caption"><div><b>${name}</b><small>${tag} · 已通关 ${read(key,0)}/5</small></div><span class="start">${icon('go')}</span></div></button>`).join('')}</div>
@@ -147,6 +148,10 @@ function draw(message){
 }
 function finish(){
  const win=s.status==='won',last=s.level===5
+ if(globalThis.acmLaunch){
+  parent.postMessage({type:'acm:result',win,level:s.level,moves:s.moves},'*')
+  return
+ }
  if(win){
   const done=new Set(read(s.id+'.completed','').split(',').filter(Boolean))
   done.add(String(s.level));save(s.id+'.completed',[...done].join(','));save(s.id,done.size)
@@ -255,5 +260,16 @@ function bind(){
 }
 modal.oncancel=e=>{if(s?.status!=='play')e.preventDefault()}
 document.body.insertAdjacentHTML('afterbegin',fruitDefs()+storeSymbols())
-if(solo)start(solo,1)
+if(globalThis.acmLaunch){
+ const launch=globalThis.acmLaunch
+ muted=launch.muted
+ dimensional=launch.dim
+ start(solo,launch.level)
+ $('#levels').onclick=()=>{if(!busy){pauseSnow();parent.postMessage({type:'acm:menu'},'*')}}
+ window.addEventListener('message',e=>{
+  if(e.source!==parent)return
+  if(e.data?.type==='acm:pause')pauseSnow()
+  if(e.data?.type==='acm:mute'&&muted!==e.data.muted)$('#sound').click()
+ })
+}else if(solo)start(solo,1)
 else home()

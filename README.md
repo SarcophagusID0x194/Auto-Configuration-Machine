@@ -4,6 +4,12 @@
 
 一句话：发起一单需求，全自动产线（策划 → 程序 ∥ 美术 → 整合 → 人工验收 → 发布/返工）产出一个单文件可玩小游戏 `game.html`。
 
+## 界面工坊
+
+直接打开 [界面工坊](ui-studio.html)，选择玩法、界面组合和皮肤，在手机预览里试玩，再导出单文件 Demo。内置 15 种玩法、12 个界面模板、21 个组件和 3 套皮肤。可分别保存完整方案和皮肤，也可导入自己的单文件游戏。
+
+[工坊使用说明与新游戏接入](Develop/GameEngine/ui-kit/README.md) · [可导入的三消方案](Develop/GameEngine/ui-kit/examples/fruit.acm.json)
+
 ## 本地玩法乐园
 
 15 款游戏均可在大厅和局内切换 2D / 3D。默认使用 3D，浏览器无法启动 WebGL 2 时自动切回 2D。切换视图保留本局，雪橇会暂停。运行 `node Develop/GameEngine/packs/classics/build.mjs --all` 可同时重建大厅和 15 个独立试玩页。

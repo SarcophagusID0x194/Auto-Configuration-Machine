@@ -551,6 +551,7 @@ function page() {
     <header class="topbar">
       <h1>任务</h1><span class="topbar-sub">选择左侧 App</span>
       <a class="btn btn-sm" href="/classics" target="_blank" rel="noopener">玩法乐园</a>
+      <a class="btn btn-sm" href="/ui-studio.html" target="_blank" rel="noopener">界面工坊</a>
       <button type="button" class="btn btn-sm" id="tb-browsers" title="测试浏览器稽查：清点所有带调试口的 Chrome（谁开的/几个），可一键终止" style="margin-left:auto">🧪 浏览器</button>
     </header>
     <div class="stagetabs" id="stagetabs" hidden></div>
@@ -2204,12 +2205,17 @@ const server = http.createServer((req, res) => {
   const pixelRoot = 'Develop/Resource/AssetLib/游戏素材/pixel-flow-like/Snapshot/';
   const arcadeFiles = new Map([
     ['/classics', 'index.html'],
+    ['/ui-studio.html', 'ui-studio.html'],
+    ...['ui_proto_v2.1.html','UI节点.json'].map(f=>{
+      const path='Develop/GameEngine/ui-kit/reference/'+f
+      return [encodeURI('/'+path),path]
+    }),
     ...['classic.html','index.html'].map(f => [encodeURI('/' + pixelRoot + f), pixelRoot + f])
   ]);
   if (arcadeFiles.has(url)) {
     const target = path.join(ROOT, arcadeFiles.get(url));
     if (!fs.existsSync(target)) { res.writeHead(404); res.end('Missing game build'); return; }
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    res.writeHead(200, { 'content-type': (target.endsWith('.json')?'application/json':'text/html')+'; charset=utf-8', 'cache-control': 'no-cache' });
     res.end(fs.readFileSync(target));
     return;
   }
