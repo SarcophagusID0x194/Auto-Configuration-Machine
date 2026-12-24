@@ -1,0 +1,8 @@
+/* Adapt the original three panels to the space available inside Studio. */
+body.tuning{--left:min(460px,34vw)}
+body.tuning #tune{max-width:calc(100vw - 606px);bottom:10px}
+body.tuning #insp{bottom:10px}
+body.tuning #app{left:calc(var(--left) + 20px);right:320px}
+#tune.tpl-screens #tTemplates{flex-basis:56%}
+#tune.tpl-screens #tTree{min-height:96px}
+#tune .tpl-grid.g3{grid-template-columns:repeat(auto-fill,minmax(115px,1fr))}

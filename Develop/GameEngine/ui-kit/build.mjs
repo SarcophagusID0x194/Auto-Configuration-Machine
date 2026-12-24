@@ -17,7 +17,8 @@ export function buildStudio(root,modes,game,recipe){
  const refs=Object.entries(ref.UIItems).map(([path,item])=>({...item,path,uses:Object.values(ref.UIForms).filter(nodes=>nodes.some(n=>n.prefab===path)).map(nodes=>nodes[0].label)}))
  const forms=Object.entries(ref.UIForms).map(([id,nodes])=>({id,label:nodes[0].label,nodes:nodes.length,items:[...new Set(nodes.map(n=>n.template).filter(Boolean))]}))
  const pack={game,games,assets,hud:read('hud.css'),css:read('demo.css'),runtime:read('runtime.mjs')}
- const code=read('catalog.mjs').replace(/^export /gm,'')+'\nconst pack='+safeJSON(pack)+',refs='+safeJSON(refs)+',forms='+safeJSON(forms)+';\n'+read('studio.mjs')
+ const editor=read('reference/ui_proto_v2.1.html').replace('</head>',()=>'<style>'+read('templates.css')+'</style></head>')
+ const code=read('catalog.mjs').replace(/^export /gm,'')+'\nconst editorHTML='+safeJSON(editor)+';\nconst pack='+safeJSON(pack)+',refs='+safeJSON(refs)+',forms='+safeJSON(forms)+';\n'+read('studio.mjs')
  const page=read('studio.html').replace('/*style*/',()=>read('studio.css')).replace('/*app*/',()=>code)
  writeFileSync(resolve(root,'ui-studio.html'),page)
  const out=resolve(root,'Runtime','ui-kit')

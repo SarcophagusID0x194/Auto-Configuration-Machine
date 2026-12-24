@@ -68,7 +68,7 @@ function inspect(){
  const ref=refs.find(o=>o.template===id)
  const uses=Object.keys(screens).filter(key=>screens[key][2].includes(selected))
  panel.innerHTML='<b>'+label+'</b>　<code>'+binding+'</code><div>'+
- (ref?'原型参考 · '+html(ref.label)+'<br>'+html(ref.path):'ACM 通用控件')+'</div>'+
+  (ref?'原型参考 · '+html(ref.label)+'<br>'+html(ref.path)+'<br><button data-editor="comps" data-original="'+html(id)+'">查看原版组件 ↗</button>':'ACM 通用控件')+'</div>'+
   uses.map(key=>'<button data-page="'+key+'" data-component="'+selected+'">'+screens[key][0]+'</button>').join('')+
   '<select id="variant" aria-label="组件样式"><option value="">跟随皮肤</option><option value="accent">强调描边</option><option value="quiet">轻质底板</option></select>'
  $('#variant').value=cfg.variants?.[selected]||''
@@ -210,6 +210,52 @@ function search(){
  '<h3>原型组件及样式 · '+r.length+'</h3>'+r.map(o=>'<details><summary>'+html(o.label)+'　'+html(o.template)+'</summary>'+html(o.path)+'<br>'+o.size.join(' × ')+'<br>控件　'+html(o.controls.map(c=>c.label+' / '+c.slot).join('，'))+'<br>用于　'+html(o.uses.join('，'))+'</details>').join('')
 }
 $('#reference').onclick=()=>{search();$('#source').showModal()}
+const deskDialog=$('#templateDesk'),editorFrame=$('#templateFrame')
+function openTemplates(section,original){
+ deskDialog.showModal()
+ function selectSection(){
+  const doc=editorFrame.contentDocument
+  if(!doc.body.classList.contains('tuning'))doc.querySelector('#bTune').click()
+  doc.querySelector('[data-cat=tpl]').click()
+  doc.querySelector('[data-sub='+section+']').click()
+  const cards=doc.querySelectorAll('#tplCompList .tpl-card')
+  if(section==='comps'){
+   const target=original&&Array.from(cards).find(card=>card.dataset.tag===original||card.dataset.merged?.split(',').includes(original))
+   const current=target||doc.querySelector('#tplCompList .tpl-card.on')||cards[0]
+   const variant=target&&Array.from(target.querySelectorAll('[data-comp]')).find(b=>b.dataset.comp===original)
+   ;(variant||current)?.click()
+   current?.scrollIntoView({block:'nearest'})
+  }
+  editorFrame.contentWindow.dispatchEvent(new Event('resize'))
+ }
+ if(editorFrame.contentDocument?.querySelector('#tCats'))selectSection()
+ else{
+  editorFrame.onload=()=>{
+   editorFrame.onload=null
+   const doc=editorFrame.contentDocument
+   const fitCanvas=()=>{
+    if(!deskDialog.open||!doc.body.classList.contains('tuning'))return
+    const left=doc.querySelector('#tune').offsetWidth
+    doc.body.style.setProperty('--left',left+'px')
+    const scale=Math.min((doc.querySelector('#app').clientWidth-12)/1080,(editorFrame.clientHeight-96)/1920)
+    if(scale<=0)return
+    doc.querySelector('#stage').style.transform='scale('+scale+')'
+    Object.assign(doc.querySelector('#fit').style,{width:1080*scale+'px',height:1920*scale+'px'})
+   }
+   new ResizeObserver(fitCanvas).observe(doc.querySelector('#tune'))
+   editorFrame.contentWindow.addEventListener('resize',fitCanvas)
+   selectSection()
+  }
+  editorFrame.srcdoc=editorHTML
+ }
+}
+document.addEventListener('click',e=>{
+ const entry=e.target.closest('[data-editor]')
+ if(entry)openTemplates(entry.dataset.editor,entry.dataset.original)
+})
+$('#templates').insertAdjacentHTML('afterbegin',sym('grid'))
+$('#backStudio').onclick=()=>deskDialog.close()
+$('#templateIndex').onclick=$('#reference').onclick
 $('#dismiss').onclick=()=>$('#source').close()
 $('#search').oninput=search
 $('#cover').onclick=()=>$('#art').click()
@@ -230,3 +276,10 @@ $('#art').onchange=e=>{
 $('#gold').onchange=e=>{cfg.gold=e.target.value;render()}
 $('#resetGold').onclick=()=>{delete cfg.gold;controls();render()}
 controls();render()
+function openLinkedTemplate(){
+ if(deskDialog.open)return
+ if(location.hash==='#templates')openTemplates('screens')
+ if(location.hash==='#components')openTemplates('comps')
+}
+window.addEventListener('hashchange',openLinkedTemplate)
+openLinkedTemplate()

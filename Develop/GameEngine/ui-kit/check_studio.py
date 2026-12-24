@@ -26,11 +26,25 @@ with sync_playwright() as w, TemporaryDirectory() as td:
     ready('.play')
     assert p.locator('#game option').count() == 15
     assert p.locator('[data-page]').count() == 12
+    original = p.frame_locator('#templateFrame')
+    click('#templates')
+    original.locator('#tplScreens .tpl-card').nth(1).click()
+    assert original.locator('#tplScreens .tpl-card').count() == 9
+    original.locator('#tTree').get_by_text('U_Forge', exact=False).first.wait_for()
+    click('#backStudio')
+    click('.originals [data-editor=comps]')
+    original.locator('#tplCompList .tpl-card.on').first.wait_for()
+    assert original.locator('#tplCompList .tpl-card').count() == 49
+    click('#backStudio')
     click('#reference')
     assert p.locator('#results details').count() == 68
     click('#dismiss')
     click('[data-tab=parts]')
     assert p.locator('[data-component]').count() == 21
+    click('[data-component=wallet]')
+    click('#inspector [data-original]')
+    original.locator('#tplCompList .tpl-card.on[data-tag="money-stone"]').wait_for()
+    click('#backStudio')
     click('[data-component=level]')
     ready('.level.highlight')
     p.locator('#variant').select_option('accent')

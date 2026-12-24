@@ -3,10 +3,11 @@
 <style>/*style*/</style></head>
 <body>
 <header class="top"><div class="brand"><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#6357ed"/><path d="m7 24 13 7 13-7M7 19l13 7 13-7" stroke="#dad8ff" stroke-width="2.3" stroke-linejoin="round"/><path d="m6 14 14-7 14 7-14 7z" fill="white"/></svg>界面工坊 <small>ACM</small></div>
-<div class="tools"><button id="reference">原型资料</button><button id="load">导入方案</button><button id="save">保存方案</button><button id="export" class="primary">导出 Demo</button></div></header>
+<div class="tools"><button id="templates" data-editor="screens">模板库</button><button id="reference">原型资料</button><button id="load">导入方案</button><button id="save">保存方案</button><button id="export" class="primary">导出 Demo</button></div></header>
 <div class="workspace">
 <aside class="left"><h3>玩法</h3><select aria-label="选择玩法" id="game"></select>
 <button id="custom">导入单文件游戏</button>
+<section class="originals"><strong>科学修剑仙 · 原版模板</strong><div><button data-editor="screens">界面模板</button><button data-editor="comps">组件模板</button></div></section>
 <div class="tabs"><button data-tab="screens" class="selected">界面库</button><button data-tab="parts">组件库</button></div>
 <div id="library"></div></aside>
 <section class="stage"><div class="previewBar"><span id="crumb"></span><button id="resetPage">回到首页</button></div>
@@ -37,5 +38,9 @@
 <p>以下为原型节点与组件定义。可装配的通用版本在工坊左侧界面库与组件库中。</p>
 <a href="Develop/GameEngine/ui-kit/reference/ui_proto_v2.1.html" target="_blank" rel="noopener">打开原型编辑器 ↗</a>　<a href="Develop/GameEngine/ui-kit/reference/UI节点.json" download>下载原始节点 JSON</a>
 <input id="search" placeholder="查找界面、组件、模板 ID 或控件" type="search"><section id="results"></section></dialog>
+<dialog id="templateDesk" aria-label="科学修剑仙模板库">
+<header><button id="backStudio">← 返回工坊</button><strong>科学修剑仙 · 模板库</strong><small>原型修改保存在本机，独立于 Demo 方案</small><button id="templateIndex">原型资料</button></header>
+<div><iframe id="templateFrame" title="科学修剑仙原版模板编辑器"></iframe></div>
+</dialog>
 <div role="status" id="status" hidden></div>
 <script type="module">/*app*/</script></body></html>
